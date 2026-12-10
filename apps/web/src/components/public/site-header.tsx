@@ -15,7 +15,13 @@ import { InstagramLink } from './instagram-link';
 import { ReserveButton } from './reserve-button';
 import { useLang } from './use-lang';
 
-const NAV_PAGES = ['menu', 'story', 'contact'] as const satisfies readonly PublicPage[];
+const NAV_PAGES = [
+  'menu',
+  'story',
+  'events',
+  'shop',
+  'contact',
+] as const satisfies readonly PublicPage[];
 
 const navLinkClass =
   'inline-flex min-h-11 items-center rounded-sm px-1 underline-offset-8 decoration-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:text-aji-deep aria-[current=page]:underline aria-[current=page]:decoration-aji-deep';
@@ -73,7 +79,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t('nav.label')} className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-sm font-medium">
+          <ul className="flex items-center gap-5 text-sm font-medium xl:gap-8">
             {NAV_PAGES.map((page) => (
               <li key={page}>
                 <NavLink to={publicPath(page, lang)} className={navLinkClass}>
