@@ -47,7 +47,7 @@ export function MenuHero() {
           <PillChip icon={FileText} hoverIcon={ArrowDown} tone="maiz" />
           <span className="flex flex-col leading-tight">
             <span>{t('menu.pdf')}</span>
-            <span className="text-xs font-medium text-tierra/75">{t('menuPage.pdfMeta')}</span>
+            <span className="text-xs font-medium text-tierra/90">{t('menuPage.pdfMeta')}</span>
           </span>
           <span className="sr-only"> {t('menu.pdfHint')}</span>
         </a>
