@@ -124,3 +124,15 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 - Nombres de la familia en la Inicio: confirmar con el restaurante.
 - Separación comida/bebida en la carta: hoy por palabras clave; lo robusto sería una columna `kind` en la BD.
 - Textos en inglés (EN está desactivado en el selector): traducir y revisar antes de activarlo.
+
+## Publicación (M4): hosting y correo (propuesto el 2026-12-10)
+
+Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
+
+- **Hosting:** VPS de Hetzner en Alemania (CX pequeño, ≈4–8 €/mes, con copias automáticas). Cuenta y AVV a nombre del restaurante.
+- **Docker solo en producción** (Caddy con HTTPS automático + API + MySQL); en desarrollo se sigue sin Docker.
+- **Demo para el cliente:** en el propio servidor de Hetzner, no en Vercel (Vercel no tiene API ni MySQL y el plan Hobby no permite uso comercial).
+- **Dominio:** comprarlo a nombre del restaurante (≈10 €/año).
+- **Correo de envío:** Brevo (UE, plan gratuito de 300 correos/día, con AVV), desde una dirección del dominio (p. ej. `reservas@<dominio>`). El Gmail gratuito no sirve para enviar (no tiene AVV); se queda para **recibir** los avisos de reservas. Alternativa: Google Workspace (≈7 €/mes, con AVV).
+- **Mantenimiento:** actualizaciones de seguridad automáticas, copias diarias de MySQL fuera del servidor (p. ej. Storage Box) con prueba de restauración, aviso de caídas (p. ej. UptimeRobot) y revisión de unos 15 min al mes.
+- **Coste aproximado:** 5–9 €/mes en total.

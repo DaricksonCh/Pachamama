@@ -18,7 +18,7 @@ export function HomeVisit() {
   const textRef = useReveal<HTMLDivElement>();
 
   return (
-    <section aria-labelledby="visit-title" className="bg-secondary">
+    <section aria-labelledby="visit-title" className="border-t border-selva/20">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:gap-16 md:py-28">
         <div ref={photoRef}>
           <Photo

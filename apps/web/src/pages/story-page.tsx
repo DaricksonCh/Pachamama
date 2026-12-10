@@ -36,7 +36,6 @@ export function StoryPage() {
       <StorySplit
         chapter="family"
         variant="tilted"
-        tone="sand"
         reverse
         paragraphs={[t('story.chapters.family.p1')]}
         media={
