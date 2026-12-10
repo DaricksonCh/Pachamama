@@ -1,0 +1,230 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/work-sans/index.css';
+@import '@fontsource/caveat/500.css';
+
+/*
+ * Design tokens (M1, ADR 0010). Brand palette from the logo and the Andean textile in the photos:
+ *   selva  #2f4a2b  logo green: hero, footer, primary buttons
+ *   maiz   #e3b23c  alternate logo mustard: main CTA, focus on dark surfaces
+ *   papel  #f7f5ee  reading background
+ *   tierra #1f2a1d  text
+ *   aji    #c8402a  / chicha #6b2d5c: only inside the woven stripe and tiny details
+ * Fonts are self-hosted (@fontsource): no requests to third parties (DSGVO).
+ * shadcn/ui reads the semantic variables below (--background, --primary…).
+ */
+:root {
+  --radius: 0.375rem;
+  --background: #f7f5ee;
+  --foreground: #1f2a1d;
+  --card: #ffffff;
+  --card-foreground: #1f2a1d;
+  --popover: #ffffff;
+  --popover-foreground: #1f2a1d;
+  --primary: #2f4a2b;
+  --primary-foreground: #f7f5ee;
+  --secondary: #ebe8dc;
+  --secondary-foreground: #1f2a1d;
+  --muted: #efede3;
+  --muted-foreground: #52604c;
+  --accent: #e3b23c;
+  --accent-foreground: #1f2a1d;
+  --destructive: #b42318;
+  --border: #d6d3c4;
+  --input: #858c7d;
+  --ring: #2f4a2b;
+  --sidebar: #2f4a2b;
+  --sidebar-foreground: #f7f5ee;
+  --sidebar-primary: #e3b23c;
+  --sidebar-primary-foreground: #1f2a1d;
+  --sidebar-accent: #3d5c38;
+  --sidebar-accent-foreground: #f7f5ee;
+  --sidebar-border: #4a6b45;
+  --sidebar-ring: #e3b23c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+}
+
+@theme {
+  --color-selva: #2f4a2b;
+  --color-selva-deep: #233a20;
+  --color-maiz: #e3b23c;
+  --color-papel: #f7f5ee;
+  --color-tierra: #1f2a1d;
+  --color-aji: #c8402a;
+  /* Darker ají for small text: ≥ 5:1 on papel and on the sand background (ADR 0013). */
+  --color-aji-deep: #a8331f;
+  --color-chicha: #6b2d5c;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Work Sans Variable', system-ui, sans-serif;
+  /* Handwritten accent (ADR 0013): short supporting phrases only, never a real heading. */
+  --font-script: 'Caveat', 'Segoe Script', cursive;
+
+  /* Type scale 1.25 (major third) on a 1rem base */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+  --text-display--line-height: 1;
+
+  --animate-hero-in: hero-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-slow-zoom: slow-zoom 9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes slow-zoom {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Anchor jumps and focus scrolling stop below the sticky site header (height set by SiteHeader). */
+  html {
+    scroll-padding-top: var(--site-header-h, 0px);
+  }
+
+  /* Mobile booking bar (fixed, reservations page): reserve its height below the footer and keep focus clear of it. */
+  @media (max-width: 1023.98px) {
+    body:has([data-booking-bar]) {
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+    html:has([data-booking-bar]) {
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Scroll reveal (ADR 0013). useReveal() sets data-reveal="pending" only when motion is allowed,
+ * so without JS or with prefers-reduced-motion the content is simply visible.
+ */
+@layer components {
+  [data-reveal] {
+    transition:
+      opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal='pending'] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/*
+ * Quipu on the contact page (ADR 0014): the knots tie on one after another when the cords scroll
+ * into view. Only while useReveal marks the block pending, so reduced motion shows them at once.
+ */
+@layer components {
+  .quipu-reveal[data-reveal] {
+    transform: none;
+    opacity: 1;
+  }
+
+  .quipu-reveal[data-reveal] .quipu-knot {
+    transition: scale 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
+    transition-delay: calc(200ms + var(--knot-delay, 0ms));
+  }
+
+  .quipu-reveal[data-reveal='pending'] .quipu-knot {
+    scale: 0;
+  }
+}
+
+/*
+ * Home (ADR 0015): zigzag seams like the edge of the woven manta, in the colour of the block
+ * next door (--seam), and photos cut as the manta's diamonds.
+ */
+@layer components {
+  .zigzag-seams {
+    position: relative;
+  }
+
+  .zigzag-seams::before,
+  .zigzag-seams::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 16px;
+    pointer-events: none;
+  }
+
+  .zigzag-seams::before {
+    top: -1px;
+    background:
+      linear-gradient(135deg, var(--seam) 25%, transparent 25%) -16px 0 / 32px 32px,
+      linear-gradient(225deg, var(--seam) 25%, transparent 25%) -16px 0 / 32px 32px;
+  }
+
+  .zigzag-seams::after {
+    bottom: -1px;
+    background:
+      linear-gradient(315deg, var(--seam) 25%, transparent 25%) -16px 0 / 32px 32px,
+      linear-gradient(45deg, var(--seam) 25%, transparent 25%) -16px 0 / 32px 32px;
+  }
+}
+
+/* Diamond crop (a @utility so variants like before: work). */
+@utility diamond {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}

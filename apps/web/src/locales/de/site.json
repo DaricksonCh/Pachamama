@@ -1,0 +1,30 @@
+{
+  "site": {
+    "lazy": {
+      "loading": "Seite wird geladen …"
+    },
+    "language": {
+      "en": "English",
+      "soon": "bald verfügbar"
+    },
+    "events": {
+      "title": "Events",
+      "description": "Events bei Pachamama in Bremen: neue Termine folgen bald.",
+      "eyebrow": "ZUSAMMEN FEIERN",
+      "lead": "Hier kommen unsere Veranstaltungen hin.",
+      "soonTitle": "Neue Termine geben wir bald bekannt.",
+      "soonText": "Wir bereiten gerade unser Programm vor. Bis dahin freuen wir uns auf Ihren Besuch."
+    },
+    "shop": {
+      "title": "Shop",
+      "description": "Der Pachamama-Shop in Bremen: Produkte folgen bald.",
+      "eyebrow": "ZUM MITNEHMEN",
+      "lead": "Ein Stück Pachamama für dich.",
+      "soonTitle": "Unser Shop öffnet bald.",
+      "soonText": "Wir stellen gerade die Produkte zusammen. Verkauft wird noch nichts."
+    },
+    "soonBadge": "Bald verfügbar",
+    "toMenu": "Zur Speisekarte",
+    "toReserve": "Tisch reservieren"
+  }
+}

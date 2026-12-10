@@ -3,6 +3,7 @@
 Tres procesos **independientes** (tablas, endpoints y pantallas separados). No se mezclan aunque se parezcan.
 
 Reglas comunes:
+
 - Todo se **paga en el local**. No hay pagos online.
 - El cliente **no necesita cuenta**: deja nombre, email, teléfono y acepta la política de privacidad.
 - Cada solicitud nace en `pending` y la confirma o rechaza el personal desde `/admin`.
@@ -19,14 +20,21 @@ pending ──► confirmed ──► completed
 (pending también puede pasar a cancelled)
 ```
 
-| Dato | Notas |
-|---|---|
+| Dato         | Notas                                                   |
+| ------------ | ------------------------------------------------------- |
 | Fecha y hora | Dentro del horario y fuera de cierres (`opening-hours`) |
-| Personas | Mín./máx. configurable |
-| Contacto | Nombre, email, teléfono |
-| Comentario | Opcional (alergias, ocasión…) |
+| Personas     | Mín./máx. configurable                                  |
+| Contacto     | Nombre, email, teléfono                                 |
+| Comentario   | Opcional (alergias, ocasión…)                           |
 
-Pendiente de decidir: confirmación manual siempre o aforo automático por franja.
+**Decidido (ADR 0012):** confirmación manual **y** aforo por franja. Toda reserva entra como `pending`; el aforo (30 por franja por defecto) se comprueba al crearla y se serializa con `SELECT … FOR UPDATE` (409 `SLOT_FULL`). Franjas de 30 min en hora de Berlín, fechas en UTC.
+
+**Correos y mensaje al cliente:**
+
+1. Al crear la reserva: correo `received` al cliente (en su idioma) y aviso al personal. Un fallo de correo no anula la reserva.
+2. Al confirmar, rechazar o cancelar, el panel muestra el texto predeterminado (plantilla editable, variables `{name} {date} {time} {party}`); el personal puede cambiar asunto y cuerpo, o no enviar correo.
+3. Se guarda en el historial el asunto y el cuerpo enviados y el resultado (`sent`, `failed`, `skipped`). Si falló, se puede reenviar.
+4. Anonimización 90 días después de la fecha (`db:cleanup`).
 
 ## 2. Pedidos gastronómicos (para recoger)
 
@@ -36,12 +44,12 @@ pending ──► confirmed ──► ready ──► picked_up
    └──────► rejected
 ```
 
-| Dato | Notas |
-|---|---|
+| Dato                | Notas                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------- |
 | Platos y cantidades | Del menú activo; el precio se **copia** al pedido (no cambia si luego cambia la carta) |
-| Hora de recogida | Franja dentro del horario; límites de pedidos por franja a decidir |
-| Contacto | Nombre, email, teléfono |
-| Total | Calculado en el servidor, nunca el que envía el navegador |
+| Hora de recogida    | Franja dentro del horario; límites de pedidos por franja a decidir                     |
+| Contacto            | Nombre, email, teléfono                                                                |
+| Total               | Calculado en el servidor, nunca el que envía el navegador                              |
 
 ## 3. Tienda (compras para recoger)
 
@@ -57,19 +65,19 @@ pending ──► confirmed ──► ready ──► picked_up
 
 ## Contenido gestionado desde el panel
 
-| Contenido | Notas |
-|---|---|
-| Horarios y cierres | Horario semanal + excepciones (festivos, vacaciones) |
-| Menú | Categorías, platos, precios, alérgenos, imagen, disponible sí/no, textos de/es |
-| Noticias y avisos | Publicación con fecha; avisos destacados (p. ej. "cerrado el lunes") |
-| Multimedia | Fotos y vídeos de la galería |
-| Historia y legales | Textos de/es |
+| Contenido          | Notas                                                                          |
+| ------------------ | ------------------------------------------------------------------------------ |
+| Horarios y cierres | Horario semanal + excepciones (festivos, vacaciones)                           |
+| Menú               | Categorías, platos, precios, alérgenos, imagen, disponible sí/no, textos de/es |
+| Noticias y avisos  | Publicación con fecha; avisos destacados (p. ej. "cerrado el lunes")           |
+| Multimedia         | Fotos y vídeos de la galería                                                   |
+| Historia y legales | Textos de/es                                                                   |
 
 ## Roles
 
-| Rol | Puede |
-|---|---|
-| `admin` | Todo, incluido gestionar usuarios del personal |
+| Rol     | Puede                                                                         |
+| ------- | ----------------------------------------------------------------------------- |
+| `admin` | Todo, incluido gestionar usuarios del personal                                |
 | `staff` | Gestionar reservas, pedidos, compras, horarios del día, menú (disponibilidad) |
 
 Roles definitivos pendientes de confirmar.

@@ -1,0 +1,132 @@
+# API — Pachamama
+
+Base: `/api/v1` (negocio) y `/api/auth` (Better Auth). Respuestas de error siempre con el formato `{ "error": { "code", "message", "details?" } }`.
+
+**Límite de peticiones** (por IP, 429 `RATE_LIMITED`, cabeceras `RateLimit`/`RateLimit-Policy`): `/api/v1` 300/min; `PUT /api/v1/admin/menu/dishes/:id/image` 30 por 10 min; `GET /api/v1/menu/pdf` 30/min; `POST /api/v1/reservations` 5 por 10 min. Configurable por entorno (`RATE_LIMIT_*`, ver `.env.example`).
+
+## Autenticación (`/api/auth`, Better Auth)
+
+Solo para el personal del restaurante. **No hay registro público**: los usuarios los crea un admin (`npm run admin:create` o, más adelante, el panel).
+
+| Método | Ruta                      | Descripción                                                                          |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------ |
+| POST   | `/api/auth/sign-in/email` | Login `{ email, password }`. Cookie de sesión httpOnly. Máx. 5 intentos/min/IP → 429 |
+| POST   | `/api/auth/sign-out`      | Cierra la sesión                                                                     |
+| GET    | `/api/auth/get-session`   | Sesión actual (lo usa el cliente de Better Auth)                                     |
+| POST   | `/api/auth/admin/*`       | Gestión de usuarios del plugin admin (solo rol `admin`)                              |
+
+Protecciones: comprobación de origen (CSRF) con `WEB_ORIGIN` como origen de confianza, Fetch Metadata contra login por navegación cruzada, mismo error para email desconocido y contraseña incorrecta.
+
+## Negocio (`/api/v1`)
+
+| Método | Ruta                  | Acceso      | Respuesta                                   |
+| ------ | --------------------- | ----------- | ------------------------------------------- |
+| GET    | `/api/v1/health`      | Público     | `{ status, service, version, timestamp }`   |
+| GET    | `/api/v1/me`          | Con sesión  | `{ data: { id, name, email, role } }` · 401 |
+| GET    | `/api/v1/admin/users` | Rol `admin` | `{ data: StaffUser[] }` · 401 · 403         |
+
+Los schemas de respuesta viven en `packages/shared` (`healthResponseSchema`, `staffUserSchema`).
+
+## Carta — pública (`/api/v1/menu`)
+
+Sin sesión ni datos personales. Solo categorías y platos **visibles** (nunca `status`, `isProvisional` ni `provisionalNote`). Ambas rutas responden `Cache-Control: no-cache` + `ETag` con la versión de la carta: el navegador revalida siempre y recibe **304** si nada cambió; cualquier escritura en el panel cambia la versión.
+
+| Método | Ruta                     | Respuesta                                                                                                                                                                      |
+| ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/menu`           | `{ data: PublicMenu }` · `ETag: "<versión>-json"`                                                                                                                              |
+| GET    | `/api/v1/menu/pdf?lang=` | PDF A4 generado (`application/pdf`, `inline`; `pachamama-karte-de.pdf` / `pachamama-carta-es.pdf`). `lang`: `de` o `es`; ausente o inválido → `de`. `ETag: "<versión>-<lang>"` |
+
+El PDF se genera con `@react-pdf/renderer` (ADR 0009) y se guarda en memoria por idioma hasta el siguiente cambio de la carta. `<versión>` = `<arranque>.<n>`: cambia también al reiniciar el proceso, así un ETag antiguo nunca coincide con otra carta.
+
+## Carta — panel (`/api/v1/admin/menu`)
+
+Requieren sesión. Las escrituras exigen `Origin` de la web y `Content-Type: application/json` (CSRF). Respuestas `{ data }`; los PUT de orden devuelven 204. Archivar/restaurar = `PATCH { status }`; no hay `DELETE`.
+
+| Método | Ruta                                                                   | Acceso                                          | Notas                                                                                                                                      |
+| ------ | ---------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/admin/menu/summary`                                                  | admin, staff                                    | `MenuSummary` (visibles, ocultos, provisionales, sin foto, categorías)                                                                     |
+| GET    | `/admin/menu/categories?status=`                                       | admin, staff                                    | `AdminCategory[]` con `dishCount`, por `sortOrder`                                                                                         |
+| POST   | `/admin/menu/categories`                                               | admin                                           | 201; se añade al final del orden                                                                                                           |
+| GET    | `/admin/menu/categories/:id`                                           | admin, staff                                    | 404 `NOT_FOUND`; id no numérico → 400                                                                                                      |
+| PATCH  | `/admin/menu/categories/:id`                                           | admin                                           | Archivar con platos no archivados → 409 `CATEGORY_HAS_DISHES`                                                                              |
+| PUT    | `/admin/menu/categories/order`                                         | admin                                           | `{ ids: number[] }`; id desconocido → 400 `INVALID_ORDER`                                                                                  |
+| GET    | `/admin/menu/dishes?categoryId=&status=&q=&provisional=&withoutImage=` | admin, staff                                    | Sin `status` excluye archivados. `q`: nombre de/es, sin distinguir mayúsculas ni acentos                                                   |
+| POST   | `/admin/menu/dishes`                                                   | admin                                           | 201; el precio acepta `"12,90"`; `categoryId` inexistente → 400 `INVALID_CATEGORY`                                                         |
+| GET    | `/admin/menu/dishes/:id`                                               | admin, staff                                    | `AdminDish`; 404                                                                                                                           |
+| PATCH  | `/admin/menu/dishes/:id`                                               | admin (staff: solo `status` `visible`/`hidden`) | Otro campo de staff → 403 `FORBIDDEN`; `imageAlt*` sin foto → 400 `NO_IMAGE`                                                               |
+| PUT    | `/admin/menu/dishes/order`                                             | admin                                           | `{ ids: number[] }`                                                                                                                        |
+| PUT    | `/admin/menu/dishes/:id/image`                                         | admin                                           | multipart: `image` (JPEG/PNG/WebP, ≤10 MB) + `altDe` + `altEs`; WebP 400/800/1600 sin EXIF; 415 `UNSUPPORTED_IMAGE`, 413 `IMAGE_TOO_LARGE` |
+| DELETE | `/admin/menu/dishes/:id/image`                                         | admin                                           | Quita la foto y borra los archivos; las fotos se sirven en `/uploads/dishes/<key>-<w>.webp` (`UPLOADS_DIR`)                                |
+
+## Horario — público (`/api/v1/opening-hours`)
+
+Sin sesión, solo lectura (ADR 0014). Lo usa la página Contacto para el quipu y el estado «abierto ahora».
+
+| Método | Ruta             | Notas                                                                                                                                                                                                                                                                      |
+| ------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/opening-hours` | `{ hours: { weekday, opens, closes }[], closures: { from, to }[] }` (`publicOpeningHoursSchema`): horario semanal del panel (0 = domingo, `HH:mm` hora de Berlín, varios tramos por día posibles) y cierres que terminan hoy o después. Nunca incluye el motivo del cierre |
+
+## Reservas — público (`/api/v1/reservations`)
+
+Sin sesión. Respuestas `{ data }`. Fechas `YYYY-MM-DD` y horas `HH:mm` en la zona del restaurante (Europe/Berlin); `startsAt` en ISO UTC. La respuesta nunca incluye email, teléfono, nombre ni comentario.
+
+| Método | Ruta                                        | Notas                                                                                                                                                                                                                                                                                                 |
+| ------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/reservations/availability?month=YYYY-MM`  | `{ days: string[], partyMin, partyMax, sameDayOnline }`: días del mes con al menos una franja futura (el aforo no cuenta)                                                                                                                                                                             |
+| GET    | `/reservations/availability?date=…&party=N` | `{ slots: { time, startsAt, available }[] }` con el aforo aplicado para ese tamaño de grupo; `party` fuera de `partyMin..partyMax`, ambas formas a la vez o ninguna → 400 `VALIDATION_ERROR`                                                                                                          |
+| POST   | `/reservations`                             | Cuerpo `reservationRequestSchema` (`website` es el honeypot: relleno → 201 falso sin guardar ni enviar nada) → 201 `{ publicId, startsAt, partySize, status: 'pending' }`. Envía correo `received` al cliente y aviso al personal (un fallo de correo no anula la reserva). Límite: 5 por 10 min e IP |
+
+Errores de `POST`: `partySize` fuera de rango o cuerpo inválido → 400 `VALIDATION_ERROR`; franja inexistente, pasada, cerrada o fuera de plazo → 400 `SLOT_UNAVAILABLE`; sin aforo (también bajo concurrencia: la comprobación se serializa con un bloqueo de `reservation_settings`) → 409 `SLOT_FULL`; demasiadas solicitudes → 429 `RATE_LIMITED`.
+
+## Reservas — configuración (`/api/v1/admin/reservation-settings`)
+
+Requieren sesión; lectura para admin y staff, escritura solo admin. Las escrituras exigen `Origin` de la web y `Content-Type: application/json`. Respuestas `{ data }`. Días 0 = domingo; horas `HH:mm` en rejilla :00/:30; fechas `YYYY-MM-DD` (Europe/Berlin).
+
+| Método | Ruta                                                | Acceso       | Notas                                                                                                                                 |
+| ------ | --------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/admin/reservation-settings/hours`                 | admin, staff | `{ hours: OpeningHours, hoursConfirmed }`                                                                                             |
+| PUT    | `/admin/reservation-settings/hours`                 | admin        | `{ hours }`: reemplaza la semana entera en una transacción y marca `hoursConfirmed`; solape o rango inválido → 400 `VALIDATION_ERROR` |
+| GET    | `/admin/reservation-settings/closures`              | admin, staff | Cierres con `toDate` de hoy en adelante, por `fromDate`; cada uno con `id`                                                            |
+| POST   | `/admin/reservation-settings/closures`              | admin        | `{ from, to, reasonDe?, reasonEs? }` → 201; `from > to` → 400                                                                         |
+| DELETE | `/admin/reservation-settings/closures/:id`          | admin        | 204; 404 `NOT_FOUND`                                                                                                                  |
+| GET    | `/admin/reservation-settings/settings`              | admin, staff | `ReservationSettings`                                                                                                                 |
+| PATCH  | `/admin/reservation-settings/settings`              | admin        | Parcial; se fusiona con lo actual y se valida el conjunto (p. ej. `partyMin ≤ partyMax`); clave desconocida → 400                     |
+| GET    | `/admin/reservation-settings/templates`             | admin, staff | Las 8 plantillas `{ kind, lang, subject, body }`                                                                                      |
+| PUT    | `/admin/reservation-settings/templates/:kind/:lang` | admin        | `kind`: received, confirmed, rejected, cancelled; `lang`: de, es; `subject` ≤ 150, `body` ≤ 4000; kind o lang inválidos → 400         |
+
+## Reservas — gestión (`/api/v1/admin/reservations`)
+
+Todo para `admin` y `staff`. `:id` es el id numérico; inválido → 400 `VALIDATION_ERROR`.
+
+| Método | Ruta                                              | Descripción                                                                                                                                                                                                                                                                                                                                                                      |
+| ------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/admin/reservations?date=&status=`               | Reservas del día local (`date` obligatorio, `YYYY-MM-DD`, hora de Berlín) por hora; `status` opcional. Cada una: `id, publicId, startsAt, partySize, name, phone, email, comment, lang, status, decidedAt, lastEmailFailed`                                                                                                                                                      |
+| GET    | `/admin/reservations/pending-count`               | `{ count }`: pendientes con `startsAt` futuro                                                                                                                                                                                                                                                                                                                                    |
+| GET    | `/admin/reservations/:id`                         | La reserva + `events: [{ id, fromStatus, toStatus, actorName, subject, message, emailStatus, createdAt }]`; 404 `NOT_FOUND`                                                                                                                                                                                                                                                      |
+| GET    | `/admin/reservations/:id/message-preview?status=` | `status`: confirmed, rejected o cancelled (otro → 400). `{ subject, body, lang }`: plantilla del idioma del cliente ya rellenada                                                                                                                                                                                                                                                 |
+| PATCH  | `/admin/reservations/:id/status`                  | Cuerpo `reservationStatusChangeSchema`: `{ status, message? ≤2000, subject? ≤150, notify? = true }` → `{ reservation, emailStatus }`. `message`/`subject` solo con confirmed, rejected o cancelled (si no, 400). En una reserva ya anonimizada nunca se envía correo (`emailStatus: skipped`; con `message`/`subject` → 400). Transición no permitida → 409 `INVALID_TRANSITION` |
+| POST   | `/admin/reservations/:id/resend-email`            | Reenvía el último mensaje de decisión (si el estado actual sigue siendo ese) y añade un evento; si no hay nada que reenviar → 409 `NOTHING_TO_RESEND`; si el último evento tiene menos de 60 s → 429 `RESEND_TOO_SOON`                                                                                                                                                           |
+
+Al decidir (confirmed, rejected, cancelled) con `notify` el cliente recibe un correo: asunto y texto salen de la plantilla de su idioma, salvo que el personal envíe `subject`/`message` (se envían tal cual, sin rellenar variables: la vista previa ya lo hizo). Se guarda el texto enviado en el evento. `emailStatus`: `sent`, `failed` (el cambio de estado **no** se revierte; usar `resend-email`), `skipped` (`notify: false`) o `null` (completed, no_show). Se guardan `decidedBy` y `decidedAt`.
+
+## Códigos de error
+
+| Código                | HTTP | Cuándo                                                  |
+| --------------------- | ---- | ------------------------------------------------------- |
+| `UNAUTHORIZED`        | 401  | Sin sesión o sesión caducada                            |
+| `FORBIDDEN`           | 403  | Rol insuficiente o cuenta bloqueada                     |
+| `NOT_FOUND`           | 404  | Ruta inexistente                                        |
+| `INVALID_JSON`        | 400  | Cuerpo JSON mal formado                                 |
+| `VALIDATION_ERROR`    | 400  | Entrada inválida; `details` = errores por campo         |
+| `SLOT_UNAVAILABLE`    | 400  | Franja de reserva inexistente, pasada o cerrada         |
+| `SLOT_FULL`           | 409  | La franja ya no tiene aforo para el grupo               |
+| `INVALID_TRANSITION`  | 409  | Cambio de estado de reserva no permitido                |
+| `NOTHING_TO_RESEND`   | 409  | No hay mensaje de decisión que reenviar                 |
+| `RESEND_TOO_SOON`     | 429  | Reenvío a menos de 60 s del último evento de la reserva |
+| `RATE_LIMITED`        | 429  | Demasiadas peticiones desde la misma IP                 |
+| `INVALID_CATEGORY`    | 400  | El plato apunta a una categoría inexistente             |
+| `INVALID_ORDER`       | 400  | La lista de orden incluye ids desconocidos              |
+| `NO_IMAGE`            | 400  | Texto alternativo de un plato sin foto                  |
+| `CATEGORY_HAS_DISHES` | 409  | Archivar una categoría con platos no archivados         |
+| `PAYLOAD_TOO_LARGE`   | 413  | Cuerpo de más de 100 kB                                 |
+| `INTERNAL_ERROR`      | 500  | Error no controlado (sin detalles en producción)        |

@@ -1,0 +1,872 @@
+{
+  "app": {
+    "name": "Pachamama",
+    "tagline": "Peruanische Küche"
+  },
+  "home": {
+    "photos": {
+      "localInterior": "Der Gastraum mit Bar, Holztischen und bunter Dekoration"
+    },
+    "visit": {
+      "title": "Besuchen Sie uns",
+      "address": "Adresse",
+      "hours": "Öffnungszeiten",
+      "phone": "Telefon",
+      "link": "Anfahrt und Kontakt",
+      "script": "Und danach: Sobremesa",
+      "slow": "Bleiben Sie, so lange Sie möchten.",
+      "closureAhead": "Geschlossen vom {{from}} bis {{to}}",
+      "pickDay": "Öffnungszeiten eines Tages anzeigen",
+      "todayLabel": "Heute, {{day}}",
+      "dayRest": "Ruhetag",
+      "dayClosed": "geschlossen ({{date}})",
+      "status": {
+        "open": "Jetzt geöffnet · bis {{time}} Uhr",
+        "opensLater": "Heute ab {{time}} Uhr geöffnet",
+        "closure": "Geschlossen bis einschließlich {{date}}",
+        "restDay": "Heute Ruhetag",
+        "closed": "Gerade geschlossen",
+        "tomorrow": "morgen",
+        "next": "{{base}} · {{when}} ab {{time}} Uhr"
+      }
+    }
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "skip": "Zum Inhalt springen",
+    "home": "Startseite",
+    "open": "Menü öffnen",
+    "menu": "Speisekarte",
+    "story": "Geschichte",
+    "contact": "Kontakt",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz"
+  },
+  "reserve": {
+    "cta": "Tisch reservieren",
+    "byPhone": "telefonisch unter {{phone}}"
+  },
+  "footer": {
+    "claim": "Peruanisches Restaurant in Bremen.",
+    "visit": "Besuch",
+    "contact": "Kontakt"
+  },
+  "meta": {
+    "homeDescription": "Peruanisches Restaurant in Bremen: Ceviche, Lomo Saltado, Causa und mehr. Am Gaswerk 1."
+  },
+  "pages": {
+    "menu": {
+      "title": "Speisekarte",
+      "description": "Die Speisekarte von Pachamama: peruanische Gerichte mit Preisen und Allergenen, auch als PDF."
+    },
+    "story": {
+      "title": "Unsere Geschichte",
+      "description": "Wer hinter Pachamama steht und woher unsere Küche kommt."
+    },
+    "contact": {
+      "title": "Kontakt und Anfahrt",
+      "description": "Adresse, Öffnungszeiten, Telefon und Anfahrt zu Pachamama in Bremen."
+    },
+    "imprint": {
+      "title": "Impressum",
+      "description": "Impressum von Pachamama Restaurant, Bremen."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "description": "Wie Pachamama Restaurant personenbezogene Daten auf dieser Website verarbeitet."
+    },
+    "reservations": {
+      "title": "Tisch reservieren",
+      "description": "Reservieren Sie Ihren Tisch bei Pachamama in Bremen: Personen, Tag und Uhrzeit in wenigen Schritten."
+    }
+  },
+  "menu": {
+    "lead": "Peruanische Gerichte, frisch zubereitet. Alle Preise in Euro, Bezahlung im Restaurant.",
+    "dishCount_one": "{{count}} Gericht",
+    "dishCount_other": "{{count}} Gerichte",
+    "pdf": "Speisekarte als PDF",
+    "pdfHint": "(PDF, öffnet in neuem Tab)",
+    "categoriesNav": "Kategorien der Speisekarte",
+    "allergens": "Allergene",
+    "askStaff": "Fragen zu Allergenen? Sprechen Sie unser Team an.",
+    "loading": "Speisekarte wird geladen …",
+    "error": "Die Speisekarte konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "empty": "Die Speisekarte wird gerade aktualisiert. Sie können sie auch als PDF ansehen.",
+    "diet": {
+      "vegan": "Vegan",
+      "vegetarian": "Vegetarisch"
+    }
+  },
+  "status": {
+    "label": "API-Status",
+    "loading": "Wird geprüft …",
+    "ok": "Verbunden",
+    "error": "Nicht erreichbar"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "social": {
+    "instagram": "Pachamama auf Instagram",
+    "newTab": "(öffnet in neuem Tab)"
+  },
+  "admin": {
+    "title": "Verwaltung",
+    "loading": "Wird geladen …",
+    "signOut": "Abmelden",
+    "roles": {
+      "admin": "Administrator",
+      "staff": "Personal"
+    },
+    "errors": {
+      "loadFailed": "Die Verwaltung konnte nicht geladen werden. Bitte später erneut versuchen.",
+      "signOutFailed": "Abmelden fehlgeschlagen – du bist noch angemeldet. Bitte erneut versuchen."
+    },
+    "login": {
+      "title": "Anmelden",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft …",
+      "errors": {
+        "invalidCredentials": "E-Mail oder Passwort ist falsch.",
+        "tooManyAttempts": "Zu viele Versuche. Bitte warte eine Minute.",
+        "blocked": "Anmeldung nicht möglich. Bitte wende dich an die Verwaltung.",
+        "unexpected": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
+    },
+    "dashboard": {
+      "welcome": "Hallo, {{name}}",
+      "intro": "Hier siehst du den Stand der Speisekarte auf einen Blick.",
+      "summaryLabel": "Übersicht der Speisekarte",
+      "visibleDishes": "Sichtbare Gerichte",
+      "hiddenDishes": "{{count}} versteckt",
+      "provisionalDishes": "Vorläufig",
+      "provisionalHint": "Prüfen",
+      "withoutImage": "Ohne Foto",
+      "withoutImageHint": "Foto ergänzen",
+      "categories": "Kategorien",
+      "quickLinks": "Schnellzugriffe",
+      "newDish": "Neues Gericht",
+      "viewPdf": "PDF ansehen",
+      "errors": {
+        "loadFailed": "Die Übersicht konnte nicht geladen werden."
+      }
+    },
+    "retry": "Erneut versuchen",
+    "nav": {
+      "label": "Hauptnavigation",
+      "home": "Start",
+      "menu": "Speisekarte",
+      "categories": "Kategorien",
+      "dishes": "Gerichte",
+      "pdf": "PDF",
+      "opensInNewTab": "(öffnet in neuem Tab)",
+      "open": "Menü öffnen",
+      "toggle": "Seitenmenü ein-/ausklappen",
+      "mobileDescription": "Zeigt das Seitenmenü auf dem Handy.",
+      "skipToContent": "Zum Inhalt springen",
+      "reservationsGroup": "Reservierungen",
+      "reservations": "Reservierungen",
+      "pending_one": "{{count}} offen",
+      "pending_other": "{{count}} offen",
+      "reservationSettings": "Reservierungseinstellungen"
+    },
+    "menu": {
+      "categories": {
+        "title": "Kategorien",
+        "new": "Neue Kategorie",
+        "edit": "Kategorie bearbeiten",
+        "backToList": "Zurück zu den Kategorien",
+        "notFound": "Die Kategorie existiert nicht.",
+        "empty": "Es gibt noch keine Kategorien.",
+        "emptyArchived": "Es gibt keine archivierten Kategorien.",
+        "saved": "Kategorie gespeichert.",
+        "archived": "Kategorie archiviert.",
+        "restored": "Kategorie wiederhergestellt (versteckt).",
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "dishes": "Gerichte",
+          "actions": "Aktionen"
+        },
+        "form": {
+          "nameDe": "Name (Deutsch)",
+          "nameEs": "Name (Spanisch)",
+          "descriptionDe": "Beschreibung (Deutsch)",
+          "descriptionEs": "Beschreibung (Spanisch)",
+          "visible": "In der Speisekarte sichtbar"
+        },
+        "errors": {
+          "hasDishes": "Archivieren nicht möglich: Die Kategorie enthält noch Gerichte. Archivieren oder verschieben Sie zuerst die Gerichte."
+        },
+        "archivedNotice": "Diese Kategorie ist archiviert und erscheint nicht in der Speisekarte."
+      },
+      "dishes": {
+        "title": "Gerichte",
+        "new": "Neues Gericht",
+        "edit": "Gericht bearbeiten",
+        "backToList": "Zurück zu den Gerichten",
+        "notFound": "Das Gericht existiert nicht.",
+        "empty": "Es gibt noch keine Gerichte.",
+        "emptyFiltered": "Keine Gerichte passen zu diesen Filtern.",
+        "saved": "Gericht gespeichert.",
+        "archived": "Gericht archiviert.",
+        "restored": "Gericht wiederhergestellt (versteckt).",
+        "nowVisible": "„{{name}}“ ist jetzt sichtbar.",
+        "nowHidden": "„{{name}}“ ist jetzt versteckt.",
+        "archivedNotice": "Dieses Gericht ist archiviert und erscheint nicht in der Speisekarte.",
+        "provisional": "Vorläufig",
+        "noImage": "Ohne Foto",
+        "noCategory": "—",
+        "hideNamed": "{{name}} verstecken",
+        "showNamed": "{{name}} anzeigen",
+        "hide": "Verstecken",
+        "show": "Anzeigen",
+        "reorderHint": "Zum Ändern der Reihenfolge nur nach einer Kategorie filtern (ohne weitere Filter).",
+        "columns": {
+          "image": "Foto",
+          "name": "Name",
+          "category": "Kategorie",
+          "price": "Preis",
+          "status": "Status",
+          "actions": "Aktionen"
+        },
+        "filters": {
+          "label": "Gerichte filtern",
+          "search": "Nach Name suchen",
+          "category": "Kategorie",
+          "allCategories": "Alle Kategorien",
+          "status": "Status",
+          "statusActive": "Sichtbar und versteckt",
+          "provisional": "Nur vorläufige",
+          "withoutImage": "Nur ohne Foto",
+          "reset": "Filter zurücksetzen"
+        },
+        "form": {
+          "category": "Kategorie",
+          "chooseCategory": "Kategorie wählen",
+          "nameDe": "Name (Deutsch)",
+          "nameEs": "Name (Spanisch)",
+          "descriptionDe": "Beschreibung (Deutsch)",
+          "descriptionEs": "Beschreibung (Spanisch)",
+          "counter": "{{count}} von {{max}} Zeichen",
+          "price": "Preis (€)",
+          "priceHint": "Mit Komma oder Punkt, z. B. 12,90.",
+          "diet": "Ernährung",
+          "dietNone": "Keine Angabe",
+          "dietVegetarian": "Vegetarisch",
+          "dietVegan": "Vegan",
+          "allergens": "Allergene",
+          "photo": "Foto",
+          "photoHint": "JPEG, PNG oder WebP, höchstens 10 MB.",
+          "choosePhoto": "Foto auswählen",
+          "changePhoto": "Foto ändern",
+          "removePhoto": "Foto entfernen",
+          "keepPhoto": "Foto behalten",
+          "photoRemoved": "Das Foto wird beim Speichern entfernt.",
+          "preview": "Vorschau des Fotos",
+          "altDe": "Bildbeschreibung (Deutsch)",
+          "altEs": "Bildbeschreibung (Spanisch)",
+          "altHint": "Beschreibt das Foto für Menschen, die es nicht sehen können.",
+          "visible": "In der Speisekarte sichtbar",
+          "provisional": "Vorläufig (noch zu prüfen)",
+          "provisionalNote": "Notiz zur Prüfung",
+          "requiredHint": "Mit * markierte Felder sind Pflichtfelder."
+        },
+        "errors": {
+          "imageFailed": "Das Foto konnte nicht gespeichert werden.",
+          "createdWithoutImage": "Gericht gespeichert, aber das Foto konnte nicht hochgeladen werden. Bitte hier erneut versuchen.",
+          "statusFailed": "Der Status konnte nicht geändert werden."
+        }
+      },
+      "status": {
+        "visible": "Sichtbar",
+        "hidden": "Versteckt",
+        "archived": "Archiviert"
+      },
+      "edit": "Bearbeiten",
+      "view": "Ansehen",
+      "save": "Speichern",
+      "saving": "Wird gespeichert …",
+      "cancel": "Abbrechen",
+      "restore": "Wiederherstellen",
+      "filter": {
+        "label": "Nach Status filtern",
+        "active": "Aktiv",
+        "archived": "Archiviert"
+      },
+      "reorder": {
+        "up": "{{name}} nach oben",
+        "down": "{{name}} nach unten",
+        "moved": "{{name}}: Position {{position}} von {{total}}."
+      },
+      "archive": {
+        "action": "Archivieren",
+        "confirm": "Archivieren",
+        "category": {
+          "title": "„{{name}}“ archivieren?",
+          "description": "Die Kategorie erscheint nicht mehr in der Speisekarte. Sie können sie unter „Archiviert“ wiederherstellen."
+        },
+        "dish": {
+          "title": "„{{name}}“ archivieren?",
+          "description": "Das Gericht erscheint nicht mehr in der Speisekarte. Sie können es unter „Archiviert“ wiederherstellen."
+        },
+        "actionNamed": "{{name}} archivieren"
+      },
+      "unsaved": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Wenn Sie jetzt gehen, gehen die Änderungen verloren.",
+        "stay": "Weiter bearbeiten",
+        "leave": "Ohne Speichern verlassen"
+      },
+      "errors": {
+        "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "loadFailed": "Die Daten konnten nicht geladen werden.",
+        "reorderFailed": "Die Reihenfolge konnte nicht geändert werden.",
+        "forbidden": "Dazu fehlt die Berechtigung.",
+        "summary": "Bitte die markierten Felder prüfen:"
+      },
+      "editNamed": "{{name}} bearbeiten",
+      "viewNamed": "{{name}} ansehen",
+      "restoreNamed": "{{name}} wiederherstellen"
+    },
+    "reservations": {
+      "title": "Reservierungen",
+      "date": "Datum",
+      "prevDay": "Vorheriger Tag",
+      "nextDay": "Nächster Tag",
+      "today": "Heute",
+      "statusFilter": "Status",
+      "allStatuses": "Alle Status",
+      "empty": "Für diesen Tag gibt es keine Reservierungen.",
+      "emptyFiltered": "Für diesen Tag gibt es keine Reservierungen mit diesem Status.",
+      "emailFailed": "E-Mail konnte nicht gesendet werden",
+      "open": "Ansehen",
+      "openNamed": "Reservierung von {{name}} ansehen",
+      "columns": {
+        "time": "Uhrzeit",
+        "name": "Name",
+        "party": "Personen",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "status": {
+        "pending": "Offen",
+        "confirmed": "Bestätigt",
+        "rejected": "Abgelehnt",
+        "cancelled": "Storniert",
+        "completed": "Abgeschlossen",
+        "no_show": "Nicht erschienen"
+      },
+      "languages": {
+        "de": "Deutsch",
+        "es": "Spanisch"
+      },
+      "errors": {
+        "loadFailed": "Die Reservierungen konnten nicht geladen werden.",
+        "conflict": "Der Status der Reservierung hatte sich bereits geändert. Sie wurde neu geladen.",
+        "RESEND_TOO_SOON": "Bitte eine Minute warten, bevor die E-Mail erneut gesendet wird.",
+        "saveFailed": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      },
+      "actions": {
+        "confirmed": "Bestätigen",
+        "rejected": "Ablehnen",
+        "cancelled": "Reservierung stornieren",
+        "completed": "Als abgeschlossen markieren",
+        "no_show": "Als nicht erschienen markieren"
+      },
+      "detail": {
+        "back": "Zurück zur Liste",
+        "title": "Reservierung von {{name}}",
+        "notFound": "Reservierung nicht gefunden.",
+        "when": "Datum und Uhrzeit",
+        "party": "Personen",
+        "phone": "Telefon",
+        "email": "E-Mail",
+        "language": "Sprache des Gastes",
+        "comment": "Kommentar",
+        "noComment": "Kein Kommentar",
+        "actions": "Aktionen"
+      },
+      "history": {
+        "title": "Verlauf",
+        "online": "Online-Reservierung",
+        "created": "Anfrage eingegangen",
+        "change": "{{from}} → {{to}}",
+        "email": {
+          "sent": "E-Mail gesendet",
+          "failed": "E-Mail fehlgeschlagen",
+          "skipped": "Ohne E-Mail"
+        },
+        "subject": "Betreff"
+      },
+      "resend": {
+        "banner": "Die E-Mail konnte nicht gesendet werden",
+        "action": "E-Mail erneut senden",
+        "sent": "E-Mail gesendet.",
+        "failedAgain": "Die E-Mail konnte weiterhin nicht gesendet werden.",
+        "nothing": "Es gibt nichts erneut zu senden.",
+        "failed": "Die E-Mail konnte nicht erneut gesendet werden."
+      },
+      "simple": {
+        "completed": {
+          "title": "Als abgeschlossen markieren",
+          "description": "Die Reservierung von {{name}} wird als abgeschlossen markiert. Es wird keine E-Mail gesendet."
+        },
+        "no_show": {
+          "title": "Als nicht erschienen markieren",
+          "description": "Die Reservierung von {{name}} wird als nicht erschienen markiert. Es wird keine E-Mail gesendet."
+        }
+      },
+      "decision": {
+        "description": "Reservierung von {{name}}. Der Gast erhält eine E-Mail; Sie können den Text vor dem Senden ändern oder ergänzen.",
+        "loading": "E-Mail-Text wird geladen …",
+        "previewFailed": "Der Standardtext konnte nicht geladen werden.",
+        "notify": "E-Mail an den Gast senden",
+        "language": "Sprache des Gastes: {{language}}",
+        "subject": "Betreff",
+        "body": "Nachricht an den Gast",
+        "counter": "{{count}} / {{max}}",
+        "restore": "Standardtext wiederherstellen",
+        "required": "Betreff und Nachricht dürfen nicht leer sein.",
+        "preview": "Vorschau der E-Mail",
+        "noEmail": "Es wird keine E-Mail an den Gast gesendet.",
+        "cancel": "Abbrechen",
+        "saved": "Änderung gespeichert.",
+        "savedSent": "Änderung gespeichert und E-Mail gesendet.",
+        "savedEmailFailed": "Änderung gespeichert, aber die E-Mail konnte nicht gesendet werden.",
+        "discard": {
+          "title": "Ungespeicherte Änderungen",
+          "description": "Sie haben den E-Mail-Text bearbeitet. Wenn Sie schließen, gehen die Änderungen verloren.",
+          "stay": "Weiter bearbeiten",
+          "confirm": "Änderungen verwerfen"
+        },
+        "confirmed": {
+          "title": "Reservierung bestätigen",
+          "submit": "Senden und bestätigen",
+          "submitNoMail": "Ohne E-Mail bestätigen"
+        },
+        "rejected": {
+          "title": "Reservierung ablehnen",
+          "submit": "Senden und ablehnen",
+          "submitNoMail": "Ohne E-Mail ablehnen"
+        },
+        "cancelled": {
+          "title": "Reservierung stornieren",
+          "submit": "Senden und stornieren",
+          "submitNoMail": "Ohne E-Mail stornieren"
+        },
+        "remaining": "Noch höchstens {{count}} Zeichen",
+        "limit": "Zeichenlimit erreicht"
+      }
+    },
+    "reservationSettings": {
+      "title": "Reservierungseinstellungen",
+      "intro": "Öffnungszeiten, Schließzeiten, Limits und E-Mail-Texte der Reservierungen.",
+      "noPermission": "Sie haben keine Berechtigung für diese Seite.",
+      "noPermissionHint": "Nur Administratoren können die Reservierungseinstellungen ändern.",
+      "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
+      "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+      "saving": "Wird gespeichert …",
+      "tabsLabel": "Bereiche der Einstellungen",
+      "tabs": {
+        "hours": "Öffnungszeiten",
+        "closures": "Schließzeiten",
+        "settings": "Reservierungen",
+        "templates": "E-Mail-Texte"
+      },
+      "weekdays": {
+        "0": "Sonntag",
+        "1": "Montag",
+        "2": "Dienstag",
+        "3": "Mittwoch",
+        "4": "Donnerstag",
+        "5": "Freitag",
+        "6": "Samstag"
+      },
+      "hours": {
+        "title": "Öffnungszeiten",
+        "intro": "Gäste können nur innerhalb dieser Zeiträume reservieren. Es wird immer die ganze Woche gespeichert.",
+        "provisional": "Vorläufige Öffnungszeiten: Speichern Sie die echten Zeiten, um die Seite veröffentlichen zu können.",
+        "closed": "Geschlossen",
+        "addRange": "Zeitraum hinzufügen",
+        "addRangeNamed": "Zeitraum am {{day}} hinzufügen",
+        "removeNamed": "Zeitraum {{n}} am {{day}} entfernen",
+        "opens": "{{day}}, Öffnung Zeitraum {{n}}",
+        "closes": "{{day}}, Schließung Zeitraum {{n}}",
+        "opensShort": "Öffnung",
+        "closesShort": "Schließung",
+        "save": "Öffnungszeiten speichern",
+        "saved": "Öffnungszeiten gespeichert.",
+        "summaryItem": "{{day}}, Zeitraum {{n}}"
+      },
+      "closures": {
+        "title": "Geplante Schließzeiten",
+        "intro": "Tage, an denen keine Reservierungen angenommen werden (Urlaub, private Feiern).",
+        "empty": "Keine bevorstehenden Schließzeiten.",
+        "period": "Vom {{from}} bis {{to}}",
+        "periodSingle": "{{from}}",
+        "noReason": "Ohne Grund",
+        "deleteNamed": "Schließzeit vom {{from}} bis {{to}} löschen",
+        "confirmTitle": "Diese Schließzeit löschen?",
+        "confirmDescription": "Vom {{from}} bis {{to}} werden wieder Reservierungen angenommen. Das kann nicht rückgängig gemacht werden.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen",
+        "deleted": "Schließzeit gelöscht.",
+        "deleteFailed": "Die Schließzeit konnte nicht gelöscht werden.",
+        "newTitle": "Schließzeit hinzufügen",
+        "from": "Von",
+        "to": "Bis",
+        "reasonDe": "Grund (Deutsch, optional)",
+        "reasonEs": "Grund (Spanisch, optional)",
+        "add": "Schließzeit hinzufügen",
+        "added": "Schließzeit hinzugefügt."
+      },
+      "settings": {
+        "title": "Reservierungsregeln",
+        "intro": "Limits für Reservierungen über die Website.",
+        "slotMinutes": "Dauer eines Zeitfensters",
+        "slotMinutesValue": "30 Min.",
+        "slotMinutesHelp": "Reservierungen gibt es alle 30 Minuten (nicht änderbar).",
+        "lastSlot": "Letzte Zeit vor Schließung (Minuten)",
+        "lastSlotHelp": "Wie viele Minuten vor Schließung zuletzt reserviert werden kann.",
+        "partyMin": "Mindestanzahl Personen",
+        "partyMax": "Höchstanzahl Personen",
+        "partyHelp": "Personen pro Online-Reservierung.",
+        "capacity": "Kapazität pro Zeitfenster (Personen)",
+        "capacityHelp": "Höchstzahl an Personen in einem 30-Minuten-Zeitfenster.",
+        "minLead": "Mindestvorlauf (Minuten)",
+        "minLeadHelp": "Kurzfristiger kann nicht online reserviert werden.",
+        "maxAdvance": "Maximaler Vorlauf (Tage)",
+        "maxAdvanceHelp": "Wie viele Tage im Voraus reserviert werden kann.",
+        "sameDay": "Online-Reservierungen für denselben Tag erlauben",
+        "save": "Einstellungen speichern",
+        "saved": "Einstellungen gespeichert."
+      },
+      "templates": {
+        "title": "E-Mail-Texte",
+        "intro": "Die Texte, die Gäste erhalten. Jeder Text wird einzeln gespeichert, auf Deutsch und auf Spanisch.",
+        "receivedNote": "Der Text „Anfrage erhalten“ wird automatisch beim Eingang einer Reservierung gesendet. Die anderen sind Standardtexte: Das Personal kann sie vor dem Senden der Entscheidung bearbeiten.",
+        "variablesTitle": "Verfügbare Variablen",
+        "variablesHint": "Sie werden beim Versand ersetzt:",
+        "variables": {
+          "name": "Name des Gastes",
+          "date": "Datum der Reservierung",
+          "time": "Uhrzeit der Reservierung",
+          "party": "Anzahl der Personen"
+        },
+        "kinds": {
+          "received": "Anfrage erhalten (automatisch)",
+          "confirmed": "Reservierung bestätigt",
+          "rejected": "Reservierung abgelehnt",
+          "cancelled": "Reservierung storniert"
+        },
+        "languages": {
+          "de": "Deutsch",
+          "es": "Spanisch"
+        },
+        "subject": "Betreff",
+        "body": "Nachricht",
+        "counter": "{{count}} von {{max}} Zeichen",
+        "preview": "Vorschau (mit Beispieldaten)",
+        "previewSubject": "Betreff:",
+        "save": "Text speichern",
+        "saveNamed": "Text {{kind}} ({{lang}}) speichern",
+        "saved": "Text gespeichert."
+      }
+    }
+  },
+  "validation": {
+    "email": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "required": "Dieses Feld ist erforderlich.",
+    "tooLong": "Der Text ist zu lang.",
+    "price": "Bitte einen gültigen Preis eingeben, z. B. 12,90.",
+    "allergen": "Ungültiger Allergen-Code.",
+    "invalid": "Ungültiger Wert.",
+    "invalidCategory": "Bitte eine aktive Kategorie wählen.",
+    "noImage": "Das Gericht hat kein Foto.",
+    "imageTooLarge": "Das Foto ist zu groß (max. 10 MB, 40 Megapixel).",
+    "imageType": "Nur Fotos im Format JPEG, PNG oder WebP.",
+    "date": "Bitte ein gültiges Datum wählen.",
+    "time": "Bitte eine gültige Uhrzeit wählen.",
+    "phone": "Bitte eine gültige Telefonnummer eingeben (nur Ziffern, + und Leerzeichen).",
+    "language": "Ungültige Sprache.",
+    "privacy": "Bitte die Datenschutzerklärung akzeptieren.",
+    "range": "Der Bereich ist ungültig.",
+    "overlap": "Die Zeiträume überschneiden sich.",
+    "int": "Bitte eine ganze Zahl eingeben.",
+    "partyMin": "Bitte mindestens eine Person angeben.",
+    "partyMax": "Zu viele Personen für eine Online-Reservierung.",
+    "partySizeRange": "Personenzahl außerhalb des erlaubten Bereichs."
+  },
+  "common": {
+    "close": "Schließen"
+  },
+  "story": {
+    "script": "von Peru nach Bremen",
+    "lead": "Peruanische Küche, die Erde und Menschen zusammenbringt.",
+    "notice": "Hinweis: Dieser Text ist ein Platzhalter. Die ausführliche Geschichte von Pachamama folgt in Kürze.",
+    "chapters": {
+      "origin": {
+        "eyebrow": "01 · Der Ursprung",
+        "title": "Rezepte aus Familienhand",
+        "p1": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+        "p2": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim."
+      },
+      "family": {
+        "eyebrow": "02 · Die Familie",
+        "title": "Ein Team, ein Zuhause",
+        "p1": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
+        "signature": "– das Pachamama-Team"
+      },
+      "kitchen": {
+        "eyebrow": "03 · Die Küche",
+        "title": "Peru, ohne Abkürzungen",
+        "p1": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim."
+      }
+    },
+    "name": {
+      "title": "Was unser Name bedeutet",
+      "pacha": "Pacha",
+      "pachaMeaning": "Erde",
+      "mama": "Mama",
+      "mamaMeaning": "Mutter",
+      "support": "In den Anden ehrt man mit diesem Namen die Erde, die uns alles gibt."
+    },
+    "manifesto": {
+      "title": "Kommen Sie vorbei",
+      "lines": [
+        "Noch einen Pisco Sour? Sehr gern!",
+        "Noch eine Runde Causitas? Bestellen Sie!",
+        "Keine Eile? Bleiben Sie, so lange Sie mögen."
+      ],
+      "signoff": "bis bald, Familie"
+    },
+    "seeMenu": "Zur Speisekarte",
+    "gallery": {
+      "title": "Einblicke",
+      "roledescription": "Karussell",
+      "prev": "Vorheriges Foto",
+      "next": "Nächstes Foto",
+      "slide": "Foto {{current}} von {{total}}",
+      "goTo": "Zu Foto {{n}}"
+    },
+    "photos": {
+      "interior": "Der Gastraum mit Bar, Holztischen und bunter Dekoration",
+      "cocinera": "Porträt einer Köchin mit traditionellem Hut",
+      "equipo": "Das Team des Restaurants gemeinsam im Gastraum",
+      "vertical": "Blick in den Gastraum mit Dekoration an den Wänden",
+      "mesaSurtida": "Ein gedeckter Tisch mit peruanischen Gerichten und Getränken",
+      "tamal": "Tamales im Bananenblatt, daneben Oliven, Ají und Rosinen",
+      "empanadas": "Goldbraune Empanadas auf einem Bananenblatt",
+      "causa": "Causa mit Garnelen, geschichtet aus Kartoffelcreme",
+      "mariscos": "Jalea: frittierte Meeresfrüchte mit Yuca und Salsa criolla",
+      "quinua": "Quinoa-Salat mit frischen Kräutern",
+      "huancaina": "Papa a la Huancaína mit Ei und Oliven",
+      "maizMorado": "Kolben von lila Mais (maíz morado)",
+      "mercado": "Andine Zutaten wie Oca, Bohnen und Getreide auf bunten Webstoffen"
+    }
+  },
+  "contact": {
+    "lead": "Wir freuen uns auf Ihren Besuch.",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "mapAlt": "Karte der Umgebung mit Markierung am Restaurant, Am Gaswerk 1, Bremen",
+    "mapAttribution": "© OpenStreetMap-Mitwirkende",
+    "mapLicense": "(ODbL)",
+    "provisional": "vorläufig",
+    "openGoogle": "In Google Maps öffnen",
+    "openOsm": "In OpenStreetMap öffnen",
+    "newTab": "(öffnet in neuem Tab)",
+    "howTitle": "So finden Sie uns",
+    "howText": "Das Restaurant liegt in der Nähe des Bahnhofs Bremen-Neustadt.",
+    "mapNote": "Die Karte ist ein Bild. Erst beim Klick auf einen Link wird ein externer Kartendienst geöffnet.",
+    "postcard": {
+      "photoAlt": "Der bunte Gastraum von Pachamama",
+      "message": "Kommen Sie vorbei – der Tisch ist gedeckt, die Töpfe dampfen.",
+      "signature": "Herzlich, Ihr Pachamama-Team"
+    },
+    "hoursBlock": {
+      "title": "Wann wir für Sie kochen",
+      "script": "Die Inka hielten Zahlen in Knoten fest. Wir unsere Öffnungszeiten.",
+      "legend": "Jeder Faden ein Wochentag, jeder Knoten eine geöffnete Stunde.",
+      "loading": "Öffnungszeiten werden geladen …",
+      "rest": "Ruhetag",
+      "status": {
+        "open": "Jetzt geöffnet – bis {{time}} Uhr",
+        "opensLater": "Heute ab {{time}} Uhr geöffnet",
+        "closed": "Gerade geschlossen",
+        "closure": "Geschlossen bis einschließlich {{date}}"
+      }
+    },
+    "mapNoteScript": "Hier sind wir!"
+  },
+  "imprint": {
+    "notice": "Hinweis: Dieses Impressum ist noch nicht vollständig. Mit „[ausstehend]“ gekennzeichnete Angaben (und die Anschrift) muss der Betreiber noch bestätigen; bis dahin ist der Text vorläufig.",
+    "translationNote": "Maßgeblich ist diese deutsche Fassung.",
+    "pending": "[ausstehend]",
+    "provider": {
+      "title": "Angaben gemäß § 5 DDG",
+      "operator": "Betreiber",
+      "legalForm": "Rechtsform",
+      "representative": "Vertretungsberechtigt",
+      "address": "Anschrift",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "vatId": "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG",
+      "economicId": "Wirtschafts-Identifikationsnummer (falls vorhanden)",
+      "register": "Handelsregister (falls eingetragen)",
+      "authority": "Zuständige Aufsichtsbehörde (Gaststättenerlaubnis) gemäß § 5 Abs. 1 Nr. 3 DDG",
+      "responsible": "Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV"
+    },
+    "disputes": {
+      "title": "Verbraucherstreitbeilegung",
+      "body": "Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG).",
+      "toConfirm": "Diese Angabe muss der Betreiber noch bestätigen."
+    },
+    "links": {
+      "title": "Haftung für Links",
+      "body": "Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für diese fremden Inhalte übernehmen wir keine Gewähr; verantwortlich ist stets der jeweilige Anbieter."
+    }
+  },
+  "privacy": {
+    "notice": "Hinweis: Diese Datenschutzerklärung ist ein Entwurf und muss vom Betreiber geprüft und freigegeben werden. Mit „[ausstehend]“ gekennzeichnete Angaben fehlen noch.",
+    "translationNote": "Maßgeblich ist diese deutsche Fassung.",
+    "pending": "[ausstehend]",
+    "sections": {
+      "overview": {
+        "title": "Überblick",
+        "p1": "Diese Website informiert über das Restaurant: Speisekarte, Öffnungszeiten, Geschichte und Kontaktdaten. Wir verarbeiten dabei so wenige personenbezogene Daten wie möglich.",
+        "p2": "Für Tischreservierungen gibt es ein Formular (siehe unten). Kundenkonten gibt es nicht."
+      },
+      "controller": {
+        "title": "Verantwortlicher",
+        "p1": "Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:",
+        "imprintLink": "Weitere Angaben zum Anbieter finden Sie im Impressum."
+      },
+      "hosting": {
+        "title": "Hosting und Server-Logfiles",
+        "p1": "Diese Website wird auf einem Server in der Europäischen Union betrieben. Hosting-Anbieter: {{provider}}.",
+        "p2": "Beim Aufruf der Website verarbeitet der Webserver automatisch technisch erforderliche Daten und speichert sie in Logfiles: IP-Adresse, Datum und Uhrzeit des Abrufs, abgerufene URL, Browsertyp und -version (User-Agent) sowie die zuvor besuchte Seite (Referrer).",
+        "p3": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der sichere und stabile Betrieb der Website (Abwehr von Angriffen, Fehleranalyse). Die Daten werden nicht mit anderen Daten zusammengeführt.",
+        "p4": "Speicherdauer der Logfiles: {{retention}}."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "p1": "Auf den öffentlichen Seiten dieser Website setzen wir keine Cookies und keine Analyse- oder Tracking-Werkzeuge ein. Ein Cookie-Banner ist daher nicht erforderlich.",
+        "p2": "Nur im Verwaltungsbereich für unser Personal wird nach der Anmeldung ein technisch zwingend erforderliches Sitzungs-Cookie gesetzt, das die Anmeldung aufrechterhält. Es läuft nach spätestens sieben Tagen ab. Rechtsgrundlagen: § 25 Abs. 2 Nr. 2 TDDDG sowie Art. 6 Abs. 1 lit. f DSGVO und, für Beschäftigte, Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit § 26 BDSG. Besucherinnen und Besucher der Website sind davon nicht betroffen."
+      },
+      "external": {
+        "title": "Schriftarten, Bilder und externe Dienste",
+        "p1": "Schriftarten und Bilder werden von unserem eigenen Server ausgeliefert. Wir laden keine Inhalte von Drittanbietern nach und setzen keine Analyse- oder Tracking-Dienste, keine Social-Media-Plugins und keine eingebetteten Karten ein.",
+        "p2": "Die Karte auf der Kontaktseite ist ein Bild. Die Links zu Google Maps und OpenStreetMap übermitteln erst dann Daten (insbesondere Ihre IP-Adresse) an den jeweiligen Anbieter, wenn Sie sie anklicken. Ab dann gilt dessen Datenschutzerklärung."
+      },
+      "contact": {
+        "title": "Kontakt per Telefon oder E-Mail",
+        "p1": "Wenn Sie uns anrufen oder schreiben, verarbeiten wir Ihre Angaben (zum Beispiel Name, Telefonnummer, E-Mail-Adresse und den Inhalt Ihrer Nachricht) nur, um Ihre Anfrage zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung von Anfragen).",
+        "p2": "Wir löschen die Daten, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen."
+      },
+      "reservations": {
+        "title": "Tischreservierungen",
+        "p1": "Zweck: Wenn Sie online einen Tisch anfragen, verarbeiten wir Ihre Angaben ausschließlich, um die Reservierung zu bearbeiten, zu bestätigen und durchzuführen.",
+        "p2": "Daten: Name, E-Mail-Adresse, Telefonnummer, optional eine Anmerkung, Datum und Uhrzeit, Personenzahl sowie die Sprache Ihrer Anfrage. Außerdem protokollieren wir, wann die Anfrage eingegangen ist und wie sie bearbeitet wurde (Status, gesendete E-Mails). Bitte tragen Sie in die Anmerkung nur das Nötigste ein (zum Beispiel Allergien). Gesundheitsbezogene Angaben, die Sie dort freiwillig machen, nutzen wir ausschließlich, um Ihren Besuch vorzubereiten.",
+        "p3": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen und Durchführung der Reservierung). Die Angaben (außer der Anmerkung) sind für die Bearbeitung der Reservierung erforderlich; ohne sie ist keine Reservierung möglich.",
+        "p4": "Empfänger: Die Angaben sehen nur die Mitarbeitenden des Restaurants im Verwaltungsbereich. Die E-Mails an Sie (Eingangsbestätigung und Antwort) werden über einen SMTP-Anbieter versendet. Anbieter: {{smtp}}. Mit ihm wird ein Auftragsverarbeitungsvertrag geschlossen. Es werden keine Widgets oder Dienste von Drittanbietern eingebunden.",
+        "p5": "Speicherdauer: Spätestens 90 Tage nach dem Reservierungsdatum anonymisieren wir Name, E-Mail-Adresse, Telefonnummer und Anmerkung in der Datenbank unwiderruflich. Kopien in den Benachrichtigungs-E-Mails im Postfach des Restaurants und beim E-Mail-Anbieter löschen wir nach der dort festgelegten Aufbewahrungsfrist: {{mailbox}}.",
+        "p6": "Spam-Schutz: Wir verwenden ein verstecktes Formularfeld und eine Begrenzung der Anfragen pro Zeitraum. Dafür werden keine Cookies und kein Tracking eingesetzt; die IP-Adresse wird nur kurzzeitig im Arbeitsspeicher für die Begrenzung genutzt.",
+        "rightsLink": "Ihre Rechte (Auskunft, Löschung u. a.)"
+      },
+      "rights": {
+        "title": "Ihre Rechte",
+        "p1": "Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21).",
+        "p2": "Beruht die Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Wenden Sie sich dazu an die oben genannten Kontaktdaten."
+      },
+      "authority": {
+        "title": "Beschwerderecht bei der Aufsichtsbehörde",
+        "p1": "Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist:",
+        "name": "Die Landesbeauftragte für Datenschutz und Informationsfreiheit der Freien Hansestadt Bremen"
+      },
+      "updated": {
+        "title": "Stand",
+        "p1": "Stand: {{date}}. Wir passen diese Erklärung an, wenn sich die Website oder die Rechtslage ändert."
+      }
+    }
+  },
+  "reservations": {
+    "lead": "Wählen Sie Personen, Tag und Uhrzeit. Wir bestätigen Ihre Reservierung per E-Mail. Bezahlt wird im Restaurant.",
+    "progress": "Schritte der Reservierung",
+    "steps": {
+      "party": "Personen",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "details": "Angaben"
+    },
+    "next": "Weiter",
+    "back": "Zurück",
+    "submit": "Anfrage senden",
+    "sending": "Wird gesendet …",
+    "retry": "Erneut versuchen",
+    "summary": {
+      "title": "Ihre Reservierung",
+      "pending": "noch nicht gewählt",
+      "hint": "Wählen Sie die Personenzahl"
+    },
+    "party": {
+      "heading": "Wie viele Personen?",
+      "groupLabel": "Anzahl der Personen",
+      "option_one": "{{count}} Person",
+      "option_other": "{{count}} Personen",
+      "more": "Mehr",
+      "moreText": "Für Gruppen mit mehr als {{max}} Personen rufen Sie uns bitte an unter",
+      "orContact": "oder schreiben Sie uns über die",
+      "contactLink": "Kontaktseite",
+      "loading": "Wird geladen …"
+    },
+    "date": {
+      "heading": "Welcher Tag?",
+      "loading": "Freie Tage werden geladen …",
+      "noDays": "In diesem Monat sind keine Tage frei. Versuchen Sie den nächsten Monat.",
+      "sameDay": "Reservierungen für denselben Tag nehmen wir nur telefonisch an:"
+    },
+    "time": {
+      "heading": "Welche Uhrzeit?",
+      "lunch": "Mittag",
+      "dinner": "Abend",
+      "full": "ausgebucht",
+      "loading": "Uhrzeiten werden geladen …",
+      "empty": "An diesem Tag sind für Ihre Gruppe keine Uhrzeiten frei. Bitte einen anderen Tag wählen."
+    },
+    "details": {
+      "heading": "Ihre Angaben",
+      "requiredHint": "Felder mit * sind Pflichtfelder.",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "comment": "Anmerkung",
+      "optional": "optional",
+      "privacyShort": "Datenschutz",
+      "privacyBefore": "Ich habe die",
+      "privacyLink": "Datenschutzerklärung",
+      "privacyAfter": " gelesen und akzeptiere sie.",
+      "newTab": "(öffnet in neuem Tab)",
+      "commentHint": "Bitte nur das Nötigste angeben (z. B. Allergien)."
+    },
+    "errors": {
+      "slotFull": "Diese Uhrzeit ist leider nicht mehr frei. Bitte wählen Sie eine andere.",
+      "rateLimited": "Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",
+      "network": "Keine Verbindung oder der Server antwortet nicht. Bitte erneut versuchen.",
+      "generic": "Die Anfrage konnte nicht gesendet werden. Bitte Angaben prüfen und erneut versuchen.",
+      "loadFailed": "Die Verfügbarkeit konnte nicht geladen werden."
+    },
+    "success": {
+      "title": "Anfrage erhalten",
+      "next": "Wir antworten Ihnen per E-Mail und bestätigen die Reservierung. Bitte prüfen Sie Ihr Postfach (auch den Spam-Ordner).",
+      "home": "Zur Startseite"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "site": {
+    "lazy": {
+      "loading": "Cargando la página…"
+    },
+    "language": {
+      "en": "English",
+      "soon": "próximamente"
+    },
+    "events": {
+      "title": "Eventos",
+      "description": "Eventos en Pachamama, Bremen: pronto anunciaremos nuevas fechas.",
+      "eyebrow": "CELEBRAR JUNTOS",
+      "lead": "Aquí irán nuestros eventos.",
+      "soonTitle": "Pronto anunciaremos nuevas fechas.",
+      "soonText": "Estamos preparando el programa. Mientras tanto, te esperamos en el restaurante."
+    },
+    "shop": {
+      "title": "Tienda",
+      "description": "La tienda de Pachamama en Bremen: los productos llegan pronto.",
+      "eyebrow": "PARA LLEVAR",
+      "lead": "Un pedacito de Pachamama para ti.",
+      "soonTitle": "Nuestra tienda abrirá pronto.",
+      "soonText": "Estamos preparando los productos. Todavía no se vende nada."
+    },
+    "soonBadge": "Próximamente",
+    "toMenu": "Ver la carta",
+    "toReserve": "Reservar mesa"
+  }
+}
