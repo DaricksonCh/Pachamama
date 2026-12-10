@@ -4,33 +4,8 @@
     "tagline": "Cocina peruana"
   },
   "home": {
-    "title": "Cocina peruana en pleno Bremen",
-    "lead": "Ceviche, lomo saltado, causa y tamales, preparados al momento como se comen en el Perú.",
-    "seeMenu": "Ver la carta",
     "photos": {
-      "localInterior": "El comedor con barra, mesas de madera y decoración colorida",
-      "cocinera": "Nuestra cocinera con sombrero tradicional",
-      "mercado": "Productos andinos como oca, frijoles y cereales sobre mantas de colores",
-      "equipo": "El equipo del restaurante reunido en el comedor"
-    },
-    "kitchen": {
-      "title": "Lorem ipsum dolor",
-      "lead": "Sed ut perspiciatis unde omnis iste natus error.",
-      "link": "Ver toda la carta",
-      "dishes": {
-        "ceviche": {
-          "name": "Ceviche clásico",
-          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do."
-        },
-        "lomo": {
-          "name": "Lomo saltado",
-          "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco."
-        },
-        "causa": {
-          "name": "Causa limeña",
-          "text": "Duis aute irure dolor in reprehenderit in voluptate velit."
-        }
-      }
+      "localInterior": "El comedor con barra, mesas de madera y decoración colorida"
     },
     "visit": {
       "title": "Visítanos",
@@ -54,19 +29,6 @@
         "tomorrow": "mañana",
         "next": "{{base}} · {{when}} desde las {{time}}"
       }
-    },
-    "story": {
-      "script": "lorem ipsum",
-      "title": "Lorem ipsum dolor sit amet",
-      "text": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
-      "captions": {
-        "cocinera": "lorem ipsum",
-        "equipo": "dolor sit"
-      },
-      "link": "Leer nuestra historia"
-    },
-    "hero": {
-      "caption": "todo empieza en la tierra"
     }
   },
   "nav": {
@@ -120,14 +82,12 @@
   },
   "menu": {
     "lead": "Platos peruanos preparados al momento. Precios en euros, pago en el local.",
-    "tagline": "cada color de nuestra manta, una categoría",
     "dishCount_one": "{{count}} plato",
     "dishCount_other": "{{count}} platos",
     "pdf": "Carta en PDF",
     "pdfHint": "(PDF, se abre en una pestaña nueva)",
     "categoriesNav": "Categorías de la carta",
     "allergens": "Alérgenos",
-    "legendTitle": "Alérgenos",
     "askStaff": "¿Preguntas sobre alérgenos? Consulte con nuestro personal.",
     "loading": "Cargando la carta …",
     "error": "No se pudo cargar la carta. Inténtelo de nuevo.",

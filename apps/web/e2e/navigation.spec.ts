@@ -1,8 +1,9 @@
 import { switchLanguage } from './language-helpers';
 import { expect, test } from '@playwright/test';
 
-const TITLE_DE = 'Peruanische Küche mitten in Bremen';
-const TITLE_ES = 'Cocina peruana en pleno Bremen';
+// The hero title is two lines (title + italic second line), joined by a line break.
+const TITLE_DE = /^Von der Erde.s*Auf deinen Tisch.$/;
+const TITLE_ES = /^De la tierra.s*A tu mesa.$/;
 
 test.describe('flujo de usuario: idioma y navegación', () => {
   test('la raíz redirige a alemán', async ({ page }) => {
@@ -73,11 +74,25 @@ test.describe('flujo de usuario: idioma y navegación', () => {
 
   test('el botón Reservar de la portada lleva al asistente de reservas', async ({ page }) => {
     await page.goto('/de');
-    const hero = page.getByRole('region', { name: TITLE_DE });
+    const hero = page.getByRole('region', { name: /^Von der Erde./ });
     await expect(hero.getByRole('link', { name: /Tisch reservieren/ })).toHaveAttribute(
       'href',
       '/de/reservieren',
     );
+  });
+
+  test('el selector de idioma muestra EN desactivado y sin efecto', async ({ page, isMobile }) => {
+    await page.goto('/de');
+    if (isMobile) await page.getByRole('button', { name: 'Menü öffnen' }).click();
+    await page
+      .getByRole('button', { name: /^(Sprache|Idioma): / })
+      .filter({ visible: true })
+      .click();
+    const english = page.getByRole('menuitem', { name: /English/ });
+    await expect(english).toBeVisible();
+    await expect(english).toBeDisabled();
+    await english.click({ force: true });
+    await expect(page).toHaveURL(/\/de$/);
   });
 
   test('el menú móvil se abre y navega', async ({ page, isMobile }) => {

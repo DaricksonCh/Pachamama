@@ -63,9 +63,10 @@ Para trabajo extenso, el agente principal delega en subagentes (cada uno trabaja
 
 Reglas: un subagente que **escribe** código nunca comparte archivos con otro en paralelo; los de revisión/QA solo leen y reportan; el agente principal comprueba siempre el resultado antes de darlo por hecho.
 
-### Modelos y ahorro de tokens (decidido por el usuario el 2026-11-22)
+### Modelos y ahorro de tokens (decidido por el usuario el 2026-11-22; ampliado el 2026-12-10)
 
-- **Sesión principal:** Sonnet (lo elige el usuario en el selector de modelo). Opus solo si algo se atasca.
+- **Sesión principal:** Sonnet u Opus (lo elige el usuario en el selector de modelo). Si es Opus, actúa como **coordinador**: reparte el trabajo en subagentes (Sonnet/Haiku) y solo interviene directamente cuando los subagentes no encuentran salida.
+- **Multiagente por defecto** (decidido el 2026-12-10): el trabajo de implementación, revisión y QA se delega en subagentes con Sonnet o Haiku; Opus no implementa salvo bloqueo.
 - **Modelo de cada subagente** (indicarlo siempre al lanzarlo):
   - **Haiku:** re-revisiones de correcciones pequeñas y tareas mecánicas.
   - **Sonnet:** implementar y revisar.

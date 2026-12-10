@@ -20,7 +20,7 @@ describe('home page', () => {
     const router = renderAt('/');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Peruanische Küche mitten in Bremen' }),
+      await screen.findByRole('heading', { level: 1, name: /^Von der Erde./ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/de');
   });
@@ -29,7 +29,7 @@ describe('home page', () => {
     renderAt('/es');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cocina peruana en pleno Bremen' }),
+      await screen.findByRole('heading', { level: 1, name: /^De la tierra./ }),
     ).toBeInTheDocument();
     const nav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]!;
     expect(within(nav).getByRole('link', { name: 'Carta' })).toHaveAttribute('href', '/es/carta');
@@ -43,22 +43,22 @@ describe('home page', () => {
     const router = renderAt('/es/no-existe/para-nada');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cocina peruana en pleno Bremen' }),
+      await screen.findByRole('heading', { level: 1, name: /^De la tierra./ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/es');
   });
 
   it.each([
-    ['/de/speisekarte', 'Speisekarte'],
-    ['/es/carta', 'Carta'],
+    ['/de/speisekarte', 'Speisekarte', 'Peru, Bissen für Bissen.'],
+    ['/es/carta', 'Carta', 'Perú, bocado a bocado.'],
     ['/de/geschichte', 'Unsere Geschichte'],
     ['/es/contacto', 'Contacto y cómo llegar'],
     ['/de/impressum', 'Impressum'],
     ['/es/privacidad', 'Política de privacidad'],
-  ])('routes %s to its page with a localized title', async (path, title) => {
+  ])('routes %s to its page with a localized title', async (path, title, heading = title) => {
     renderAt(path);
 
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     expect(document.title).toBe(`${title} – Pachamama`);
   });
 
@@ -66,7 +66,7 @@ describe('home page', () => {
     const router = renderAt('/es/speisekarte');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cocina peruana en pleno Bremen' }),
+      await screen.findByRole('heading', { level: 1, name: /^De la tierra./ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/es');
   });

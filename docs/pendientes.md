@@ -116,3 +116,11 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 
 - **Turnos partidos** (mañana y tarde-noche): el horario de Inicio ya los muestra (una línea por grupo de días), pero hay que revisar cómo se ven cuando el restaurante tenga su horario real. Decidido por el usuario el 2026-11-23: no entrar en detalle por ahora.
 - Textos reales de los bloques Historia y Cocina de Inicio (ahora lorem).
+
+## Rediseño Figma de Inicio y carta (2026-12-10) — pendientes
+
+- Fotos provisionales de platos y productos en la Inicio: sustituir por las reales.
+- Precios de la tienda (bloque de Inicio y página Shop): provisionales.
+- Nombres de la familia en la Inicio: confirmar con el restaurante.
+- Separación comida/bebida en la carta: hoy por palabras clave; lo robusto sería una columna `kind` en la BD.
+- Textos en inglés (EN está desactivado en el selector): traducir y revisar antes de activarlo.

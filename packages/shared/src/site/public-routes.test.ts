@@ -9,6 +9,8 @@ describe('public routes', () => {
     expect(publicPath('home', 'de')).toBe('/de');
     expect(publicPath('menu', 'de')).toBe('/de/speisekarte');
     expect(publicPath('menu', 'es')).toBe('/es/carta');
+    expect(publicPath('events', 'es')).toBe('/es/eventos');
+    expect(publicPath('shop', 'es')).toBe('/es/tienda');
     expect(publicPath('imprint', 'es')).toBe('/es/aviso-legal');
   });
 

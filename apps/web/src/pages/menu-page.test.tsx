@@ -78,6 +78,26 @@ afterEach(() => {
 });
 
 describe('public menu page', () => {
+  it('filters by search text and diet, counts entries and resets', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => respond({ data: menu })),
+    );
+    renderPage();
+    await screen.findByRole('heading', { level: 2, name: 'Vorspeisen' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Vegan' }));
+    expect(screen.queryByRole('heading', { name: 'Ceviche klassisch' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Causa' })).toBeInTheDocument();
+    expect(screen.getByText('1 Eintrag')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+    expect(screen.getByText('Keine passenden Gerichte.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Filter zurücksetzen' }));
+    expect(screen.getByRole('heading', { name: 'Ceviche klassisch' })).toBeInTheDocument();
+    expect(screen.getByText('2 Einträge')).toBeInTheDocument();
+  });
+
   it('shows a loading skeleton first', async () => {
     vi.stubGlobal(
       'fetch',
@@ -107,26 +127,39 @@ describe('public menu page', () => {
     const allergens = within(dish).getByRole('list', { name: 'Allergene' });
     expect(within(allergens).getByText('Fisch')).toBeInTheDocument();
     expect(within(allergens).getByText('Milch und Laktose')).toBeInTheDocument();
-    expect(screen.getByText('Vegan')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Vorspeisen' })).toHaveAttribute('href', '#category-1');
+    expect(
+      within(screen.getByRole('heading', { name: 'Causa' }).closest('li')!).getByText('Vegan'),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Fragen zu Allergenen/)).toBeInTheDocument();
-    // The manta: handwritten line, one band per category with its dish count and description.
-    expect(screen.getByText('jede Farbe unserer Manta, eine Kategorie')).toBeInTheDocument();
+    // Figma opening, numbered section with its dish count and description.
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Peru, Bissen für Bissen.' }),
+    ).toBeInTheDocument();
     const band = screen.getByRole('region', { name: 'Vorspeisen' });
+    expect(within(band).getByText('01')).toBeInTheDocument();
     expect(within(band).getByText('2 Gerichte')).toBeInTheDocument();
     expect(within(band).getByText('Zum Teilen')).toBeInTheDocument();
-    // The woven bar marks the category in view for assistive technology too.
-    const nav = screen.getByRole('navigation', { name: 'Kategorien der Speisekarte' });
-    expect(within(nav).getByRole('link', { name: 'Vorspeisen' })).toHaveAttribute(
-      'aria-current',
-      'true',
-    );
+    // The side menu (and the phone bar) link to the section with its dish count and mark the one in view.
+    const navs = screen.getAllByRole('navigation', { name: 'Kategorien der Speisekarte' });
+    expect(navs).toHaveLength(2);
+    for (const nav of navs) {
+      const link = within(nav).getByRole('link', { name: /^Vorspeisen/ });
+      expect(link).toHaveAttribute('href', '#category-1');
+      // One entry is marked as the one in view (jsdom has no layout, so which one is not checked).
+      expect(nav.querySelectorAll('[aria-current="location"]')).toHaveLength(1);
+    }
+    expect(screen.getAllByText('AUS DER KÜCHE').length).toBeGreaterThan(0);
+    expect(screen.getByText('DIE SPEISEKARTE')).toBeInTheDocument();
     // A dish with a photo shows it inside its own row.
     const causa = screen.getByRole('heading', { name: 'Causa' }).closest('li')!;
-    expect(causa.querySelector('img')).toHaveAttribute('src', '/uploads/a-800.webp');
+    expect(causa.querySelector('img')).toHaveAttribute('src', '/uploads/a-400.webp');
     expect(screen.getByRole('link', { name: /Speisekarte als PDF/ })).toHaveAttribute(
       'href',
       '/api/v1/menu/pdf?lang=de',
+    );
+    expect(screen.getByRole('link', { name: /auf Spanisch/ })).toHaveAttribute(
+      'href',
+      '/api/v1/menu/pdf?lang=es',
     );
   });
 
@@ -142,7 +175,9 @@ describe('public menu page', () => {
     expect(screen.getByText(/12,90/)).toBeInTheDocument();
     const dish = screen.getByRole('heading', { name: 'Ceviche clásico' }).closest('li')!;
     expect(within(dish).getByText('Pescado')).toBeInTheDocument();
-    expect(screen.getByText('cada color de nuestra manta, una categoría')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Perú, bocado a bocado.' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('2 platos')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Carta en PDF/ })).toHaveAttribute(
       'href',

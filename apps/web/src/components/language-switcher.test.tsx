@@ -49,3 +49,24 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('menuitem', { name: 'Español' })).toHaveAttribute('href', '/es');
   });
 });
+
+describe('LanguageSwitcher with upcoming languages', () => {
+  it('lists English as disabled with a coming-soon note, and not as a link', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/de']}>
+        <LanguageSwitcher showUpcoming />
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: /Sprache/ }));
+    const en = screen.getByRole('menuitem', { name: /English/ });
+    expect(en).toHaveAttribute('aria-disabled', 'true');
+    expect(en).toHaveTextContent('bald verfügbar');
+    expect(en).not.toHaveAttribute('href');
+  });
+
+  it('does not list English by default (admin panel)', async () => {
+    await openAt('/de');
+    expect(screen.queryByRole('menuitem', { name: /English/ })).toBeNull();
+  });
+});

@@ -1,12 +1,19 @@
 import { isSupportedLanguage, pageFromSlug, type PublicPage } from '@pachamama/shared';
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Navigate, useParams } from 'react-router';
-import { ContactPage } from './contact-page';
-import { ImprintPage } from './imprint-page';
-import { MenuPage } from './menu-page';
-import { PrivacyPage } from './privacy-page';
-import { ReservationsPage } from './reservations-page';
-import { StoryPage } from './story-page';
+import { PageSkeleton } from '@/components/public/page-skeleton';
+
+// Each page is its own chunk (ADR 0018): a visitor only downloads the page they open.
+const ContactPage = lazy(() => import('./contact-page').then((m) => ({ default: m.ContactPage })));
+const EventsPage = lazy(() => import('./events-page').then((m) => ({ default: m.EventsPage })));
+const ImprintPage = lazy(() => import('./imprint-page').then((m) => ({ default: m.ImprintPage })));
+const MenuPage = lazy(() => import('./menu-page').then((m) => ({ default: m.MenuPage })));
+const PrivacyPage = lazy(() => import('./privacy-page').then((m) => ({ default: m.PrivacyPage })));
+const ReservationsPage = lazy(() =>
+  import('./reservations-page').then((m) => ({ default: m.ReservationsPage })),
+);
+const ShopPage = lazy(() => import('./shop-page').then((m) => ({ default: m.ShopPage })));
+const StoryPage = lazy(() => import('./story-page').then((m) => ({ default: m.StoryPage })));
 
 /** Pages routed today. The header button reaches `reservations` because RESERVATIONS_MODE is 'form'. */
 const PAGES: Partial<Record<PublicPage, ComponentType>> = {
@@ -16,6 +23,8 @@ const PAGES: Partial<Record<PublicPage, ComponentType>> = {
   imprint: ImprintPage,
   privacy: PrivacyPage,
   reservations: ReservationsPage,
+  events: EventsPage,
+  shop: ShopPage,
 };
 
 /**
@@ -28,5 +37,9 @@ export function PublicPageRoute() {
   const Page = page ? PAGES[page] : undefined;
 
   if (!Page) return <Navigate to={`/${lang ?? ''}`} replace />;
-  return <Page key={page} />;
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Page key={page} />
+    </Suspense>
+  );
 }

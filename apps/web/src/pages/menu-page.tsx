@@ -1,15 +1,25 @@
 import { ALLERGENS, type AllergenCode, type Language, type PublicMenu } from '@pachamama/shared';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MenuBand } from '@/components/public/menu/menu-band';
-import { MenuLoom } from '@/components/public/menu/menu-loom';
+import { MenuFilters } from '@/components/public/menu/menu-filters';
+import {
+  ALLERGENS_ANCHOR,
+  buildSections,
+  navIds,
+  type DietFilter,
+} from '@/components/public/menu/menu-groups';
+import { MenuHero } from '@/components/public/menu/menu-hero';
+import { MenuBar, MenuSidebar } from '@/components/public/menu/menu-nav';
+import { MenuSection } from '@/components/public/menu/menu-section';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
+import { useScrollSpy } from '@/components/public/menu/use-scroll-spy';
 import { usePageMeta } from '@/components/public/use-page-meta';
 import { Skeleton } from '@/components/ui/skeleton';
 import { menuPdfUrl } from '@/features/menu/pdf-url';
 import { usePublicMenu } from '@/features/menu/public-api';
 
-/** Opens the PDF in a new tab, like the admin panel does. */
+/** Text link to the PDF, used where the hero is not enough (empty menu). */
 function PdfLink() {
   const { t } = useTranslation();
   const lang = useLang();
@@ -21,29 +31,12 @@ function PdfLink() {
   );
 }
 
-/** Light opening of the menu (ADR 0016): title, the manta line in handwriting and the PDF. */
-function MenuHero() {
-  const { t } = useTranslation();
-  return (
-    <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4 pt-12 pb-10 sm:px-6 md:pt-16">
-      <div className="max-w-2xl">
-        <h1 className="font-display text-display font-medium tracking-tight break-words hyphens-auto text-selva motion-safe:animate-hero-in">
-          {t('pages.menu.title')}
-        </h1>
-        <p className="mt-1 font-script text-2xl text-chicha sm:text-3xl">{t('menu.tagline')}</p>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{t('menu.lead')}</p>
-      </div>
-      <PdfLink />
-    </div>
-  );
-}
-
 function MenuSkeleton() {
   const { t } = useTranslation();
   return (
     <div
       aria-busy="true"
-      className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6"
+      className="mx-auto max-w-[1440px] space-y-12 px-4 py-12 md:px-10 lg:px-14"
       data-testid="menu-loading"
     >
       <p role="status" className="sr-only">
@@ -64,37 +57,92 @@ function MenuSkeleton() {
   );
 }
 
+/** Number of category blocks mounted at once; the rest wait until they get near the viewport. */
+const EAGER_SECTIONS = 2;
+
 function MenuContent({ menu, lang }: { menu: PublicMenu; lang: Language }) {
   const { t } = useTranslation();
-  const used = [
-    ...new Set(menu.categories.flatMap((c) => c.dishes.flatMap((d) => d.allergens))),
-  ].sort() as AllergenCode[];
+  const [query, setQuery] = useState('');
+  const [diet, setDiet] = useState<DietFilter>('all');
+  const sections = useMemo(
+    () => buildSections(menu.categories, query, diet),
+    [menu.categories, query, diet],
+  );
+  const active = useScrollSpy(navIds(sections, true));
+  const total = sections.reduce((sum, s) => sum + s.dishes.length, 0);
+  const filtering = query.trim() !== '' || diet !== 'all';
+  const used = useMemo(
+    () =>
+      [
+        ...new Set(menu.categories.flatMap((c) => c.dishes.flatMap((d) => d.allergens))),
+      ].sort() as AllergenCode[],
+    [menu.categories],
+  );
 
   return (
-    <>
-      <MenuLoom categories={menu.categories} lang={lang} />
-      {menu.categories.map((category, index) => (
-        <MenuBand key={category.id} category={category} index={index} lang={lang} />
-      ))}
-      <section aria-labelledby="allergen-legend-title" className="bg-secondary">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <h2 id="allergen-legend-title" className="font-display text-2xl text-selva">
-            {t('menu.legendTitle')}
-          </h2>
-          {used.length > 0 ? (
-            <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-              {used.map((code) => (
-                <div key={code} className="flex gap-2">
-                  <dt className="min-w-5 font-semibold">{code}</dt>
-                  <dd>{ALLERGENS[code][lang]}</dd>
-                </div>
-              ))}
-            </dl>
+    <div className="bg-papel">
+      <MenuBar sections={sections} lang={lang} showAllergens active={active} />
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-9 md:px-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12 lg:px-14 lg:py-12">
+        <MenuSidebar sections={sections} lang={lang} showAllergens active={active} />
+        <div className="min-w-0">
+          <MenuFilters
+            query={query}
+            diet={diet}
+            count={total}
+            onQuery={setQuery}
+            onDiet={setDiet}
+          />
+          {total === 0 && filtering ? (
+            <div className="mb-10 rounded-xl border border-selva/20 p-8">
+              <h2 className="font-display text-3xl text-selva">{t('menuPage.noResultsTitle')}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setDiet('all');
+                }}
+                className="mt-4 min-h-11 text-sm text-aji-deep underline"
+              >
+                {t('menuPage.resetFilters')}
+              </button>
+            </div>
           ) : null}
-          <p className="mt-4 text-muted-foreground">{t('menu.askStaff')}</p>
+          {sections.map((section, index) => (
+            <MenuSection
+              key={section.anchor}
+              section={section}
+              lang={lang}
+              groupStart={index === 0 || section.group !== sections[index - 1]!.group}
+              filtering={filtering}
+              eager={index < EAGER_SECTIONS || filtering}
+            />
+          ))}
+          <section
+            id={ALLERGENS_ANCHOR}
+            aria-labelledby="allergen-legend-title"
+            className="scroll-mt-[calc(var(--site-header-h,0px)+4.5rem)] rounded-xl bg-selva p-6 text-papel md:p-9 lg:scroll-mt-[calc(var(--site-header-h,0px)+1.5rem)]"
+          >
+            <p className="mb-4 text-xs font-semibold tracking-[.2em] text-maiz">
+              {t('menuPage.allergensKicker')}
+            </p>
+            <h2 id="allergen-legend-title" tabIndex={-1} className="font-display text-3xl">
+              {t('menuPage.allergensTitle')}
+            </h2>
+            {used.length > 0 ? (
+              <dl className="mt-5 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                {used.map((code) => (
+                  <div key={code} className="flex gap-2">
+                    <dt className="min-w-5 font-semibold">{code}</dt>
+                    <dd>{ALLERGENS[code][lang]}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            <p className="mt-5 max-w-2xl text-sm leading-7">{t('menu.askStaff')}</p>
+          </section>
         </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }
 
