@@ -1,5 +1,5 @@
 import { RESTAURANT_INFO } from '@pachamama/shared';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { de } from 'react-day-picker/locale/de';
 import { es } from 'react-day-picker/locale/es';
@@ -28,6 +28,14 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
   const lastMonth = new Date(today.getFullYear(), today.getMonth() + 12, 1);
   const available = useMemo(() => new Set(query.data?.days ?? []), [query.data]);
   const loading = query.isPending || query.isPlaceholderData;
+  // Same-day booking is on, but no slot is left today: explain why today is disabled.
+  const todayFull =
+    query.isSuccess &&
+    !query.isPlaceholderData &&
+    query.data.sameDayOnline &&
+    month.getFullYear() === today.getFullYear() &&
+    month.getMonth() === today.getMonth() &&
+    !query.data.days.includes(toIsoDate(today));
 
   return (
     <div className="space-y-5">
@@ -75,14 +83,22 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
       ) : null}
 
       {query.data && !query.data.sameDayOnline ? (
-        <p className="max-w-md text-sm leading-relaxed text-tierra/85">
-          {t('reservations.date.sameDay')}{' '}
-          <a href={`tel:${RESTAURANT_INFO.phone.e164}`} className={textLinkClass}>
-            {RESTAURANT_INFO.phone.display}
-          </a>
-          .
-        </p>
+        <PhoneNote>{t('reservations.date.sameDay')}</PhoneNote>
       ) : null}
+      {todayFull ? <PhoneNote>{t('reservations.date.todayFull')}</PhoneNote> : null}
     </div>
+  );
+}
+
+/** A short note followed by the restaurant phone link. */
+function PhoneNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="max-w-md text-sm leading-relaxed text-tierra/85">
+      {children}{' '}
+      <a href={`tel:${RESTAURANT_INFO.phone.e164}`} className={textLinkClass}>
+        {RESTAURANT_INFO.phone.display}
+      </a>
+      .
+    </p>
   );
 }

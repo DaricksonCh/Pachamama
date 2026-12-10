@@ -178,6 +178,34 @@ describe('ReservationWizard', () => {
     expect(screen.getByText(/mismo día/i)).toBeVisible();
   });
 
+  it('explains that today is full when same-day is online but today has no slots', async () => {
+    mockApi((call) =>
+      call.search.has('month')
+        ? Response.json({
+            data: { days: ['2026-11-25'], ...SETTINGS, sameDayOnline: true },
+          })
+        : undefined,
+    );
+    renderWizard();
+    await reachDate();
+    expect(await screen.findByText(/Para hoy ya no se puede reservar en línea/)).toBeVisible();
+    expect(screen.queryByText(/mismo día/i)).toBeNull();
+  });
+
+  it('does not show the today-full note when today is still bookable', async () => {
+    mockApi((call) =>
+      call.search.has('month')
+        ? Response.json({
+            data: { days: ['2026-11-22', '2026-11-25'], ...SETTINGS, sameDayOnline: true },
+          })
+        : undefined,
+    );
+    renderWizard();
+    await reachDate();
+    expect(await day(22)).toBeEnabled();
+    expect(screen.queryByText(/Para hoy ya no se puede reservar/)).toBeNull();
+  });
+
   it('groups slots by lunch and dinner and marks full ones as unavailable', async () => {
     const calls = mockApi();
     renderWizard();

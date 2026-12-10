@@ -831,7 +831,8 @@
       "heading": "¿Qué día?",
       "loading": "Cargando los días disponibles …",
       "noDays": "No hay días disponibles este mes. Prueba con el mes siguiente.",
-      "sameDay": "Las reservas para el mismo día solo se hacen por teléfono:"
+      "sameDay": "Las reservas para el mismo día solo se hacen por teléfono:",
+      "todayFull": "Para hoy ya no se puede reservar en línea. Llámanos:"
     },
     "time": {
       "heading": "¿A qué hora?",

@@ -831,7 +831,8 @@
       "heading": "Welcher Tag?",
       "loading": "Freie Tage werden geladen …",
       "noDays": "In diesem Monat sind keine Tage frei. Versuchen Sie den nächsten Monat.",
-      "sameDay": "Reservierungen für denselben Tag nehmen wir nur telefonisch an:"
+      "sameDay": "Reservierungen für denselben Tag nehmen wir nur telefonisch an:",
+      "todayFull": "Für heute ist online keine Reservierung mehr möglich. Rufen Sie uns gerne an:"
     },
     "time": {
       "heading": "Welche Uhrzeit?",
