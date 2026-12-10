@@ -1,5 +1,7 @@
-import { ChevronLeft } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PillChip } from '@/components/public/pill-button';
+import { pillClass } from '@/components/public/pill-styles';
 import { useLang } from '@/components/public/use-lang';
 import { Button } from '@/components/ui/button';
 import { formatDateShort } from './dates';
@@ -90,32 +92,34 @@ export function BookingSummary({ state, submitting, onBack, onNext }: BookingSum
               type="button"
               variant="ghost"
               onClick={onBack}
-              className="min-h-11 px-3 text-selva hover:bg-papel hover:text-selva-deep"
+              className="min-h-11 rounded-full px-3 text-selva hover:bg-selva/10 hover:text-selva-deep"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
               {t('reservations.back')}
             </Button>
           ) : null}
           {isLast ? (
-            <Button
+            <button
               key="submit"
               type="submit"
               form={FORM_ID}
               disabled={submitting}
-              className="min-h-11 bg-selva px-5 text-papel hover:bg-selva-deep"
+              className={pillClass({ size: 'sm', className: 'justify-center' })}
             >
+              <PillChip icon={Send} size="sm" />
               {submitting ? t('reservations.sending') : t('reservations.submit')}
-            </Button>
+            </button>
           ) : (
-            <Button
+            <button
               key="next"
               type="button"
               onClick={onNext}
               disabled={!canAdvance(state)}
-              className="min-h-11 bg-selva px-5 text-papel hover:bg-selva-deep"
+              className={pillClass({ size: 'sm', className: 'justify-center' })}
             >
+              <PillChip icon={ArrowRight} hoverIcon={ArrowRight} size="sm" />
               {t('reservations.next')}
-            </Button>
+            </button>
           )}
         </div>
       </div>

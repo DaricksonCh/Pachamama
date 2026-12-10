@@ -1,7 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { cn } from '@/lib/utils';
+import { PillChip } from '../pill-button';
+import { pillClass } from '../pill-styles';
 
 interface CtaLinkProps {
   to: string;
@@ -11,21 +12,13 @@ interface CtaLinkProps {
   className?: string;
 }
 
-/** The Figma home's button: square-ish, with an arrow, lifting a little on hover. */
+/** The home's link button: the public pill with an arrow that nudges forward on hover. */
 export function CtaLink({ to, children, variant = 'outline', className }: CtaLinkProps) {
+  const tone = variant === 'solid' ? 'maiz' : 'outline';
   return (
-    <Link
-      to={to}
-      className={cn(
-        'inline-flex min-h-12 items-center justify-center gap-5 rounded-sm px-6 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aji-deep motion-safe:transition motion-safe:hover:-translate-y-0.5',
-        variant === 'solid'
-          ? 'bg-maiz text-selva hover:bg-maiz/90 focus-visible:outline-maiz'
-          : 'border border-current hover:bg-current/10',
-        className,
-      )}
-    >
+    <Link to={to} className={pillClass({ tone, className })}>
+      <PillChip icon={ArrowRight} hoverIcon={ArrowRight} tone={tone} />
       {children}
-      <ArrowRight aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />
     </Link>
   );
 }

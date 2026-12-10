@@ -13,7 +13,7 @@ const SLIDES: { key: 'family' | 'terrace' | 'ambience'; photo: PhotoKey }[] = [
 ];
 
 const roundBtn =
-  'flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aji-deep';
+  'group flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors hover:bg-selva/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aji-deep';
 
 /**
  * Home block 6 (Figma): "Momentos", a photo carousel. It never moves on its own (WCAG 2.2.2):
@@ -109,7 +109,7 @@ export function HomeMoments() {
                   aria-hidden="true"
                   className={cn(
                     'h-2.5 rounded-full motion-safe:transition-all',
-                    current === i ? 'w-7 bg-selva' : 'w-2.5 bg-selva/40',
+                    current === i ? 'w-7 bg-selva' : 'w-2.5 bg-selva/40 group-hover:bg-selva/70',
                   )}
                 />
               </button>

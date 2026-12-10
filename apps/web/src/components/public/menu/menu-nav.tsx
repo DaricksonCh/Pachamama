@@ -44,10 +44,10 @@ export function MenuBar({ sections, lang, showAllergens, active }: Props) {
                 aria-current={current ? 'location' : undefined}
                 onClick={(event) => goToSection(event, section.anchor)}
                 className={cn(
-                  'flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2',
+                  'flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
                   current
                     ? 'border-selva bg-selva font-semibold text-papel'
-                    : 'border-selva/25 text-selva',
+                    : 'border-selva/25 text-selva hover:border-selva/60 hover:bg-selva/5',
                 )}
               >
                 {pickText(lang, section.category.nameDe, section.category.nameEs)}
@@ -62,7 +62,7 @@ export function MenuBar({ sections, lang, showAllergens, active }: Props) {
               href={`#${ALLERGENS_ANCHOR}`}
               aria-current={active === ALLERGENS_ANCHOR ? 'location' : undefined}
               onClick={(event) => goToSection(event, ALLERGENS_ANCHOR)}
-              className="flex min-h-11 items-center rounded-full px-3 text-sm text-selva underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex min-h-11 items-center rounded-full px-3 text-sm text-selva underline decoration-selva/40 underline-offset-4 transition-colors hover:text-aji-deep hover:decoration-aji-deep focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {t('menuPage.allergensLink')}
             </a>
@@ -126,7 +126,7 @@ export function MenuSidebar({ sections, lang, showAllergens, active }: Props) {
             href={`#${ALLERGENS_ANCHOR}`}
             aria-current={active === ALLERGENS_ANCHOR ? 'location' : undefined}
             onClick={(event) => goToSection(event, ALLERGENS_ANCHOR)}
-            className="flex min-h-11 items-center px-3 text-sm text-selva underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current]:font-semibold"
+            className="flex min-h-11 items-center px-3 text-sm text-selva underline decoration-selva/40 underline-offset-4 transition-colors hover:text-aji-deep hover:decoration-aji-deep focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current]:font-semibold"
           >
             {t('menuPage.allergensLink')}
           </a>

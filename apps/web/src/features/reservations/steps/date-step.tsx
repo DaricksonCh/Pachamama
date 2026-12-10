@@ -5,7 +5,7 @@ import { de } from 'react-day-picker/locale/de';
 import { es } from 'react-day-picker/locale/es';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
-import { Button } from '@/components/ui/button';
+import { RetryButton } from '../retry-button';
 import { Calendar } from '@/components/ui/calendar';
 import type { useMonthAvailability } from '../use-availability';
 import { fromIsoDate, restaurantToday, toIsoDate } from '../dates';
@@ -68,9 +68,7 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
           <p role="alert" className="font-medium text-aji">
             {t('reservations.errors.loadFailed')}
           </p>
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            {t('reservations.retry')}
-          </Button>
+          <RetryButton onClick={() => void query.refetch()} />
         </div>
       ) : null}
 

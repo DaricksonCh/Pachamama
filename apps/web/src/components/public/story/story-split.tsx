@@ -11,7 +11,6 @@ interface StorySplitProps {
   variant?: 'bleed' | 'tilted' | 'duo';
   /** Media on the left on wide screens (on phones it always goes above the text). */
   reverse?: boolean;
-  tone?: 'paper' | 'sand';
   media: ReactNode;
   /** Extra content under the paragraphs (e.g. a signature). */
   children?: ReactNode;
@@ -23,7 +22,6 @@ export function StorySplit({
   chapter,
   variant = 'bleed',
   reverse = false,
-  tone = 'paper',
   media,
   children,
   paragraphs,
@@ -33,10 +31,7 @@ export function StorySplit({
   const titleId = `story-${chapter}-title`;
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn('grid md:min-h-[34rem] md:grid-cols-2', tone === 'sand' && 'bg-secondary')}
-    >
+    <section aria-labelledby={titleId} className="grid md:min-h-[34rem] md:grid-cols-2">
       <div
         ref={textRef}
         className="flex flex-col justify-center px-6 py-14 sm:px-10 md:py-20 lg:px-20"

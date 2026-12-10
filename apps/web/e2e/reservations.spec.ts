@@ -261,12 +261,25 @@ test.describe('panel de reservas', () => {
     await expect(page.getByText('E-Mail gesendet').first()).toBeVisible();
   });
 
+  test('las pestañas de ajustes muestran solo su panel', async ({ page }) => {
+    await useOwnIp(page, 1);
+    await signIn(page);
+    await page.goto('/admin/reservations/settings');
+    const saveHours = page.getByRole('button', { name: 'Öffnungszeiten speichern' });
+    await expect(saveHours).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'E-Mail-Texte' })).toBeHidden();
+
+    await page.getByRole('tab', { name: 'E-Mail-Texte' }).click();
+    await expect(page.getByRole('heading', { name: 'E-Mail-Texte' })).toBeVisible();
+    await expect(saveHours).toBeHidden();
+  });
+
   test('el personal ve las reservas pero no los ajustes', async ({ page }) => {
     await useOwnIp(page, 1);
     await signIn(page, E2E_STAFF);
     await page.goto('/admin/reservations');
     await expect(page.getByRole('heading', { level: 1, name: 'Reservierungen' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Reservierungseinstellungen' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Einstellungen' })).toHaveCount(0);
 
     await page.goto('/admin/reservations/settings');
     await expect(page.getByText('Sie haben keine Berechtigung für diese Seite.')).toBeVisible();

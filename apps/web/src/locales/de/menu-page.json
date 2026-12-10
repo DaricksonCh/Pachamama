@@ -5,7 +5,7 @@
     "subtitle": "Unsere digitale Speisekarte. Hausgemachte Tradition, frische Begegnungen und etwas für jeden Tisch.",
     "metaDishes": "Peruanische Gerichte, frisch zubereitet",
     "metaPrices": "Alle Preise in Euro, Bezahlung im Restaurant",
-    "pdfOther": { "de": "Speisekarte auf Deutsch (PDF)", "es": "Karte auf Spanisch (PDF)" },
+    "pdfMeta": "Deutsch · zum Ansehen und Drucken",
     "groups": { "food": "AUS DER KÜCHE", "drinks": "IM GLAS" },
     "sections": { "food": "DIE SPEISEKARTE", "drinks": "DIE GETRÄNKEKARTE" },
     "allergensLink": "Allergene A–N",

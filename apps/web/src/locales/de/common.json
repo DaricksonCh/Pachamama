@@ -38,6 +38,8 @@
     "open": "Menü öffnen",
     "menu": "Speisekarte",
     "story": "Geschichte",
+    "events": "Events",
+    "shop": "Shop",
     "contact": "Kontakt",
     "imprint": "Impressum",
     "privacy": "Datenschutz"
@@ -173,7 +175,7 @@
       "reservations": "Reservierungen",
       "pending_one": "{{count}} offen",
       "pending_other": "{{count}} offen",
-      "reservationSettings": "Reservierungseinstellungen"
+      "settings": "Einstellungen"
     },
     "menu": {
       "categories": {
@@ -550,8 +552,6 @@
       },
       "templates": {
         "title": "E-Mail-Texte",
-        "intro": "Die Texte, die Gäste erhalten. Jeder Text wird einzeln gespeichert, auf Deutsch und auf Spanisch.",
-        "receivedNote": "Der Text „Anfrage erhalten“ wird automatisch beim Eingang einer Reservierung gesendet. Die anderen sind Standardtexte: Das Personal kann sie vor dem Senden der Entscheidung bearbeiten.",
         "variablesTitle": "Verfügbare Variablen",
         "variablesHint": "Sie werden beim Versand ersetzt:",
         "variables": {

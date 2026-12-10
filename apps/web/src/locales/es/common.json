@@ -38,6 +38,8 @@
     "open": "Abrir menú",
     "menu": "Carta",
     "story": "Historia",
+    "events": "Eventos",
+    "shop": "Tienda",
     "contact": "Contacto",
     "imprint": "Aviso legal",
     "privacy": "Privacidad"
@@ -173,7 +175,7 @@
       "reservations": "Reservas",
       "pending_one": "{{count}} pendiente",
       "pending_other": "{{count}} pendientes",
-      "reservationSettings": "Ajustes de reservas"
+      "settings": "Ajustes"
     },
     "menu": {
       "categories": {
@@ -550,8 +552,6 @@
       },
       "templates": {
         "title": "Textos de correo",
-        "intro": "Los textos que reciben los clientes. Cada texto se guarda por separado, en alemán y en español.",
-        "receivedNote": "El texto «Solicitud recibida» se envía automáticamente al recibir una reserva. Los demás son los textos predeterminados: el personal puede editarlos antes de enviar la decisión.",
         "variablesTitle": "Variables disponibles",
         "variablesHint": "Se sustituyen al enviar el correo:",
         "variables": {

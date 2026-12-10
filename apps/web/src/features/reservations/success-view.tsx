@@ -1,8 +1,10 @@
 import { publicPath } from '@pachamama/shared';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, House } from 'lucide-react';
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { PillChip } from '@/components/public/pill-button';
+import { pillClass } from '@/components/public/pill-styles';
 import { useLang } from '@/components/public/use-lang';
 import type { Confirmation } from './api';
 import { formatDateLabel, formatLocalTime, localIsoDate } from './dates';
@@ -37,10 +39,8 @@ export function SuccessView({
         <dd className="tabular-nums">{formatLocalTime(confirmation.startsAt, lang)}</dd>
       </dl>
       <p className="leading-relaxed">{t('reservations.success.next')}</p>
-      <Link
-        to={publicPath('home', lang)}
-        className="inline-flex min-h-11 items-center justify-center rounded-md bg-selva px-5 py-2.5 font-semibold text-papel transition-colors hover:bg-selva-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva"
-      >
+      <Link to={publicPath('home', lang)} className={pillClass({ className: 'self-start' })}>
+        <PillChip icon={House} />
         {t('reservations.success.home')}
       </Link>
     </div>

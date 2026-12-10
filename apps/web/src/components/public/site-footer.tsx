@@ -1,6 +1,8 @@
-import { RESTAURANT_INFO, publicPath } from '@pachamama/shared';
+import { RESTAURANT_INFO, publicPath, weekSchedule } from '@pachamama/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useOpeningHours } from '@/features/opening-hours/api';
+import { weekdayNames } from '@/features/opening-hours/weekday-names';
 import { InstagramLink } from './instagram-link';
 import { ProvisionalMark } from './provisional-mark';
 import { useLang } from './use-lang';
@@ -9,10 +11,36 @@ import { WovenStripe } from './woven-stripe';
 const footerLink =
   'rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maiz';
 
+/** The week's opening hours from the API (what the staff keep in the panel), one line per day. */
+function FooterHours() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { data, isPending, isError } = useOpeningHours();
+
+  if (isPending) return <p className="pt-2 text-papel/80">{t('contact.hoursBlock.loading')}</p>;
+  if (isError) return <p className="pt-2">{RESTAURANT_INFO.openingHours[lang]}</p>;
+
+  const names = weekdayNames(lang, 'long');
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 pt-2 tabular-nums" data-testid="footer-hours">
+      {weekSchedule(data.hours).map((day) => (
+        <div key={day.weekday} className="contents">
+          <dt className="capitalize">{names[day.weekday]}</dt>
+          <dd>
+            {day.ranges.length === 0
+              ? t('contact.hoursBlock.rest')
+              : day.ranges.map((r) => `${r.opens}–${r.closes}`).join(', ')}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function SiteFooter() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { address, phone, email, openingHours } = RESTAURANT_INFO;
+  const { address, phone, email } = RESTAURANT_INFO;
 
   return (
     <footer className="mt-auto bg-selva text-papel">
@@ -29,7 +57,7 @@ export function SiteFooter() {
           <p>
             {address.postalCode} {address.city}
           </p>
-          <p className="pt-2">{openingHours[lang]}</p>
+          <FooterHours />
         </address>
 
         <div className="space-y-1">
