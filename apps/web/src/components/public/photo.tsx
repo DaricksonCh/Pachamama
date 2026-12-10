@@ -27,6 +27,11 @@ const PHOTOS = {
   stockHuancaina: { name: 'stock-papa-huancaina', widths: [640, 1280], ratio: 1280 / 853 },
   stockMaizMorado: { name: 'stock-maiz-morado', widths: [640, 1280], ratio: 1280 / 853 },
   stockMercadoAndino: { name: 'stock-mercado-andino', widths: [640, 1280], ratio: 1280 / 872 },
+  // The restaurant's own photos from the Figma home (originals 6000x4000).
+  mariaCochachin: { name: 'maria-cochachin', widths: [640, 1280], ratio: 1280 / 853 },
+  figmaFamily: { name: 'figma-family', widths: [640, 1280], ratio: 1280 / 853 },
+  figmaTerrace: { name: 'figma-terrace', widths: [640, 1280], ratio: 1280 / 853 },
+  figmaAmbience: { name: 'figma-ambience', widths: [640, 1280], ratio: 1280 / 853 },
 } as const;
 
 export type PhotoKey = keyof typeof PHOTOS;

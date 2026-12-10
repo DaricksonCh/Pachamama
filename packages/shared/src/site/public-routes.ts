@@ -9,6 +9,8 @@ export const PUBLIC_PAGES = {
   menu: { de: 'speisekarte', es: 'carta' },
   story: { de: 'geschichte', es: 'historia' },
   contact: { de: 'kontakt', es: 'contacto' },
+  events: { de: 'events', es: 'eventos' },
+  shop: { de: 'shop', es: 'tienda' },
   imprint: { de: 'impressum', es: 'aviso-legal' },
   privacy: { de: 'datenschutz', es: 'privacidad' },
   /** Reservations wizard (phase 7). The header button links here while RESERVATIONS_MODE is 'form'. */

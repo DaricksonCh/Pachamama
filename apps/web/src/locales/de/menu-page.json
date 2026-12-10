@@ -1,0 +1,23 @@
+{
+  "menuPage": {
+    "eyebrow": "PACHAMAMA · BREMEN",
+    "title": "Peru, Bissen für Bissen.",
+    "subtitle": "Unsere digitale Speisekarte. Hausgemachte Tradition, frische Begegnungen und etwas für jeden Tisch.",
+    "metaDishes": "Peruanische Gerichte, frisch zubereitet",
+    "metaPrices": "Alle Preise in Euro, Bezahlung im Restaurant",
+    "pdfOther": { "de": "Speisekarte auf Deutsch (PDF)", "es": "Karte auf Spanisch (PDF)" },
+    "groups": { "food": "AUS DER KÜCHE", "drinks": "IM GLAS" },
+    "sections": { "food": "DIE SPEISEKARTE", "drinks": "DIE GETRÄNKEKARTE" },
+    "allergensLink": "Allergene A–N",
+    "allergensKicker": "A–N",
+    "allergensTitle": "Gut zu wissen: Allergene.",
+    "searchLabel": "Gericht oder Zutat suchen",
+    "searchPlaceholder": "Gericht oder Zutat suchen …",
+    "filters": { "all": "Alles", "vegan": "Vegan", "vegetarian": "Vegetarisch" },
+    "entries_one": "{{count}} Eintrag",
+    "entries_other": "{{count}} Einträge",
+    "noResultsTitle": "Keine passenden Gerichte.",
+    "resetFilters": "Filter zurücksetzen",
+    "noMatchInCategory": "Keine Treffer mit diesen Filtern."
+  }
+}

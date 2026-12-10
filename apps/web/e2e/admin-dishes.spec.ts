@@ -165,6 +165,8 @@ test.describe('panel /admin: platos de la carta', () => {
     await signIn(page);
     const categoryId = await createCategory(page, uniqueName('Cat personal'));
     const id = await createDish(page, categoryId, name);
+    // Let the admin shell finish its own requests before the session is dropped (no stray 401).
+    await page.waitForLoadState('networkidle');
     await page.context().clearCookies();
     await signIn(page, E2E_STAFF);
 

@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGUAGES, type Language } from '@pachamama/shared';
+import type { Language } from '@pachamama/shared';
 import { Check, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -11,6 +11,16 @@ import {
 import { cn } from '@/lib/utils';
 import { FlagIcon } from './flag-icon';
 
+/**
+ * Languages shown in the menu. English is listed but not available yet: to launch it, add 'en' to
+ * SUPPORTED_LANGUAGES, flip `available` to true and add the locale files and routes.
+ */
+const LANGUAGE_OPTIONS = [
+  { code: 'de', available: true },
+  { code: 'es', available: true },
+  { code: 'en', available: false },
+] as const;
+
 /** Each language either links to a URL (public site) or runs an action (admin panel). */
 export type LanguageTarget = { href: string } | { onSelect: () => void };
 
@@ -20,10 +30,18 @@ interface LanguageMenuProps {
   className?: string;
   /** Side of the trigger the list lines up with ('start' inside the mobile menu). */
   align?: 'start' | 'end';
+  /** Also lists the languages that are not available yet, disabled (public header only). */
+  showUpcoming?: boolean;
 }
 
 /** Dropdown with flags to change the language; shared by the public site and /admin. */
-export function LanguageMenu({ current, targetFor, className, align = 'end' }: LanguageMenuProps) {
+export function LanguageMenu({
+  current,
+  targetFor,
+  className,
+  align = 'end',
+  showUpcoming = false,
+}: LanguageMenuProps) {
   const { t } = useTranslation();
 
   return (
@@ -41,7 +59,7 @@ export function LanguageMenu({ current, targetFor, className, align = 'end' }: L
         <ChevronDown aria-hidden="true" className="size-4 opacity-70" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-40">
-        {SUPPORTED_LANGUAGES.map((lang) => {
+        {LANGUAGE_OPTIONS.filter((option) => option.available).map(({ code: lang }) => {
           const target = targetFor(lang);
           const isCurrent = lang === current;
           const content = (
@@ -68,6 +86,20 @@ export function LanguageMenu({ current, targetFor, className, align = 'end' }: L
             </DropdownMenuItem>
           );
         })}
+        {showUpcoming
+          ? LANGUAGE_OPTIONS.filter((option) => !option.available).map(({ code }) => (
+              <DropdownMenuItem
+                key={code}
+                disabled
+                aria-disabled="true"
+                className="cursor-not-allowed gap-2.5"
+              >
+                <span aria-hidden="true" className="inline-block w-[1.3125rem] shrink-0" />
+                <span lang={code}>{t(`site.language.${code}`)}</span>
+                <span className="ml-auto text-xs">{t('site.language.soon')}</span>
+              </DropdownMenuItem>
+            ))
+          : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

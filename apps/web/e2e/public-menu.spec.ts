@@ -11,6 +11,12 @@ async function seedMenu(page: Page) {
   return { category, dish, categoryId };
 }
 
+/** Jumps to a category through the menu links (below the first screen its block is lazy-loaded). */
+async function openCategory(page: Page, category: string) {
+  await page.getByRole('link', { name: category }).filter({ visible: true }).first().click();
+  await expect(page.getByRole('heading', { level: 2, name: category })).toBeVisible();
+}
+
 const emptyMenu = { data: { categories: [] } };
 
 test.describe('public menu page', () => {
@@ -24,8 +30,10 @@ test.describe('public menu page', () => {
     const { category, dish } = await seedMenu(page);
 
     await page.goto('/de/speisekarte');
-    await expect(page.getByRole('heading', { level: 1, name: 'Speisekarte' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: category })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Peru, Bissen für Bissen.' }),
+    ).toBeVisible();
+    await openCategory(page, category);
     const item = page
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: dish }) });
@@ -35,8 +43,10 @@ test.describe('public menu page', () => {
     await expect(page.getByText('Fragen zu Allergenen?')).toBeVisible();
 
     await page.goto('/es/carta');
-    await expect(page.getByRole('heading', { level: 1, name: 'Carta' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: category })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Perú, bocado a bocado.' }),
+    ).toBeVisible();
+    await openCategory(page, category);
     const itemEs = page
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: dish }) });
@@ -45,7 +55,10 @@ test.describe('public menu page', () => {
     await expect(itemEs).toContainText('Vegetariano');
   });
 
-  test('the category navigation jumps to its section below the sticky bar', async ({ page }) => {
+  test('the category navigation jumps to its section below the sticky bar', async ({
+    page,
+    isMobile,
+  }) => {
     const { category } = await seedMenu(page);
 
     await page.goto('/de/speisekarte');
@@ -60,15 +73,17 @@ test.describe('public menu page', () => {
     await expect(heading).toBeFocused();
     await expect
       .poll(async () => {
-        const navBox = await nav.boundingBox();
+        // Phone: below the category bar. Desktop: the side menu sits beside, so below the header.
+        const box = await (isMobile ? nav : page.getByRole('banner')).boundingBox();
         const headingBox = await heading.boundingBox();
-        return headingBox!.y >= navBox!.y + navBox!.height - 1;
+        return headingBox!.y >= box!.y + box!.height - 1;
       })
       .toBe(true);
   });
 
-  test('the site header stays fixed on scroll and the category bar sticks right below it', async ({
+  test('the site header stays fixed on scroll and the category menu sticks below it', async ({
     page,
+    isMobile,
   }) => {
     await seedMenu(page);
     await page.goto('/de/speisekarte');
@@ -76,7 +91,8 @@ test.describe('public menu page', () => {
     const nav = page.getByRole('navigation', { name: 'Kategorien der Speisekarte' });
     await expect(nav).toBeVisible();
 
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    // Mid-page: at the very bottom the side menu leaves with the end of its column.
+    await page.evaluate(() => window.scrollTo(0, (document.body.scrollHeight - innerHeight) / 2));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
     await expect
@@ -88,7 +104,8 @@ test.describe('public menu page', () => {
           gap: Math.round(navBox!.y - (headerBox!.y + headerBox!.height)),
         };
       })
-      .toEqual({ headerTop: 0, gap: 0 });
+      // Phone: a bar glued to the header. Desktop: the side menu, 1.5rem (24px) below it.
+      .toEqual({ headerTop: 0, gap: isMobile ? 0 : 24 });
   });
 
   test('the PDF link points to the PDF of the current language', async ({ page }) => {
@@ -132,6 +149,7 @@ test.describe('public menu page', () => {
   });
 
   test('shows an error when the API fails and recovers with retry', async ({ page }) => {
+    await seedMenu(page);
     await page.route('**/api/v1/menu', (route) => route.abort());
     await page.goto('/de/speisekarte');
     await expect(page.getByRole('alert')).toContainText('konnte nicht geladen werden');

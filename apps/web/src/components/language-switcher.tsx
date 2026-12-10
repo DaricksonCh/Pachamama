@@ -7,9 +7,11 @@ import { LanguageMenu } from './language-menu';
 export function LanguageSwitcher({
   className,
   align,
+  showUpcoming,
 }: {
   className?: string;
   align?: 'start' | 'end';
+  showUpcoming?: boolean;
 }) {
   const { i18n } = useTranslation();
   const { pathname, hash } = useLocation();
@@ -22,6 +24,7 @@ export function LanguageSwitcher({
       current={current}
       className={className}
       align={align}
+      showUpcoming={showUpcoming}
       targetFor={(lang) => ({ href: `${publicPath(page ?? 'home', lang)}${page ? hash : ''}` })}
     />
   );

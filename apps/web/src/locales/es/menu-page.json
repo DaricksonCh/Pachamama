@@ -1,0 +1,23 @@
+{
+  "menuPage": {
+    "eyebrow": "PACHAMAMA · BREMEN",
+    "title": "Perú, bocado a bocado.",
+    "subtitle": "Nuestra carta digital. Tradición casera, nuevos encuentros y sabores para compartir.",
+    "metaDishes": "Platos peruanos, recién preparados",
+    "metaPrices": "Todos los precios en euros, pago en el local",
+    "pdfOther": { "de": "Carta en alemán (PDF)", "es": "Carta en español (PDF)" },
+    "groups": { "food": "DE LA COCINA", "drinks": "EN LA COPA" },
+    "sections": { "food": "LA CARTA", "drinks": "LAS BEBIDAS" },
+    "allergensLink": "Alérgenos A–N",
+    "allergensKicker": "A–N",
+    "allergensTitle": "Información sobre alérgenos.",
+    "searchLabel": "Buscar plato o ingrediente",
+    "searchPlaceholder": "Buscar plato o ingrediente…",
+    "filters": { "all": "Todo", "vegan": "Vegano", "vegetarian": "Vegetariano" },
+    "entries_one": "{{count}} producto",
+    "entries_other": "{{count}} productos",
+    "noResultsTitle": "No hay coincidencias.",
+    "resetFilters": "Restablecer filtros",
+    "noMatchInCategory": "Sin coincidencias con estos filtros."
+  }
+}

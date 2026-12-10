@@ -1,5 +1,5 @@
 import { switchLanguage } from './language-helpers';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const CASES = [
   {
@@ -153,23 +153,43 @@ test.describe('páginas legales: Impressum y Datenschutz', () => {
   }
 });
 
-test('la portada muestra las secciones en orden: historia, cocina y visita', async ({ page }) => {
+/** Scrolls down in steps so every lazy block of the home (LazySection) gets near the viewport. */
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+}
+
+test('la portada muestra los bloques de la Figma en orden y carga el resto al bajar', async ({
+  page,
+}) => {
   await page.goto('/de');
-  const titles = page.locator('main h2');
-  await expect(titles).toHaveText([
-    // Story and kitchen copy are placeholders until the real texts arrive (ADR 0015).
-    'Lorem ipsum dolor sit amet',
-    'Lorem ipsum dolor',
+  await scrollThrough(page);
+  await expect(page.locator('main h2')).toHaveText([
+    'Alles beginnt mit der Erde.',
+    'Alles beginnt mit María.',
+    'Jeder bringt etwas mit.',
+    'So fühlt sich Pachamama an.',
+    'Peru auf dem Teller.',
+    'Neue Termine geben wir bald bekannt.',
+    'Ein Stück Pachamama für dich.',
     'Besuchen Sie uns',
   ]);
-  await expect(page.getByRole('link', { name: 'Unsere Geschichte lesen' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Zur ganzen Speisekarte' })).toHaveAttribute(
     'href',
-    '/de/geschichte',
+    '/de/speisekarte',
   );
   await expect(page.getByRole('heading', { level: 3 })).toHaveText([
+    'Seco a la Norteña',
     'Ceviche Clásico',
     'Lomo Saltado',
-    'Causa Limeña',
+    'Unser Wein',
+    'Casino lúcuma',
+    'Tres leches',
   ]);
 });
 
@@ -178,6 +198,7 @@ test('la portada muestra el horario del panel: estado de hoy y el día que se el
 }) => {
   // e2e:seed leaves Tuesday–Sunday 13:00–22:00 and no closures.
   await page.goto('/de');
+  await scrollThrough(page);
   await expect(page.getByTestId('home-opening-status')).toHaveText(
     /^(Jetzt geöffnet|Heute ab|Heute Ruhetag|Gerade geschlossen)/,
   );
@@ -199,6 +220,7 @@ test('la portada con el horario cargado no se sale de la pantalla en horizontal 
   page,
 }) => {
   await page.goto('/de');
+  await scrollThrough(page);
   await expect(page.getByTestId('home-week')).toBeVisible();
   // A wider-than-screen block makes mobile browsers zoom out and hides parts of the page.
   await expect
