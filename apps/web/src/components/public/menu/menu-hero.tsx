@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import { ArrowDown, FileText } from 'lucide-react';
 import { menuPdfUrl } from '@/features/menu/pdf-url';
+import { PillChip } from '../pill-button';
+import { pillClass } from '../pill-styles';
 import { useLang } from '../use-lang';
 
-/** Green opening of the menu with the PDF downloads (current language first, then the other). */
+/** Green opening of the menu with the PDF download in the page's language. */
 export function MenuHero() {
   const { t } = useTranslation();
   const lang = useLang();
-  const other = lang === 'de' ? 'es' : 'de';
-  const link =
-    'inline-flex min-h-11 items-center rounded-md px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maiz';
 
   return (
     <section className="relative overflow-hidden bg-selva px-6 py-14 text-papel md:px-12 md:py-20">
@@ -38,27 +38,19 @@ export function MenuHero() {
           </span>
           <span>{t('menuPage.metaPrices')}</span>
         </div>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href={menuPdfUrl(lang)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${link} bg-maiz text-tierra hover:bg-maiz/90`}
-          >
-            {t('menu.pdf')}
-            <span className="sr-only"> {t('menu.pdfHint')}</span>
-          </a>
-          <a
-            href={menuPdfUrl(other)}
-            target="_blank"
-            rel="noopener noreferrer"
-            lang={other}
-            className={`${link} border border-papel/50 hover:bg-papel/10`}
-          >
-            {t(`menuPage.pdfOther.${other}`)}
-            <span className="sr-only"> {t('menu.pdfHint')}</span>
-          </a>
-        </div>
+        <a
+          href={menuPdfUrl(lang)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={pillClass({ tone: 'maiz', className: 'mt-9 gap-4' })}
+        >
+          <PillChip icon={FileText} hoverIcon={ArrowDown} tone="maiz" />
+          <span className="flex flex-col leading-tight">
+            <span>{t('menu.pdf')}</span>
+            <span className="text-xs font-medium text-tierra/75">{t('menuPage.pdfMeta')}</span>
+          </span>
+          <span className="sr-only"> {t('menu.pdfHint')}</span>
+        </a>
       </div>
     </section>
   );

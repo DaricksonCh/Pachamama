@@ -79,7 +79,7 @@ export function ContactMap() {
             href={OSM_COPYRIGHT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-4"
+            className="underline underline-offset-4 transition-colors hover:text-selva"
           >
             {t('contact.mapAttribution')}
             <span className="sr-only"> {t('contact.newTab')}</span>

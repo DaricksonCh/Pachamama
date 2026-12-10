@@ -38,10 +38,10 @@ export function MenuFilters({ query, diet, count, onQuery, onDiet }: Props) {
             aria-pressed={diet === value}
             onClick={() => onDiet(value)}
             className={cn(
-              'min-h-11 rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2',
+              'min-h-11 rounded-full border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
               diet === value
                 ? 'border-selva bg-selva text-papel'
-                : 'border-selva/25 text-selva hover:bg-selva/5',
+                : 'border-selva/25 text-selva hover:border-selva/60 hover:bg-selva/5',
             )}
           >
             {t(`menuPage.filters.${value}`)}

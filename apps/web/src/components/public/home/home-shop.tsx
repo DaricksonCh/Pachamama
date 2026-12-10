@@ -47,7 +47,7 @@ function ProductCard({ product, index }: { product: (typeof PRODUCTS)[number]; i
         </span>
         <Link
           to={publicPath('shop', lang)}
-          className="flex min-h-11 items-center gap-3 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aji-deep"
+          className="group flex min-h-11 items-center gap-3 underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aji-deep"
         >
           {t('landing.shop.details')}
           <ArrowRight aria-hidden="true" className="size-5" strokeWidth={1.5} />

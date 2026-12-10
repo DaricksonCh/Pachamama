@@ -153,14 +153,16 @@ describe('public menu page', () => {
     // A dish with a photo shows it inside its own row.
     const causa = screen.getByRole('heading', { name: 'Causa' }).closest('li')!;
     expect(causa.querySelector('img')).toHaveAttribute('src', '/uploads/a-400.webp');
+    // A single PDF download, in the page's language.
     expect(screen.getByRole('link', { name: /Speisekarte als PDF/ })).toHaveAttribute(
       'href',
       '/api/v1/menu/pdf?lang=de',
     );
-    expect(screen.getByRole('link', { name: /auf Spanisch/ })).toHaveAttribute(
-      'href',
-      '/api/v1/menu/pdf?lang=es',
-    );
+    expect(
+      screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href')?.includes('/menu/pdf')),
+    ).toHaveLength(1);
   });
 
   it('renders Spanish text and prices', async () => {
@@ -183,6 +185,11 @@ describe('public menu page', () => {
       'href',
       '/api/v1/menu/pdf?lang=es',
     );
+    expect(
+      screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href')?.includes('/menu/pdf')),
+    ).toHaveLength(1);
   });
 
   it('shows a friendly empty state with the PDF link', async () => {

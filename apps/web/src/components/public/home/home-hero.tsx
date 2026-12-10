@@ -49,7 +49,7 @@ export function HomeHero() {
           {t('landing.hero.lead')}
         </p>
         <div className="mt-9 flex flex-wrap gap-4 motion-safe:animate-hero-in motion-safe:[animation-delay:360ms]">
-          <ReserveButton tone="onDark" className="min-h-12 rounded-sm px-6 py-3 text-sm" />
+          <ReserveButton tone="onDark" />
           <CtaLink to={publicPath('menu', lang)}>{t('landing.hero.seeMenu')}</CtaLink>
         </div>
         <p className="mt-12 flex items-center gap-2 text-sm">
