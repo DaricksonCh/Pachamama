@@ -51,7 +51,8 @@
   "footer": {
     "claim": "Restaurante peruano en Bremen.",
     "visit": "Visita",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "hoursRange": "{{from}} a {{to}}"
   },
   "meta": {
     "homeDescription": "Restaurante peruano en Bremen: ceviche, lomo saltado, causa y más. Am Gaswerk 1."
