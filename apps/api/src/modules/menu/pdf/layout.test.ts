@@ -1,13 +1,6 @@
 import type { PublicMenu } from '@pachamama/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  chunk,
-  columnsFor,
-  COMPACT_DESCRIPTION_MAX,
-  PDF_TONES,
-  textColorFor,
-  toneFor,
-} from './layout';
+import { chunk, PDF_COLUMNS, PDF_TONES, textColorFor, toneFor } from './layout';
 import { colors } from './pdf-theme';
 
 type Category = PublicMenu['categories'][number];
@@ -53,16 +46,12 @@ describe('textColorFor', () => {
   });
 });
 
-describe('columnsFor', () => {
-  it('3 columnas si todas las descripciones son cortas (o faltan)', () => {
-    expect(columnsFor(category([dish('Reis.'), dish(null)]))).toBe(3);
-    expect(columnsFor(category([dish('x'.repeat(COMPACT_DESCRIPTION_MAX))]))).toBe(3);
-  });
-
-  it('2 columnas si alguna descripción es larga, en cualquiera de los dos idiomas', () => {
-    const long = 'x'.repeat(COMPACT_DESCRIPTION_MAX + 1);
-    expect(columnsFor(category([dish('Reis.'), dish(long)]))).toBe(2);
-    expect(columnsFor(category([dish('Reis.', long)]))).toBe(2);
+describe('PDF_COLUMNS', () => {
+  it('todas las categorías, cortas o largas, van en 2 columnas y en su orden', () => {
+    expect(PDF_COLUMNS).toBe(2);
+    const sides = category([dish('Reis.'), dish(null), dish('Pommes.')]);
+    expect(chunk(sides.dishes, PDF_COLUMNS).map((row) => row.length)).toEqual([2, 1]);
+    expect(chunk(sides.dishes, PDF_COLUMNS).flat()).toEqual(sides.dishes);
   });
 });
 
