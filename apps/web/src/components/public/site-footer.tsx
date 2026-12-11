@@ -1,4 +1,4 @@
-import { RESTAURANT_INFO, publicPath, weekSchedule } from '@pachamama/shared';
+import { RESTAURANT_INFO, groupWeek, publicPath } from '@pachamama/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useOpeningHours } from '@/features/opening-hours/api';
@@ -11,7 +11,9 @@ import { WovenStripe } from './woven-stripe';
 const footerLink =
   'rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maiz';
 
-/** The week's opening hours from the API (what the staff keep in the panel), one line per day. */
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The week's opening hours from the API (what the staff keep in the panel), grouped by identical hours. */
 function FooterHours() {
   const { t } = useTranslation();
   const lang = useLang();
@@ -20,19 +22,38 @@ function FooterHours() {
   if (isPending) return <p className="pt-2 text-papel/80">{t('contact.hoursBlock.loading')}</p>;
   if (isError) return <p className="pt-2">{RESTAURANT_INFO.openingHours[lang]}</p>;
 
-  const names = weekdayNames(lang, 'long');
+  const short = weekdayNames(lang, 'short').map(cap);
+  const long = weekdayNames(lang, 'long');
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 pt-2 tabular-nums" data-testid="footer-hours">
-      {weekSchedule(data.hours).map((day) => (
-        <div key={day.weekday} className="contents">
-          <dt className="capitalize">{names[day.weekday]}</dt>
-          <dd>
-            {day.ranges.length === 0
-              ? t('contact.hoursBlock.rest')
-              : day.ranges.map((r) => `${r.opens}–${r.closes}`).join(', ')}
-          </dd>
-        </div>
-      ))}
+      {groupWeek(data.hours).map((group) => {
+        const first = group.weekdays[0]!;
+        const last = group.weekdays[group.weekdays.length - 1]!;
+        const multi = group.weekdays.length > 1;
+        return (
+          <div key={first} className="contents">
+            <dt>
+              <span aria-hidden="true">
+                {multi ? `${short[first]}–${short[last]}` : short[first]}
+              </span>
+              <span className="sr-only">
+                {multi
+                  ? t('footer.hoursRange', { from: long[first], to: long[last] })
+                  : cap(long[first] ?? '')}
+              </span>
+            </dt>
+            <dd>
+              {group.ranges.length === 0
+                ? t('contact.hoursBlock.rest')
+                : group.ranges.map((r) => (
+                    <span key={`${r.opens}-${r.closes}`} className="block whitespace-nowrap">
+                      {r.opens}–{r.closes}
+                    </span>
+                  ))}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

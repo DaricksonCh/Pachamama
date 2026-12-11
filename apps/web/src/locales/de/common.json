@@ -51,7 +51,8 @@
   "footer": {
     "claim": "Peruanisches Restaurant in Bremen.",
     "visit": "Besuch",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "hoursRange": "{{from}} bis {{to}}"
   },
   "meta": {
     "homeDescription": "Peruanisches Restaurant in Bremen: Ceviche, Lomo Saltado, Causa und mehr. Am Gaswerk 1."
