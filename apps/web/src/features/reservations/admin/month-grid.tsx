@@ -1,5 +1,5 @@
 import type { Language } from '@pachamama/shared';
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type DayButton, DayPicker, type Week } from 'react-day-picker';
 import { de } from 'react-day-picker/locale/de';
@@ -23,7 +23,7 @@ interface MonthGridProps {
   onMonthChange: (firstDay: string) => void;
 }
 
-const GridContext = createContext<MonthGridProps | null>(null);
+const GridContext = createContext<(MonthGridProps & { expanded: boolean }) | null>(null);
 function useGrid() {
   const value = useContext(GridContext);
   if (!value) throw new Error('MonthGrid context missing');
@@ -31,18 +31,13 @@ function useGrid() {
 }
 
 /**
- * En móvil solo se ve la semana del día elegido: el mes se convierte en una tira de días. Con el
- * teclado se ve entero, porque las flechas no pueden llevar el foco a una fila oculta.
+ * En móvil solo se ve la semana del día elegido: el mes se convierte en una tira de días. Al
+ * moverse con las flechas se ve entero, porque el foco no puede ir a una fila oculta.
  */
 function WeekRow({ week, className, ...props }: React.ComponentProps<typeof Week>) {
-  const { day } = useGrid();
+  const { day, expanded } = useGrid();
   const selected = week.days.some((d) => toIsoDate(d.date) === day);
-  return (
-    <tr
-      {...props}
-      className={cn(className, !selected && 'max-sm:[table:not(:has(:focus-visible))_&]:hidden')}
-    />
-  );
+  return <tr {...props} className={cn(className, !selected && !expanded && 'max-sm:hidden')} />;
 }
 
 function DayCell({
@@ -114,6 +109,11 @@ export function MonthGrid(props: MonthGridProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Language;
   const { day, today, days, capacity, isClosed, onSelect, onMonthChange } = props;
+  const [expanded, setExpanded] = useState(false);
+  // El mes sale de `day`, que llega por la URL un instante después: sin esta copia, al cruzar de
+  // mes con las flechas DayPicker busca el día en el mes viejo y pierde el foco.
+  const [shown, setShown] = useState({ day, month: day.slice(0, 7) });
+  if (shown.day !== day) setShown({ day, month: day.slice(0, 7) });
 
   const label = (date: Date) => {
     const iso = toIsoDate(date);
@@ -137,27 +137,40 @@ export function MonthGrid(props: MonthGridProps) {
   };
 
   return (
-    <GridContext value={props}>
-      <DayPicker
-        mode="single"
-        required
-        showOutsideDays
-        hideNavigation
-        locale={LOCALES[lang]}
-        weekStartsOn={1}
-        today={fromIsoDate(today)}
-        month={fromIsoDate(`${day.slice(0, 7)}-01`)}
-        onMonthChange={(month) => onMonthChange(toIsoDate(month))}
-        selected={fromIsoDate(day)}
-        onSelect={(date) => onSelect(toIsoDate(date))}
-        labels={{ labelDayButton: label }}
-        components={COMPONENTS}
-        classNames={{
-          month_grid: 'w-full table-fixed border-separate border-spacing-1',
-          weekday: 'pb-1 text-xs font-medium text-muted-foreground',
-          day: 'p-0',
+    <GridContext value={{ ...props, expanded }}>
+      <div
+        onKeyDownCapture={(event) => {
+          if (/^(Arrow|Page|Home|End)/.test(event.key)) setExpanded(true);
         }}
-      />
+        onBlur={({ currentTarget, relatedTarget }) => {
+          if (relatedTarget && !currentTarget.contains(relatedTarget)) setExpanded(false);
+        }}
+      >
+        <DayPicker
+          mode="single"
+          required
+          showOutsideDays
+          hideNavigation
+          locale={LOCALES[lang]}
+          weekStartsOn={1}
+          today={fromIsoDate(today)}
+          month={fromIsoDate(`${shown.month}-01`)}
+          onMonthChange={(month) => {
+            const firstDay = toIsoDate(month);
+            setShown({ day, month: firstDay.slice(0, 7) });
+            onMonthChange(firstDay);
+          }}
+          selected={fromIsoDate(day)}
+          onSelect={(date) => onSelect(toIsoDate(date))}
+          labels={{ labelDayButton: label }}
+          components={COMPONENTS}
+          classNames={{
+            month_grid: 'w-full table-fixed border-separate border-spacing-1',
+            weekday: 'pb-1 text-xs font-medium text-muted-foreground',
+            day: 'p-0',
+          }}
+        />
+      </div>
     </GridContext>
   );
 }
