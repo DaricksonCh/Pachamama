@@ -15,7 +15,7 @@ Decidido por el usuario el 2026-11-23 (amplía el ADR 0013). Toda vista pública
 1. Cargar las skills de diseño de la tabla (`brainstorming`, `frontend-design`, `web-design-guidelines`, `accessibility`…).
 2. Referencias: si el usuario las da, se toman como espíritu, nunca como calco (por ejemplo muchosmas.eu). Si no las da, el agente busca por su cuenta 2–3 webs de buen nivel (restaurantes, gastronomía, marcas con carácter) y explica qué toma de cada una.
 3. Presentar **3–4 maquetas distintas** en el navegador, con nuestras fotos, colores, tipografías y textos reales. Cada una con su idea y la recomendación del agente. No se programa hasta que el usuario elija o mezcle.
-4. Después: plan → código → `npm run check:all` en verde → ADR.
+4. Después: plan → código → verificación (ver `AGENTS.md`) → ADR.
 
 **Identidad**
 
@@ -35,7 +35,7 @@ Decidido por el usuario el 2026-11-23 (amplía el ADR 0013). Toda vista pública
 
 ## Cómo diseñar un PDF o impreso (carta, folletos…)
 
-Decidido por el usuario el 2026-11-24. Se sigue el **mismo proceso** que en las vistas públicas (skills, referencias, 3–4 maquetas con contenido real, elegir antes de programar, plan → código → `check:all` → ADR), con estas diferencias:
+Decidido por el usuario el 2026-11-24. Se sigue el **mismo proceso** que en las vistas públicas (skills, referencias, 3–4 maquetas con contenido real, elegir antes de programar, plan → código → verificación → ADR), con estas diferencias:
 
 - **Skills:** además de las de diseño, `react-pdf` (el PDF se genera con `@react-pdf/renderer`, ADR 0009).
 - **Maquetas:** páginas A4 a tamaño real en el navegador (portada + al menos una página de platos y una de categoría corta), con nuestras fotos y la carta real de la BD.

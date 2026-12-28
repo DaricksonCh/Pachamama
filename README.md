@@ -30,7 +30,7 @@ Base de tests (una vez, como root): `apps/api/scripts/sql/create-test-database.s
 - API: http://localhost:3000/api/v1/health
 - Panel: http://localhost:5173/admin
 
-Antes de subir cambios: `npm run check:all` (typecheck, lint, formato, tests, build y e2e).
+Antes de subir cambios: `npm run typecheck` y los tests afectados. Revisión completa: `npm run check:all` (typecheck, lint, formato, tests, build y e2e).
 
 ## Estructura
 

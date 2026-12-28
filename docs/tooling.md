@@ -61,11 +61,11 @@ Criterio de selección: fuente oficial (Anthropic, el fabricante de la herramien
 
 ## Subagentes de proyecto (`.claude/agents/`)
 
-| Subagente                 | Para qué                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| code-reviewer             | Revisar una rama contra `AGENTS.md`, arquitectura y seguridad (solo lectura)                              |
-| qa-tester                 | Ejecutar `check:all` y `db:check` y comprobar que existen los tests de `docs/testing.md` (solo verifica)  |
-| security-privacy-reviewer | Auditar OWASP + DSGVO/Impressum/BFSG antes de fusionar formularios, auth o páginas legales (solo lectura) |
+| Subagente                 | Para qué                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| code-reviewer             | Revisar una rama contra `AGENTS.md`, arquitectura y seguridad (solo lectura)                                                         |
+| qa-tester                 | Ejecutar las pruebas (`check:all` solo si el usuario lo pide) y comprobar que existen los tests de `docs/testing.md` (solo verifica) |
+| security-privacy-reviewer | Auditar OWASP + DSGVO/Impressum/BFSG antes de fusionar formularios, auth o páginas legales (solo lectura)                            |
 
 ## Plugins (globales, se instalan desde la app de Claude)
 

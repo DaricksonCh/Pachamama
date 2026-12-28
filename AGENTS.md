@@ -23,12 +23,12 @@ Todo se paga **en el local** (sin pasarela de pagos). El personal gestiona todo 
 
 ### Verificación
 
-| Cuándo                                               | Qué tiene que estar en verde                                                         |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Cada tarea y cada push de una rama                   | `npm run typecheck`, los tests del paquete afectado y el spec e2e afectado           |
-| Antes de un PR o fusión, y cuando el usuario lo pida | `npm run check:all` (tarda: no lanzarlo en otros momentos), que cierra módulo o fase |
-| Si toca la BD                                        | Además, `npm run db:check`                                                           |
-| Si solo toca documentación (`.md`)                   | Basta con `npm run format:check`                                                     |
+| Cuándo                             | Qué tiene que estar en verde                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Cada tarea, push de una rama y PR  | `npm run typecheck`, los tests del paquete afectado y el spec e2e afectado                |
+| **Solo cuando el usuario lo diga** | `npm run check:all` (tarda: nunca por iniciativa propia, tampoco antes de un PR o fusión) |
+| Si toca la BD                      | Además, `npm run db:check`                                                                |
+| Si solo toca documentación (`.md`) | Basta con `npm run format:check`                                                          |
 
 - **Nada se da por terminado con pruebas en rojo.** Se arregla la causa y se vuelve a ejecutar; nunca se borra, salta ni debilita un test para que pase.
 - Cada cambio incluye los tests que exige [`docs/testing.md`](docs/testing.md).
