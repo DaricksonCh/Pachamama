@@ -65,7 +65,8 @@ const backdate = (id: number) =>
     .where('reservationId', '=', id)
     .execute();
 const lastEmailFailed = async () =>
-  ((await get(`?date=${DAY}`)).body.data as { lastEmailFailed: boolean }[])[0]?.lastEmailFailed;
+  ((await get(`?from=${DAY}&to=${DAY}`)).body.data as { lastEmailFailed: boolean }[])[0]
+    ?.lastEmailFailed;
 
 beforeAll(async () => {
   await seedStaffUsers();
@@ -79,12 +80,12 @@ beforeEach(async () => {
 
 describe('permisos', () => {
   it('sin sesión → 401', async () => {
-    const res = await request(app).get(`${BASE}?date=${DAY}`);
+    const res = await request(app).get(`${BASE}?from=${DAY}&to=${DAY}`);
     expect(res.status).toBe(401);
   });
   it('staff puede listar y decidir', async () => {
     const id = await seed();
-    expect((await get(`?date=${DAY}`, staffCookie)).status).toBe(200);
+    expect((await get(`?from=${DAY}&to=${DAY}`, staffCookie)).status).toBe(200);
     expect((await patchStatus(id, { status: 'confirmed' }, staffCookie)).status).toBe(200);
   });
 });
@@ -103,16 +104,32 @@ describe('GET /', () => {
         emailStatus: 'failed',
       })
       .execute();
-    const res = await get(`?date=${DAY}`);
+    const res = await get(`?from=${DAY}&to=${DAY}`);
     expect(res.status).toBe(200);
     const data = res.body.data as { id: number; lastEmailFailed: boolean; email: string }[];
     expect(data.map((r) => r.id)).toEqual([early, late]);
     expect(data.map((r) => r.lastEmailFailed)).toEqual([false, true]);
     expect(data[0]).toMatchObject({ email: 'ana@example.com', lang: 'es', status: 'confirmed' });
-    const filtered = await get(`?date=${DAY}&status=pending`);
+    const filtered = await get(`?from=${DAY}&to=${DAY}&status=pending`);
     expect((filtered.body.data as { id: number }[]).map((r) => r.id)).toEqual([late]);
   });
-  it.each(['', '?date=2027-02-31', `?date=${DAY}&status=nope`])('%s → 400', async (q) => {
+  it('lists several days, both ends included, and everything ahead without `to`', async () => {
+    const first = await seed({ startsAt: toUtc(DAY, '13:00') });
+    const last = await seed({ startsAt: toUtc(addDays(DAY, 2), '21:30') });
+    const after = await seed({ startsAt: toUtc(addDays(DAY, 3), '13:00') });
+    await seed({ startsAt: toUtc(addDays(DAY, -1), '21:30') });
+    const ids = async (q: string) =>
+      ((await get(q)).body.data as { id: number }[]).map((r) => r.id);
+    expect(await ids(`?from=${DAY}&to=${addDays(DAY, 2)}`)).toEqual([first, last]);
+    expect(await ids(`?from=${DAY}`)).toEqual([first, last, after]);
+  });
+  it.each([
+    '',
+    '?from=2027-02-31',
+    `?from=${DAY}&to=${addDays(DAY, -1)}`,
+    `?from=${DAY}&to=${addDays(DAY, 366)}`,
+    `?from=${DAY}&to=${DAY}&status=nope`,
+  ])('%s → 400', async (q) => {
     const res = await get(q);
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CircleAlert, CircleCheck, MailX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -31,6 +31,7 @@ import {
 import { DecisionDialog, type DecisionStatus } from './decision-dialog';
 import { formatDateTime } from './format';
 import { ReservationStatusBadge } from './status-badge';
+import { reservationListPath } from './use-reservation-filters';
 
 const ACTIONS = ['confirmed', 'rejected', 'cancelled', 'completed', 'no_show'] as const;
 type Action = (typeof ACTIONS)[number];
@@ -62,9 +63,10 @@ export function ReservationDetail({ id }: { id: number | undefined }) {
 
 function BackLink() {
   const { t } = useTranslation();
+  const { state } = useLocation();
   return (
     <Button asChild variant="outline" size="sm">
-      <Link to="/admin/reservations">
+      <Link to={reservationListPath(state)}>
         <ArrowLeft aria-hidden="true" />
         {t('admin.reservations.detail.back')}
       </Link>

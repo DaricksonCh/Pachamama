@@ -1,7 +1,6 @@
 import {
   DECISION_STATUSES,
-  isoDateSchema,
-  RESERVATION_STATUSES,
+  reservationListQuerySchema,
   reservationStatusChangeSchema,
 } from '@pachamama/shared';
 import type { Request, RequestHandler, Response } from 'express';
@@ -10,10 +9,6 @@ import { parseOrThrow } from '../../lib/parse';
 import type { AdminReservationsService } from './admin-reservations.service';
 
 const idParam = z.coerce.number().int().positive();
-const listQuerySchema = z.object({
-  date: isoDateSchema,
-  status: z.enum(RESERVATION_STATUSES).optional(),
-});
 const previewQuerySchema = z.object({ status: z.enum(DECISION_STATUSES) });
 
 const id = (req: Request) => parseOrThrow(idParam, req.params.id);
@@ -23,8 +18,8 @@ const actorId = (res: Response) =>
 
 export function createAdminReservationsController(service: AdminReservationsService) {
   const list: RequestHandler = async (req, res) => {
-    const q = parseOrThrow(listQuerySchema, req.query);
-    res.json({ data: await service.listDay(q.date, q.status) });
+    const q = parseOrThrow(reservationListQuerySchema, req.query);
+    res.json({ data: await service.list(q) });
   };
   const pendingCount: RequestHandler = async (_req, res) => {
     res.json({ data: await service.pendingCount() });

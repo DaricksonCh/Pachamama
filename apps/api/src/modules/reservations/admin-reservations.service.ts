@@ -2,9 +2,11 @@ import {
   DECISION_STATUSES,
   addDays,
   canTransition,
+  lastListDay,
   renderTemplate,
   toUtc,
   type MessageTemplateKind,
+  type ReservationListQuery,
   type ReservationStatus,
   type ReservationStatusChange,
 } from '@pachamama/shared';
@@ -90,10 +92,10 @@ export function createAdminReservationsService(repo: ReservationsRepository, mai
   }
 
   return {
-    async listDay(date: string, status?: ReservationStatus) {
+    async list({ from, to = lastListDay(from), status }: ReservationListQuery) {
       const rows = await repo.listByStartRange(
-        toUtc(date, '00:00'),
-        toUtc(addDays(date, 1), '00:00'),
+        toUtc(from, '00:00'),
+        toUtc(addDays(to, 1), '00:00'),
         status,
       );
       const failed = await repo.idsWithFailedLastEmail(rows.map((r) => r.id));

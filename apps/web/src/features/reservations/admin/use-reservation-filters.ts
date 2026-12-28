@@ -1,0 +1,88 @@
+import {
+  addDays,
+  isRealDate,
+  RESERVATION_STATUSES,
+  reservationListQuerySchema,
+  type ReservationListQuery,
+} from '@pachamama/shared';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { localIsoDate } from '@/features/reservations/dates';
+
+export type ReservationPeriod = 'upcoming' | 'today' | 'week';
+
+/** Ruta del listado con los filtros que traía la navegación desde la tabla, si los hay. */
+export function reservationListPath(state: unknown) {
+  const search =
+    typeof state === 'object' && state !== null && 'listSearch' in state
+      ? state.listSearch
+      : undefined;
+  return typeof search === 'string' && search.startsWith('?')
+    ? `/admin/reservations${search}`
+    : '/admin/reservations';
+}
+
+/** "Hoy" en Berlín; se recalcula al volver a la pestaña para que no se quede viejo tras medianoche. */
+function useToday() {
+  const [today, setToday] = useState(() => localIsoDate(new Date()));
+  useEffect(() => {
+    const refresh = () => setToday(localIsoDate(new Date()));
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return today;
+}
+
+/**
+ * Periodo y estado del listado, guardados en la URL (`?from&to&status`). Sin nada: de hoy en
+ * adelante. La búsqueda NO va aquí: son datos personales y no deben acabar en URLs ni en logs.
+ */
+export function useReservationFilters() {
+  const [params, setParams] = useSearchParams();
+  const today = useToday();
+
+  const dateOf = (key: string) => {
+    const value = params.get(key);
+    return value && isRealDate(value) ? value : undefined;
+  };
+  const statusParam = params.get('status');
+  const query: ReservationListQuery = {
+    from: dateOf('from') ?? today,
+    to: dateOf('to'),
+    status: RESERVATION_STATUSES.find((s) => s === statusParam),
+  };
+
+  /** Cambia filtros; `undefined` o '' quita el filtro. */
+  const update = (patch: Partial<Record<keyof ReservationListQuery, string | undefined>>) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+
+  const periods: Record<ReservationPeriod, { from?: string; to?: string }> = {
+    upcoming: { from: undefined, to: undefined },
+    today: { from: today, to: today },
+    week: { from: today, to: addDays(today, 6) },
+  };
+  const isPeriod = (period: ReservationPeriod) =>
+    query.from === (periods[period].from ?? today) && query.to === periods[period].to;
+
+  return {
+    query,
+    isValid: reservationListQuerySchema.safeParse(query).success,
+    update,
+    isPeriod,
+    setPeriod: (period: ReservationPeriod) => update(periods[period]),
+  };
+}

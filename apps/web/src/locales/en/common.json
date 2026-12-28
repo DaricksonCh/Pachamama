@@ -640,24 +640,30 @@
     },
     "reservations": {
       "title": "Reservations",
-      "date": "Date",
-      "prevDay": "Previous day",
-      "nextDay": "Next day",
-      "today": "Today",
+      "from": "From",
+      "to": "To",
+      "maxPeriod": "At most one year is shown.",
+      "invalidPeriod": "“To” cannot be before “From” and the period cannot exceed one year.",
+      "periods": {
+        "label": "Quick period",
+        "upcoming": "Upcoming",
+        "today": "Today",
+        "week": "7 days"
+      },
+      "filters": "Filter reservations",
+      "search": "Search",
+      "searchHint": "Name, phone or email",
+      "reset": "Clear filters",
+      "count_one": "{{count}} reservation",
+      "count_other": "{{count}} reservations",
+      "showMore": "Show more",
+      "empty": "There are no reservations in this period.",
+      "emptyFiltered": "No reservation matches the filters.",
       "statusFilter": "Status",
       "allStatuses": "All statuses",
-      "empty": "There are no reservations for this day.",
-      "emptyFiltered": "There are no reservations with that status on this day.",
       "emailFailed": "Email could not be sent",
       "open": "View",
       "openNamed": "View reservation of {{name}}",
-      "columns": {
-        "time": "Time",
-        "name": "Name",
-        "party": "Guests",
-        "status": "Status",
-        "actions": "Actions"
-      },
       "status": {
         "pending": "Pending",
         "confirmed": "Confirmed",
@@ -767,6 +773,15 @@
         },
         "remaining": "{{count}} characters or fewer remaining",
         "limit": "Character limit reached"
+      },
+      "columns": {
+        "date": "Date",
+        "time": "Time",
+        "name": "Name",
+        "party": "Guests",
+        "phone": "Phone",
+        "status": "Status",
+        "actions": "Actions"
       }
     },
     "reservationSettings": {

@@ -105,7 +105,7 @@ afterEach(async () => {
 });
 
 describe('ReservationsPage', () => {
-  it('lists the day in Berlin time and defaults the date to today', async () => {
+  it('lists from today on by default, with date and time in Berlin', async () => {
     const { requests } = setup({
       path: '/admin/reservations',
       list: [reservation(1), reservation(2, { name: 'Ben', lastEmailFailed: true })],
@@ -115,8 +115,10 @@ describe('ReservationsPage', () => {
     expect(
       await screen.findByRole('link', { name: 'Ver reserva de Anna Beispiel' }),
     ).toHaveAttribute('href', '/admin/reservations/1');
-    expect(requests).toContain(`/api/v1/admin/reservations?date=${today}`);
+    expect(requests).toContain(`/api/v1/admin/reservations?from=${today}`);
     const rowAnna = screen.getByRole('row', { name: /Anna Beispiel/ });
+    expect(within(rowAnna).getByText(/25 nov/)).toBeInTheDocument();
+    expect(within(rowAnna).getByText('+49 30 123456')).toBeInTheDocument();
     expect(within(rowAnna).getByText('18:30')).toBeInTheDocument();
     expect(within(rowAnna).getByText('Pendiente')).toBeInTheDocument();
     expect(
@@ -124,26 +126,97 @@ describe('ReservationsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps the date and the status filter in the URL', async () => {
-    const { requests, router } = setup({ path: '/admin/reservations?date=2026-11-25' });
-    expect(await screen.findByText('No hay reservas para este día.')).toBeInTheDocument();
+  it('keeps the table visible when there is nothing to show', async () => {
+    setup({ path: '/admin/reservations' });
+    expect(await screen.findByText('No hay reservas en este periodo.')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Fecha' })).toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Día siguiente' }));
-    await waitFor(() => expect(router.state.location.search).toContain('date=2026-11-26'));
+  it('keeps the period and the status in the URL and clears them', async () => {
+    const { requests, router } = setup({
+      path: '/admin/reservations?from=2026-11-25&to=2026-11-26',
+    });
+    await screen.findByRole('table');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'confirmed');
     await waitFor(() =>
-      expect(requests).toContain('/api/v1/admin/reservations?date=2026-11-26&status=confirmed'),
+      expect(requests).toContain(
+        '/api/v1/admin/reservations?from=2026-11-25&to=2026-11-26&status=confirmed',
+      ),
     );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }));
+    const today = localIsoDate(new Date());
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(`?from=${today}&to=${today}&status=confirmed`),
+    );
+    expect(screen.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('searches by name (without accents) and phone, never sending the text', async () => {
+    const { requests, router } = setup({
+      path: '/admin/reservations',
+      list: [
+        reservation(1),
+        reservation(2, { name: 'José Pérez', phone: '+49 421 999', email: 'jp@example.test' }),
+      ],
+    });
+    const search = await screen.findByLabelText('Buscar');
+    await screen.findByText('2 reservas');
+
+    await userEvent.type(search, 'perez');
+    expect(screen.getByText('1 reserva')).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /José Pérez/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Anna Beispiel/ })).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, '30 1234');
+    expect(screen.getByRole('row', { name: /Anna Beispiel/ })).toBeInTheDocument();
+    expect(screen.getByText('1 reserva')).toBeInTheDocument();
+
+    await userEvent.type(search, 'x');
+    expect(screen.getByText('Ninguna reserva coincide con los filtros.')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+    expect(requests.join()).not.toMatch(/perez|1234/);
+  });
+
+  it('explains an invalid period instead of asking the API', async () => {
+    const { requests } = setup({ path: '/admin/reservations?from=2026-11-25&to=2026-11-20' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('no puede ser anterior');
+    expect(requests.filter((r) => r.startsWith('/api/v1/admin/reservations?'))).toEqual([]);
+  });
+
+  it('shows long lists in parts', async () => {
+    const list = Array.from({ length: 51 }, (_, i) => reservation(i + 1));
+    setup({ path: '/admin/reservations', list });
+    await screen.findByText('51 reservas');
+    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(50);
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar más' }));
+    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(51);
+  });
+
+  it('comes back from a reservation with the same filters', async () => {
+    const { router } = setup({
+      path: '/admin/reservations?status=pending',
+      list: [reservation(1)],
+      detail: detailOf('pending'),
+    });
+    await userEvent.click(await screen.findByRole('link', { name: /^Ver reserva/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Volver a la lista' }));
+    await screen.findByRole('table');
+    expect(router.state.location.search).toBe('?status=pending');
   });
 
   it('shows the pending count in the sidebar with an accessible label', async () => {
-    setup({ path: '/admin/reservations?date=2026-11-25', pending: 3 });
+    setup({ path: '/admin/reservations', pending: 3 });
     expect(await screen.findByText('3 pendientes')).toBeInTheDocument();
   });
 
   it('hides the badge when nothing is pending', async () => {
-    const { requests } = setup({ path: '/admin/reservations?date=2026-11-25', pending: 0 });
-    await screen.findByText('No hay reservas para este día.');
+    const { requests } = setup({ path: '/admin/reservations', pending: 0 });
+    await screen.findByText('No hay reservas en este periodo.');
     await waitFor(() => expect(requests).toContain('/api/v1/admin/reservations/pending-count'));
     expect(screen.queryByText(/pendientes$/)).not.toBeInTheDocument();
   });

@@ -342,24 +342,30 @@
     },
     "reservations": {
       "title": "Reservierungen",
-      "date": "Datum",
-      "prevDay": "Vorheriger Tag",
-      "nextDay": "Nächster Tag",
-      "today": "Heute",
+      "from": "Von",
+      "to": "Bis",
+      "maxPeriod": "Es wird höchstens ein Jahr angezeigt.",
+      "invalidPeriod": "„Bis“ darf nicht vor „Von“ liegen und der Zeitraum darf höchstens ein Jahr umfassen.",
+      "periods": {
+        "label": "Schnellauswahl Zeitraum",
+        "upcoming": "Kommende",
+        "today": "Heute",
+        "week": "7 Tage"
+      },
+      "filters": "Reservierungen filtern",
+      "search": "Suche",
+      "searchHint": "Name, Telefon oder E-Mail",
+      "reset": "Filter zurücksetzen",
+      "count_one": "{{count}} Reservierung",
+      "count_other": "{{count}} Reservierungen",
+      "showMore": "Mehr anzeigen",
+      "empty": "In diesem Zeitraum gibt es keine Reservierungen.",
+      "emptyFiltered": "Keine Reservierung entspricht den Filtern.",
       "statusFilter": "Status",
       "allStatuses": "Alle Status",
-      "empty": "Für diesen Tag gibt es keine Reservierungen.",
-      "emptyFiltered": "Für diesen Tag gibt es keine Reservierungen mit diesem Status.",
       "emailFailed": "E-Mail konnte nicht gesendet werden",
       "open": "Ansehen",
       "openNamed": "Reservierung von {{name}} ansehen",
-      "columns": {
-        "time": "Uhrzeit",
-        "name": "Name",
-        "party": "Personen",
-        "status": "Status",
-        "actions": "Aktionen"
-      },
       "status": {
         "pending": "Offen",
         "confirmed": "Bestätigt",
@@ -469,6 +475,15 @@
         },
         "remaining": "Noch höchstens {{count}} Zeichen",
         "limit": "Zeichenlimit erreicht"
+      },
+      "columns": {
+        "date": "Datum",
+        "time": "Uhrzeit",
+        "name": "Name",
+        "party": "Personen",
+        "phone": "Telefon",
+        "status": "Status",
+        "actions": "Aktionen"
       }
     },
     "reservationSettings": {

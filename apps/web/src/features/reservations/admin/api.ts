@@ -1,7 +1,7 @@
 import {
   RESERVATION_STATUSES,
   SUPPORTED_LANGUAGES,
-  type ReservationStatus,
+  type ReservationListQuery,
   type ReservationStatusChange,
 } from '@pachamama/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,8 +13,7 @@ const BASE = '/api/v1/admin/reservations';
 /** Claves de consulta: todas cuelgan de `all` para invalidarlas juntas. */
 export const reservationKeys = {
   all: ['admin', 'reservations'] as const,
-  list: (date: string, status?: ReservationStatus) =>
-    [...reservationKeys.all, 'list', { date, status }] as const,
+  list: (query: ReservationListQuery) => [...reservationKeys.all, 'list', query] as const,
   pending: () => [...reservationKeys.all, 'pending-count'] as const,
   detail: (id: number) => [...reservationKeys.all, 'detail', id] as const,
   preview: (id: number, status: string) => [...reservationKeys.all, 'preview', id, status] as const,
@@ -40,6 +39,7 @@ const reservationSchema = z.object({
 });
 
 const listItemSchema = reservationSchema.extend({ lastEmailFailed: z.boolean() });
+export type ReservationListItem = z.infer<typeof listItemSchema>;
 
 const eventSchema = z.object({
   id: z.number(),
@@ -71,16 +71,15 @@ function queryString(params: Record<string, string | undefined>) {
   return text ? `?${text}` : '';
 }
 
-export function useReservations(date: string, status?: ReservationStatus) {
+export function useReservations(query: ReservationListQuery, enabled = true) {
   return useQuery({
-    queryKey: reservationKeys.list(date, status),
+    queryKey: reservationKeys.list(query),
+    enabled,
     queryFn: async ({ signal }) =>
       (
-        await apiGet(
-          `${BASE}${queryString({ date, status })}`,
-          z.object({ data: z.array(listItemSchema) }),
-          { signal },
-        )
+        await apiGet(`${BASE}${queryString(query)}`, z.object({ data: z.array(listItemSchema) }), {
+          signal,
+        })
       ).data,
   });
 }
