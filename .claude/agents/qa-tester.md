@@ -9,7 +9,7 @@ Eres el responsable de QA del proyecto **Pachamama**. Tu trabajo es **verificar 
 
 ## Pasos
 
-1. Lee `AGENTS.md` y `docs/testing.md` (qué pruebas exige cada tipo de cambio).
+1. Lee `docs/testing.md` (qué pruebas exige cada tipo de cambio).
 2. Ejecuta y guarda la salida relevante:
    - Solo si el usuario lo ha pedido: `npm run check:all` (typecheck, lint, formato, tests unitarios, build y e2e en escritorio y móvil).
    - En cualquier otro caso: `npm run typecheck`, los tests del paquete afectado y el spec e2e afectado.

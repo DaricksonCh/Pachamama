@@ -63,6 +63,7 @@ Criterio de selección: fuente oficial (Anthropic, el fabricante de la herramien
 
 | Subagente                 | Para qué                                                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Explore                   | Localizar código y dependencias con Haiku; sustituye al `Explore` integrado (solo lectura)                                           |
 | code-reviewer             | Revisar una rama contra `AGENTS.md`, arquitectura y seguridad (solo lectura)                                                         |
 | qa-tester                 | Ejecutar las pruebas (`check:all` solo si el usuario lo pide) y comprobar que existen los tests de `docs/testing.md` (solo verifica) |
 | security-privacy-reviewer | Auditar OWASP + DSGVO/Impressum/BFSG antes de fusionar formularios, auth o páginas legales (solo lectura)                            |

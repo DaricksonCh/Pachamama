@@ -47,32 +47,17 @@ main           ← producción (estable)
 - El agente puede hacer commits y push de su rama por sí mismo (autorizado por el usuario).
 - Commits: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`…).
 
-## Subagentes y modelos
+## Revisión e informes
 
-El trabajo de implementación, revisión y QA se delega **por defecto** en subagentes (decidido por el usuario el 2026-12-10); cada uno trabaja con contexto propio y devuelve un resumen.
-
-| Cuándo                                                        | Cómo                                                                       |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Ejecutar un plan con tareas independientes                    | Skill `subagent-driven-development` (uno por tarea + revisión entre ellas) |
-| 2+ tareas sin dependencias entre sí                           | Skill `dispatching-parallel-agents`                                        |
-| Revisar una rama antes de fusionar en `development`           | Subagente `code-reviewer`                                                  |
-| Verificar una fase (typecheck, lint, tests, build, navegador) | Subagente `qa-tester`                                                      |
-| Formularios, datos personales, auth, páginas legales, deploy  | Subagente `security-privacy-reviewer` (OWASP + DSGVO)                      |
-| Buscar en mucho código                                        | Subagente integrado `Explore`                                              |
-
-- Un subagente que **escribe** código nunca comparte archivos con otro en paralelo; los de revisión y QA solo leen y reportan. El agente principal comprueba siempre el resultado.
-- **Sesión principal:** Sonnet u Opus (lo elige el usuario). Si es Opus, **coordina**: reparte el trabajo y no implementa salvo bloqueo.
-- **Modelo del subagente** (indicarlo siempre): **Haiku** para re-revisiones pequeñas y tareas mecánicas; **Sonnet** para implementar y revisar; **Opus** solo si una tarea falla 2 veces o es diseño difícil, **avisando antes al usuario**.
 - **Revisión completa** solo en seguridad, BD o permisos. En UI y datos, ligera; las correcciones pequeñas las verifica el agente principal leyendo el diff.
 - **Hallazgos menores:** se apuntan en `docs/pendientes.md` y no se corrigen en el momento, salvo seguridad o accesibilidad.
 - **E2e:** una vez por línea de trabajo al final, no tras cada tarea.
 - **Informes al usuario:** cortos; solo al terminar una tarea o cuando haga falta una decisión.
 - **Si tras 3 intentos distintos no se avanza**, o el fallo no parece causado por el cambio: parar, resumir lo probado y preguntar.
-- **Contexto:** `/clear` (o chat nuevo) al cerrar cada fase; a mitad de fase, `/compact` si crece.
 
-## Skills obligatorias por tipo de tarea
+## Skills por tipo de tarea
 
-Antes de empezar, el agente **carga las skills que correspondan** aunque el usuario no las nombre, y al terminar indica cuáles usó. Si encajan varias filas, se usan todas. Origen e instalación: [`docs/tooling.md`](docs/tooling.md).
+Antes de empezar, cargar **solo las skills que la tarea necesite**, normalmente una o dos; la lista orienta, no obliga a cargar la fila entera. **Siempre obligatorias:** `owasp-security` en formularios, endpoints y autenticación; `gdpr-dsgvo-expert` con datos personales; `db-change` al cambiar el esquema. Al terminar, indicar cuáles se usaron. Origen e instalación: [`docs/tooling.md`](docs/tooling.md).
 
 - **Planificar una fase o funcionalidad nueva:** `brainstorming`, `writing-plans`
 - **Diseño visual, maquetación, tokens, componentes UI:** `frontend-design`, `tailwind-design-system`, `web-design-guidelines`, `accessibility`, `shadcn`
