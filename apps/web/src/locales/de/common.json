@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Pachamama",
-    "tagline": "Peruanische Küche"
+    "name": "Pachamama"
   },
   "home": {
     "photos": {
@@ -38,6 +37,8 @@
     "open": "Menü öffnen",
     "menu": "Speisekarte",
     "story": "Geschichte",
+    "events": "Events",
+    "shop": "Shop",
     "contact": "Kontakt",
     "imprint": "Impressum",
     "privacy": "Datenschutz"
@@ -49,7 +50,8 @@
   "footer": {
     "claim": "Peruanisches Restaurant in Bremen.",
     "visit": "Besuch",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "hoursRange": "{{from}} bis {{to}}"
   },
   "meta": {
     "homeDescription": "Peruanisches Restaurant in Bremen: Ceviche, Lomo Saltado, Causa und mehr. Am Gaswerk 1."
@@ -97,12 +99,6 @@
       "vegan": "Vegan",
       "vegetarian": "Vegetarisch"
     }
-  },
-  "status": {
-    "label": "API-Status",
-    "loading": "Wird geprüft …",
-    "ok": "Verbunden",
-    "error": "Nicht erreichbar"
   },
   "language": {
     "label": "Sprache",
@@ -173,7 +169,7 @@
       "reservations": "Reservierungen",
       "pending_one": "{{count}} offen",
       "pending_other": "{{count}} offen",
-      "reservationSettings": "Reservierungseinstellungen"
+      "settings": "Einstellungen"
     },
     "menu": {
       "categories": {
@@ -550,8 +546,6 @@
       },
       "templates": {
         "title": "E-Mail-Texte",
-        "intro": "Die Texte, die Gäste erhalten. Jeder Text wird einzeln gespeichert, auf Deutsch und auf Spanisch.",
-        "receivedNote": "Der Text „Anfrage erhalten“ wird automatisch beim Eingang einer Reservierung gesendet. Die anderen sind Standardtexte: Das Personal kann sie vor dem Senden der Entscheidung bearbeiten.",
         "variablesTitle": "Verfügbare Variablen",
         "variablesHint": "Sie werden beim Versand ersetzt:",
         "variables": {

@@ -175,11 +175,7 @@ export function TemplatesForm({
 
   return (
     <div className="max-w-3xl space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold">{tt('title')}</h2>
-        <p className="text-sm text-muted-foreground">{tt('intro')}</p>
-      </div>
-      <p className="rounded-md border bg-muted/50 p-3 text-sm">{tt('receivedNote')}</p>
+      <h2 className="font-display text-xl font-semibold">{tt('title')}</h2>
 
       <section aria-labelledby="template-variables-title" className="space-y-2">
         <h3 id="template-variables-title" className="font-medium">

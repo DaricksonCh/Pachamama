@@ -100,13 +100,13 @@ describe('permissions', () => {
   it('staff get a no-permission message and no sidebar link', async () => {
     setup({ role: 'staff' });
     expect(await screen.findByText('No tienes permiso para ver esta página.')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Ajustes de reservas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ajustes' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
   it('admins see the sidebar link and the four tabs', async () => {
     setup();
-    expect(await screen.findByRole('link', { name: 'Ajustes de reservas' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Ajustes' })).toHaveAttribute(
       'href',
       '/admin/reservations/settings',
     );

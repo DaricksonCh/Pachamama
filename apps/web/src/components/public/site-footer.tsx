@@ -1,6 +1,8 @@
-import { RESTAURANT_INFO, publicPath } from '@pachamama/shared';
+import { RESTAURANT_INFO, groupWeek, publicPath } from '@pachamama/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useOpeningHours } from '@/features/opening-hours/api';
+import { weekdayNames } from '@/features/opening-hours/weekday-names';
 import { InstagramLink } from './instagram-link';
 import { ProvisionalMark } from './provisional-mark';
 import { useLang } from './use-lang';
@@ -9,10 +11,57 @@ import { WovenStripe } from './woven-stripe';
 const footerLink =
   'rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maiz';
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The week's opening hours from the API (what the staff keep in the panel), grouped by identical hours. */
+function FooterHours() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { data, isPending, isError } = useOpeningHours();
+
+  if (isPending) return <p className="pt-2 text-papel/80">{t('contact.hoursBlock.loading')}</p>;
+  if (isError) return <p className="pt-2">{RESTAURANT_INFO.openingHours[lang]}</p>;
+
+  const short = weekdayNames(lang, 'short').map(cap);
+  const long = weekdayNames(lang, 'long');
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 pt-2 tabular-nums" data-testid="footer-hours">
+      {groupWeek(data.hours).map((group) => {
+        const first = group.weekdays[0]!;
+        const last = group.weekdays[group.weekdays.length - 1]!;
+        const multi = group.weekdays.length > 1;
+        return (
+          <div key={first} className="contents">
+            <dt>
+              <span aria-hidden="true">
+                {multi ? `${short[first]}–${short[last]}` : short[first]}
+              </span>
+              <span className="sr-only">
+                {multi
+                  ? t('footer.hoursRange', { from: long[first], to: long[last] })
+                  : cap(long[first] ?? '')}
+              </span>
+            </dt>
+            <dd>
+              {group.ranges.length === 0
+                ? t('contact.hoursBlock.rest')
+                : group.ranges.map((r) => (
+                    <span key={`${r.opens}-${r.closes}`} className="block whitespace-nowrap">
+                      {r.opens}–{r.closes}
+                    </span>
+                  ))}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 export function SiteFooter() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { address, phone, email, openingHours } = RESTAURANT_INFO;
+  const { address, phone, email } = RESTAURANT_INFO;
 
   return (
     <footer className="mt-auto bg-selva text-papel">
@@ -29,7 +78,7 @@ export function SiteFooter() {
           <p>
             {address.postalCode} {address.city}
           </p>
-          <p className="pt-2">{openingHours[lang]}</p>
+          <FooterHours />
         </address>
 
         <div className="space-y-1">

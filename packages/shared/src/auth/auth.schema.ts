@@ -29,7 +29,6 @@ export const loginSchema = z.object({
   email: normalizedEmail('validation.email'),
   password: z.string().min(1, { error: 'validation.required' }).max(PASSWORD_MAX_LENGTH),
 });
-export type LoginInput = z.infer<typeof loginSchema>;
 
 /** Alta de un usuario del personal (script del primer admin y, más adelante, el panel). */
 export const createStaffUserSchema = z.object({

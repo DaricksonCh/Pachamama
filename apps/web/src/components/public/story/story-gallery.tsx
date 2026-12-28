@@ -152,13 +152,13 @@ export function StoryGallery() {
             aria-label={t('story.gallery.goTo', { n: i + 1 })}
             aria-current={i === current ? 'true' : undefined}
             onClick={() => goTo(i)}
-            className="flex h-11 min-w-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-maiz"
+            className="group flex h-11 min-w-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-maiz"
           >
             <span
               aria-hidden="true"
               className={cn(
                 'block h-1.5 rounded-full transition-all',
-                i === current ? 'w-8 bg-maiz' : 'w-3 bg-papel/40',
+                i === current ? 'w-8 bg-maiz' : 'w-3 bg-papel/40 group-hover:bg-papel/80',
               )}
             />
           </button>

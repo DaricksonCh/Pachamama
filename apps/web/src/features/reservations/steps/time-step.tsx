@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { RetryButton } from '../retry-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
@@ -47,9 +47,7 @@ export function TimeStep({ query, time, slotFull, onChange }: TimeStepProps) {
             <p role="alert" className="font-medium text-aji">
               {t('reservations.errors.loadFailed')}
             </p>
-            <Button variant="outline" onClick={() => void query.refetch()}>
-              {t('reservations.retry')}
-            </Button>
+            <RetryButton onClick={() => void query.refetch()} />
           </div>
         ) : null}
         {query.isSuccess && slots.length === 0 ? (

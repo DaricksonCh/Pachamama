@@ -5,7 +5,7 @@
     "subtitle": "Nuestra carta digital. Tradición casera, nuevos encuentros y sabores para compartir.",
     "metaDishes": "Platos peruanos, recién preparados",
     "metaPrices": "Todos los precios en euros, pago en el local",
-    "pdfOther": { "de": "Carta en alemán (PDF)", "es": "Carta en español (PDF)" },
+    "pdfMeta": "Español · para ver e imprimir",
     "groups": { "food": "DE LA COCINA", "drinks": "EN LA COPA" },
     "sections": { "food": "LA CARTA", "drinks": "LAS BEBIDAS" },
     "allergensLink": "Alérgenos A–N",

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useLang } from '@/components/public/use-lang';
-import { Button } from '@/components/ui/button';
+import { RetryButton } from './retry-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { applyServerErrors } from '@/features/menu/form-errors';
 import { ApiError } from '@/lib/api';
@@ -191,9 +191,7 @@ export function ReservationWizard() {
                 <p role="alert" className="font-medium text-aji">
                   {t('reservations.errors.loadFailed')}
                 </p>
-                <Button variant="outline" onClick={() => void monthQuery.refetch()}>
-                  {t('reservations.retry')}
-                </Button>
+                <RetryButton onClick={() => void monthQuery.refetch()} />
               </div>
             ) : (
               <div role="status" className="flex flex-wrap gap-2">

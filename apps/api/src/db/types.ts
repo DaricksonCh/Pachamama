@@ -1,4 +1,4 @@
-import type { ColumnType, Generated, Insertable, Selectable, Updateable } from 'kysely';
+import type { ColumnType, Generated } from 'kysely';
 
 /**
  * Tipos de las tablas de la BD (fuente única, en sincronía con las migraciones).
@@ -191,10 +191,6 @@ export interface Database {
   reservations: ReservationsTable;
   reservationEvents: ReservationEventsTable;
 }
-
-export type User = Selectable<UsersTable>;
-export type NewUser = Insertable<UsersTable>;
-export type UserUpdate = Updateable<UsersTable>;
 
 /** Para columnas autoincrementales de tablas de negocio (fases siguientes). */
 export type AutoId = Generated<number>;

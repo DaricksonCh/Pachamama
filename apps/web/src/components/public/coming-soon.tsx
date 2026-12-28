@@ -30,7 +30,7 @@ export function ComingSoon({ section }: { section: 'events' | 'shop' }) {
           {t('site.soonBadge')}
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <ReserveButton tone="onLight" className="rounded-sm" />
+          <ReserveButton tone="onLight" />
           <Link to={publicPath('menu', lang)} className={textLinkClass}>
             {t('site.toMenu')}
           </Link>

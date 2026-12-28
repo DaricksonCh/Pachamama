@@ -1,4 +1,5 @@
 import { ALLERGENS, type AllergenCode, type Language, type PublicMenu } from '@pachamama/shared';
+import { RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MenuFilters } from '@/components/public/menu/menu-filters';
@@ -11,6 +12,8 @@ import {
 import { MenuHero } from '@/components/public/menu/menu-hero';
 import { MenuBar, MenuSidebar } from '@/components/public/menu/menu-nav';
 import { MenuSection } from '@/components/public/menu/menu-section';
+import { PillChip } from '@/components/public/pill-button';
+import { pillClass } from '@/components/public/pill-styles';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
 import { useScrollSpy } from '@/components/public/menu/use-scroll-spy';
@@ -101,7 +104,7 @@ function MenuContent({ menu, lang }: { menu: PublicMenu; lang: Language }) {
                   setQuery('');
                   setDiet('all');
                 }}
-                className="mt-4 min-h-11 text-sm text-aji-deep underline"
+                className="mt-4 min-h-11 text-sm text-aji-deep underline underline-offset-4 transition-colors hover:text-selva focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {t('menuPage.resetFilters')}
               </button>
@@ -165,8 +168,9 @@ export function MenuPage() {
             type="button"
             onClick={() => void refetch()}
             disabled={isFetching}
-            className="inline-flex min-h-11 items-center rounded-md bg-selva px-5 py-2.5 font-semibold text-papel hover:bg-selva/90 focus-visible:outline-2 focus-visible:outline-offset-4"
+            className={pillClass({ size: 'sm' })}
           >
+            <PillChip icon={RotateCcw} hoverIcon={RotateCcw} size="sm" />
             {t('menu.retry')}
           </button>
         </div>

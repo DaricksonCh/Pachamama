@@ -38,7 +38,7 @@ export function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarContent>
-        <nav aria-label={t('admin.nav.label')} className="flex flex-col gap-2">
+        <nav aria-label={t('admin.nav.label')} className="flex flex-1 flex-col gap-2">
           {/* El nombre va dentro del <nav>: así todo el lateral está dentro de un landmark. */}
           <span className="px-4 pt-3 font-display text-lg font-semibold">{t('app.name')}</span>
           <SidebarGroup>
@@ -105,18 +105,23 @@ export function AdminSidebar() {
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {isAdmin ? (
+            </SidebarMenu>
+          </SidebarGroup>
+          {isAdmin ? (
+            // Ajustes al final del lateral, separado de las secciones del día a día.
+            <SidebarGroup className="mt-auto pb-3">
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <NavLink to="/admin/reservations/settings" onClick={closeOnMobile}>
                       <Settings aria-hidden="true" />
-                      <span>{t('admin.nav.reservationSettings')}</span>
+                      <span>{t('admin.nav.settings')}</span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ) : null}
-            </SidebarMenu>
-          </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroup>
+          ) : null}
         </nav>
       </SidebarContent>
       <SidebarRail />

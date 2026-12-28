@@ -15,7 +15,13 @@ import { InstagramLink } from './instagram-link';
 import { ReserveButton } from './reserve-button';
 import { useLang } from './use-lang';
 
-const NAV_PAGES = ['menu', 'story', 'contact'] as const satisfies readonly PublicPage[];
+const NAV_PAGES = [
+  'menu',
+  'story',
+  'events',
+  'shop',
+  'contact',
+] as const satisfies readonly PublicPage[];
 
 const navLinkClass =
   'inline-flex min-h-11 items-center rounded-sm px-1 underline-offset-8 decoration-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:text-aji-deep aria-[current=page]:underline aria-[current=page]:decoration-aji-deep';
@@ -63,7 +69,7 @@ export function SiteHeader() {
       <div className="mx-auto flex min-h-24 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-14">
         <Link
           to={publicPath('home', lang)}
-          className="flex shrink-0 items-center gap-3 justify-self-start rounded-sm border-2 border-selva px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="flex shrink-0 items-center gap-3 justify-self-start rounded-sm border-2 border-selva px-3 py-2 transition-colors hover:bg-selva/5 focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <img src="/images/logo-mark.png" alt="" width={36} height={36} className="size-9" />
           <span className="font-display text-lg leading-none font-semibold tracking-[0.2em] text-selva sm:text-xl">
@@ -73,7 +79,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t('nav.label')} className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-sm font-medium">
+          <ul className="flex items-center gap-5 text-sm font-medium xl:gap-8">
             {NAV_PAGES.map((page) => (
               <li key={page}>
                 <NavLink to={publicPath(page, lang)} className={navLinkClass}>
@@ -87,13 +93,10 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 justify-self-end md:gap-4">
           <InstagramLink className="hidden text-selva lg:inline-flex" />
           <LanguageSwitcher showUpcoming className="hidden md:inline-flex" />
-          <ReserveButton
-            tone="onLight"
-            className="hidden min-h-11 rounded-sm px-4 py-2 text-sm sm:inline-flex md:px-6"
-          />
+          <ReserveButton tone="onLight" size="sm" className="hidden sm:inline-flex" />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
-              className="inline-flex size-11 items-center justify-center rounded-md text-selva focus-visible:outline-2 lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-md text-selva transition-colors hover:bg-selva/10 focus-visible:outline-2 lg:hidden"
               aria-label={t('nav.open')}
             >
               <Menu aria-hidden="true" className="size-6" />

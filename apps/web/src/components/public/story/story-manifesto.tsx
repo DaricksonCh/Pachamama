@@ -15,10 +15,7 @@ export function StoryManifesto() {
   const ref = useReveal<HTMLDivElement>();
 
   return (
-    <section
-      aria-labelledby="story-visit-title"
-      className="bg-secondary px-4 py-16 sm:px-6 md:py-24"
-    >
+    <section aria-labelledby="story-visit-title" className="px-4 py-16 sm:px-6 md:py-24">
       <div ref={ref} className="mx-auto max-w-2xl space-y-8 text-center">
         <h2
           id="story-visit-title"

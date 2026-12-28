@@ -114,16 +114,16 @@ export function ReservationSettingsPage() {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="hours" forceMount>
+        <TabsContent value="hours" forceMount className="data-[state=inactive]:hidden">
           <HoursTab onDirtyChange={onDirtyChange} />
         </TabsContent>
-        <TabsContent value="closures" forceMount>
+        <TabsContent value="closures" forceMount className="data-[state=inactive]:hidden">
           <ClosuresTab />
         </TabsContent>
-        <TabsContent value="settings" forceMount>
+        <TabsContent value="settings" forceMount className="data-[state=inactive]:hidden">
           <SettingsTab onDirtyChange={onDirtyChange} />
         </TabsContent>
-        <TabsContent value="templates" forceMount>
+        <TabsContent value="templates" forceMount className="data-[state=inactive]:hidden">
           <TemplatesTab onDirtyChange={onDirtyChange} />
         </TabsContent>
       </Tabs>
