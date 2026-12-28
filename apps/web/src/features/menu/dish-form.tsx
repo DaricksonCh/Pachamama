@@ -37,7 +37,7 @@ import { ImageField } from './image-field';
 import { checkImageFile } from './image-file';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 import { useDishStatus } from './use-dish-status';
-import { useMenuName } from './use-menu-name';
+import { useMenuName, useMenuNameLang } from './use-menu-name';
 import { useUnsavedChanges } from './use-unsaved-changes';
 
 const REQUIRED = 'validation.required';
@@ -226,6 +226,7 @@ export function DishForm({
   const upload = useUploadDishImage();
   const removeImage = useRemoveDishImage();
   const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf);
   const [done, setDone] = useState<Done | null>(null);
   const hasSavedImage = Boolean(dish?.imageUrl);
@@ -416,7 +417,7 @@ export function DishForm({
         >
           <option value="">{t('admin.menu.dishes.form.chooseCategory')}</option>
           {categoryOptions.map((category) => (
-            <option key={category.id} value={category.id}>
+            <option key={category.id} value={category.id} lang={nameLangOf(category)}>
               {nameOf(category)}
             </option>
           ))}

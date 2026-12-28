@@ -970,7 +970,12 @@ export async function fillEnglishMenu(
     updated += 1;
   }
 
-  for (const dish of await service.listDishes({})) {
+  // Archived dishes too: they may be restored later. (The default list leaves them out.)
+  const allDishes = [
+    ...(await service.listDishes({})),
+    ...(await service.listDishes({ status: 'archived' })),
+  ];
+  for (const dish of allDishes) {
     const seed = dishes.get(dish.nameDe);
     const patch: DishUpdate = {};
     if (!dish.nameEn && seed?.nameEn) patch.nameEn = seed.nameEn;

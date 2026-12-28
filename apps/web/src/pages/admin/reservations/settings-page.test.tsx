@@ -174,7 +174,7 @@ describe('closures', () => {
       ],
     });
     await userEvent.click(await screen.findByRole('tab', { name: 'Closures' }));
-    expect(await screen.findByText('Betriebsferien')).toBeInTheDocument();
+    expect(await screen.findByText('Betriebsferien')).toHaveAttribute('lang', 'de');
   });
 
   it('asks for confirmation before deleting a closure', async () => {

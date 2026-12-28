@@ -151,13 +151,10 @@ export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
   // Every reason is optional: the panel language first, then whichever one was written.
   const reasonOf = (c: StoredClosure) => {
     const reasons = { de: c.reasonDe, es: c.reasonEs, en: c.reasonEn };
-    return (
-      reasons[lang] ||
-      reasons.de ||
-      reasons.es ||
-      reasons.en ||
-      t('admin.reservationSettings.closures.noReason')
-    );
+    const shown = ([lang, 'de', 'es', 'en'] as const).find((l) => reasons[l]);
+    return shown
+      ? { text: reasons[shown], lang: shown }
+      : { text: t('admin.reservationSettings.closures.noReason'), lang };
   };
   const range = (c: StoredClosure) => ({
     from: formatDay(c.from, lang),
@@ -191,25 +188,30 @@ export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
           <p className="text-muted-foreground">{t('admin.reservationSettings.closures.empty')}</p>
         ) : (
           <ul className="max-w-2xl divide-y rounded-md border">
-            {closures.map((closure) => (
-              <li key={closure.id} className="flex items-center justify-between gap-3 p-3">
-                <div>
-                  <p className="font-medium">
-                    {t('admin.reservationSettings.closures.period', range(closure))}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{reasonOf(closure)}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
-                  onClick={() => setTarget(closure)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
+            {closures.map((closure) => {
+              const reason = reasonOf(closure);
+              return (
+                <li key={closure.id} className="flex items-center justify-between gap-3 p-3">
+                  <div>
+                    <p className="font-medium">
+                      {t('admin.reservationSettings.closures.period', range(closure))}
+                    </p>
+                    <p className="text-sm text-muted-foreground" lang={reason.lang}>
+                      {reason.text}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
+                    onClick={() => setTarget(closure)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

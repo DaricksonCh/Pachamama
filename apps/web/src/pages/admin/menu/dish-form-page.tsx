@@ -11,7 +11,7 @@ import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { dishListPath } from '@/features/menu/use-dish-filters';
 import { useDishStatus } from '@/features/menu/use-dish-status';
-import { useMenuName } from '@/features/menu/use-menu-name';
+import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { ApiError } from '@/lib/api';
 
 const FORM_SKELETON = ['h-9', 'h-9', 'h-20', 'h-9', 'h-32'];
@@ -44,6 +44,7 @@ export function DishFormPage() {
     [navigate, location.state],
   );
   const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf, goBack);
   const dish = dishQuery.data;
 
@@ -127,7 +128,12 @@ export function DishFormPage() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('admin.menu.dishes.backToList')}
         </Link>
-        <h1 className="font-display text-3xl font-bold">{title}</h1>
+        <h1
+          lang={dish && !isNew ? nameLangOf(dish) : undefined}
+          className="font-display text-3xl font-bold"
+        >
+          {title}
+        </h1>
       </div>
       {body}
     </section>

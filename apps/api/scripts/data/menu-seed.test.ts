@@ -200,6 +200,8 @@ describe('fillEnglishMenu (BD de tests)', () => {
       }),
     );
 
+    await service.updateDish(byName('Arroz').id, { status: 'archived' }, 'admin');
+
     const warn = vi.fn();
     const result = await fillEnglishMenu(service, { warn });
     // Todo menos el Tiradito, que ya estaba traducido.
@@ -209,7 +211,10 @@ describe('fillEnglishMenu (BD de tests)', () => {
     });
     expect(warn).toHaveBeenCalledTimes(2);
 
-    const after = await service.listDishes({});
+    const after = [
+      ...(await service.listDishes({})),
+      ...(await service.listDishes({ status: 'archived' })),
+    ];
     const now = (name: string) => after.find((d) => d.nameDe === name);
     expect(now('Tiradito')).toMatchObject({ nameEn: 'My tiradito', descriptionEn: 'My text.' });
     expect(now('Solterito')).toMatchObject({ nameEn: 'Solterito', descriptionEn: null });

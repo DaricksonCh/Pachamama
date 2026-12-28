@@ -272,7 +272,8 @@ describe('DishesPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Edit Classic ceviche' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Edit Lomo saltado-de' })).toBeInTheDocument();
-    expect(within(row('Classic ceviche')).getByText('Vorspeisen')).toBeInTheDocument();
+    expect(within(row('Classic ceviche')).getByText('Vorspeisen')).toHaveAttribute('lang', 'de');
+    expect(screen.getByText('Lomo saltado-de')).toHaveAttribute('lang', 'de');
     expect(within(row('Classic ceviche')).getByText('€12.90')).toBeInTheDocument();
   });
 });

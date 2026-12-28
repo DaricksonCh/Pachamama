@@ -21,7 +21,7 @@ import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { type DishListState, useDishFilters } from '@/features/menu/use-dish-filters';
 import { useDishStatus } from '@/features/menu/use-dish-status';
-import { useMenuName } from '@/features/menu/use-menu-name';
+import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
 
 export function DishesPage() {
@@ -34,13 +34,14 @@ export function DishesPage() {
   const categories = useCategories();
   const lang = useLang();
   const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf);
   // Ordenar solo tiene sentido con la lista completa de una categoría (sin otros filtros).
   const canReorder =
     isAdmin && Object.keys(filters).length === 1 && filters.categoryId !== undefined;
   const reorder = useReorderList('dishes', data, nameOf, () => void refetch());
 
-  const categoryNames = new Map((categories.data ?? []).map((c) => [c.id, nameOf(c)]));
+  const categoriesById = new Map((categories.data ?? []).map((c) => [c.id, c]));
   const hasFilters = Object.keys(filters).length > 0;
   // La ficha vuelve al listado con los mismos filtros (ver DishFormPage).
   const backState: DishListState = { listSearch: location.search };
@@ -73,6 +74,7 @@ export function DishesPage() {
         <TableBody>
           {data.map((dish, index) => {
             const name = nameOf(dish);
+            const category = categoriesById.get(dish.categoryId);
             const archived = dish.status === 'archived';
             return (
               <TableRow key={dish.id}>
@@ -93,7 +95,9 @@ export function DishesPage() {
                   )}
                 </TableCell>
                 <TableCell>
-                  <span className="font-medium">{name}</span>
+                  <span className="font-medium" lang={nameLangOf(dish)}>
+                    {name}
+                  </span>
                   {dish.isProvisional ? (
                     <Badge
                       variant="outline"
@@ -108,8 +112,8 @@ export function DishesPage() {
                     </Badge>
                   )}
                 </TableCell>
-                <TableCell>
-                  {categoryNames.get(dish.categoryId) ?? t('admin.menu.dishes.noCategory')}
+                <TableCell lang={category && nameLangOf(category)}>
+                  {category ? nameOf(category) : t('admin.menu.dishes.noCategory')}
                 </TableCell>
                 <TableCell className="text-end tabular-nums">
                   {formatPrice(lang, dish.price)}

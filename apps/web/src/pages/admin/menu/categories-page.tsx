@@ -17,7 +17,7 @@ import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useCategoryStatus } from '@/features/menu/use-category-status';
-import { useMenuName } from '@/features/menu/use-menu-name';
+import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
 
 type Filter = 'active' | 'archived';
@@ -31,6 +31,7 @@ export function CategoriesPage() {
   const { data, isPending, isError, refetch } = useCategories(status);
 
   const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const categoryStatus = useCategoryStatus(nameOf);
   // Si la lista quedó desfasada (otra persona añadió o archivó categorías), se recarga.
   const reorder = useReorderList('categories', data, nameOf, () => void refetch());
@@ -65,7 +66,9 @@ export function CategoriesPage() {
         <TableBody>
           {data.map((category, index) => (
             <TableRow key={category.id}>
-              <TableCell className="font-medium">{nameOf(category)}</TableCell>
+              <TableCell className="font-medium" lang={nameLangOf(category)}>
+                {nameOf(category)}
+              </TableCell>
               <TableCell>
                 <StatusBadge status={category.status} />
               </TableCell>
