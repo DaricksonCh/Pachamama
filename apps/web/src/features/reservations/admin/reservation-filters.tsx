@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
 import type { ReservationPeriod, useReservationFilters } from './use-reservation-filters';
 
 const PERIODS: ReservationPeriod[] = ['upcoming', 'today', 'week'];
 
-/** Periodo, estado y búsqueda del listado de reservas. */
+/** Estado y búsqueda de las reservas; el periodo, solo en el listado (el calendario va por meses). */
 export function ReservationFilters({
   filters,
   search,
@@ -21,7 +22,9 @@ export function ReservationFilters({
 }) {
   const { t } = useTranslation();
   const { query, isValid, update, isPeriod, setPeriod } = filters;
-  const active = !isPeriod('upcoming') || query.status !== undefined || search !== '';
+  const withPeriod = filters.view === 'list';
+  const active =
+    (withPeriod && !isPeriod('upcoming')) || query.status !== undefined || search !== '';
   const dateProps = {
     type: 'date',
     'aria-invalid': !isValid,
@@ -35,26 +38,28 @@ export function ReservationFilters({
       className="space-y-4 rounded-lg border p-4"
       onSubmit={(event) => event.preventDefault()}
     >
-      <div
-        role="group"
-        aria-label={t('admin.reservations.periods.label')}
-        className="flex flex-wrap gap-2"
-      >
-        {PERIODS.map((period) => (
-          <Button
-            key={period}
-            type="button"
-            size="sm"
-            variant={isPeriod(period) ? 'default' : 'outline'}
-            aria-pressed={isPeriod(period)}
-            onClick={() => setPeriod(period)}
-          >
-            {t(`admin.reservations.periods.${period}`)}
-          </Button>
-        ))}
-      </div>
+      {withPeriod ? (
+        <div
+          role="group"
+          aria-label={t('admin.reservations.periods.label')}
+          className="flex flex-wrap gap-2"
+        >
+          {PERIODS.map((period) => (
+            <Button
+              key={period}
+              type="button"
+              size="sm"
+              variant={isPeriod(period) ? 'default' : 'outline'}
+              aria-pressed={isPeriod(period)}
+              onClick={() => setPeriod(period)}
+            >
+              {t(`admin.reservations.periods.${period}`)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={cn('grid gap-4 sm:grid-cols-2', withPeriod && 'xl:grid-cols-4')}>
         <div className="space-y-2">
           <Label htmlFor="reservations-search">{t('admin.reservations.search')}</Label>
           <div className="relative">
@@ -88,53 +93,62 @@ export function ReservationFilters({
             ))}
           </NativeSelect>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="reservations-from">{t('admin.reservations.from')}</Label>
-          <Input
-            id="reservations-from"
-            {...dateProps}
-            value={query.from}
-            onChange={(event) => {
-              // Vacío mientras se escribe una fecha incompleta: se mantiene la anterior.
-              if (event.target.value) update({ from: event.target.value });
-            }}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="reservations-to">{t('admin.reservations.to')}</Label>
-          <Input
-            id="reservations-to"
-            {...dateProps}
-            value={query.to ?? ''}
-            onChange={(event) => update({ to: event.target.value })}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {isValid ? (
-          <p id="reservations-period-hint" className="text-sm text-muted-foreground">
-            {t('admin.reservations.maxPeriod')}
-          </p>
-        ) : (
-          <p id="reservations-period-error" role="alert" className="text-sm text-destructive">
-            {t('admin.reservations.invalidPeriod')}
-          </p>
-        )}
-        {active ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              onSearch('');
-              update({ from: undefined, to: undefined, status: undefined });
-            }}
-          >
-            {t('admin.reservations.reset')}
-          </Button>
+        {withPeriod ? (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="reservations-from">{t('admin.reservations.from')}</Label>
+              <Input
+                id="reservations-from"
+                {...dateProps}
+                value={query.from}
+                onChange={(event) => {
+                  // Vacío mientras se escribe una fecha incompleta: se mantiene la anterior.
+                  if (event.target.value) update({ from: event.target.value });
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="reservations-to">{t('admin.reservations.to')}</Label>
+              <Input
+                id="reservations-to"
+                {...dateProps}
+                value={query.to ?? ''}
+                onChange={(event) => update({ to: event.target.value })}
+              />
+            </div>
+          </>
         ) : null}
       </div>
+
+      {withPeriod || active ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!withPeriod ? null : isValid ? (
+            <p id="reservations-period-hint" className="text-sm text-muted-foreground">
+              {t('admin.reservations.maxPeriod')}
+            </p>
+          ) : (
+            <p id="reservations-period-error" role="alert" className="text-sm text-destructive">
+              {t('admin.reservations.invalidPeriod')}
+            </p>
+          )}
+          {active ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onSearch('');
+                update({
+                  ...(withPeriod ? { from: undefined, to: undefined } : {}),
+                  status: undefined,
+                });
+              }}
+            >
+              {t('admin.reservations.reset')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </form>
   );
 }

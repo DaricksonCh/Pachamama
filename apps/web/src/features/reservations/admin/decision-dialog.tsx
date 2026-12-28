@@ -43,6 +43,8 @@ interface DecisionDialogProps {
   onDone?: () => void;
   /** Se llama si el servidor rechaza la transición (409): la ficha debe recargarse. */
   onConflict?: () => void;
+  /** Adónde va el foco al cerrar, si no basta con el comportamiento de Radix. */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 /**
@@ -57,6 +59,7 @@ export function DecisionDialog({
   onOpenChange,
   onDone,
   onConflict,
+  onCloseAutoFocus,
 }: DecisionDialogProps) {
   const { t } = useTranslation();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -73,7 +76,10 @@ export function DecisionDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={requestClose}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent
+          className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           <DialogHeader>
             <DialogTitle>{t(`admin.reservations.decision.${status}.title`)}</DialogTitle>
             <DialogDescription>

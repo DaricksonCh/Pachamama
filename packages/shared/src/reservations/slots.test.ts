@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RESERVATION_SETTINGS, type OpeningHours } from './reservation.schema';
-import { addDays, availableDays, buildDaySlots, toRestaurantLocal, toUtc } from './slots';
+import {
+  addDays,
+  availableDays,
+  buildDaySlots,
+  openingTimes,
+  toRestaurantLocal,
+  toUtc,
+} from './slots';
 
 // weekday: 0 = Sunday. 2027-03-02 is a Tuesday, 2027-03-01 a Monday.
 const hours: OpeningHours = [{ weekday: 2, opens: '13:00', closes: '22:00' }];
@@ -14,6 +21,28 @@ const base = {
 };
 // Well before the date, so lead time does not interfere.
 const early = new Date('2027-02-20T10:00:00Z');
+
+describe('openingTimes', () => {
+  it('lists the times of a day even if it is already past, in order across ranges', () => {
+    const split: OpeningHours = [
+      { weekday: 2, opens: '18:00', closes: '20:00' },
+      { weekday: 2, opens: '12:00', closes: '13:30' },
+    ];
+    expect(openingTimes('2020-03-03', { hours: split, closures: [], settings })).toEqual([
+      '12:00',
+      '12:30',
+      '18:00',
+      '18:30',
+      '19:00',
+    ]);
+  });
+
+  it('is empty on rest days and closures', () => {
+    const closures = [{ from: '2027-03-02', to: '2027-03-02' }];
+    expect(openingTimes('2027-03-01', { hours, closures: [], settings })).toEqual([]);
+    expect(openingTimes('2027-03-02', { hours, closures, settings })).toEqual([]);
+  });
+});
 
 describe('buildDaySlots', () => {
   it('lists 13:00..21:00 on an open day (17 slots)', () => {

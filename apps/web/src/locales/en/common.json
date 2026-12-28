@@ -691,7 +691,7 @@
         "no_show": "Mark as no-show"
       },
       "detail": {
-        "back": "Back to the list",
+        "back": "Back to reservations",
         "title": "Reservation of {{name}}",
         "notFound": "The reservation was not found.",
         "when": "Date and time",
@@ -782,6 +782,37 @@
         "phone": "Phone",
         "status": "Status",
         "actions": "Actions"
+      },
+      "views": {
+        "label": "View",
+        "calendar": "Calendar",
+        "list": "List"
+      },
+      "calendar": {
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "previousWeek": "Previous week",
+        "nextWeek": "Next week",
+        "today": "Today",
+        "monthCount_one": "{{count}} reservation in {{month}}",
+        "monthCount_other": "{{count}} reservations in {{month}}",
+        "cellCount": "{{count}} res.",
+        "people_one": "{{count}} guest",
+        "people_other": "{{count}} guests",
+        "pending_one": "{{count}} pending",
+        "pending_other": "{{count}} pending",
+        "closed": "Closed",
+        "closedDay": "The restaurant is closed on this day.",
+        "occupancy": "{{booked}} of {{capacity}}",
+        "occupancyLabel": "{{booked}} of {{capacity}} seats taken",
+        "peak": "busiest slot: {{booked}} of {{capacity}} seats",
+        "full": "Fully booked",
+        "free": "Free",
+        "noMatch": "No matches",
+        "legendPending": "Awaiting confirmation",
+        "legendBar": "Occupancy of the busiest slot",
+        "confirmNamed": "Confirm the reservation of {{name}}",
+        "rejectNamed": "Reject the reservation of {{name}}"
       }
     },
     "reservationSettings": {

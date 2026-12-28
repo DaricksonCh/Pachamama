@@ -56,28 +56,42 @@ type DayInput = {
   settings: ReservationSettings;
 };
 
+/** Bookable times (`HH:mm`) of a day by opening hours and closures alone, whatever the time is now. */
+export function openingTimes(
+  date: string,
+  input: {
+    hours: OpeningHours;
+    closures: Pick<Closure, 'from' | 'to'>[];
+    settings: Pick<ReservationSettings, 'slotMinutes' | 'lastSlotBeforeCloseMinutes'>;
+  },
+): string[] {
+  const { hours, closures, settings } = input;
+  if (closures.some((c) => c.from <= date && date <= c.to)) return [];
+  const weekday = weekdayOf(date);
+  const times: string[] = [];
+  for (const range of hours) {
+    if (range.weekday !== weekday) continue;
+    const last = toMinutes(range.closes) - settings.lastSlotBeforeCloseMinutes;
+    for (let m = toMinutes(range.opens); m <= last; m += settings.slotMinutes) {
+      times.push(fromMinutes(m));
+    }
+  }
+  return times.sort();
+}
+
 function daySlots(date: string, input: DayInput): { time: string; startsAt: Date }[] {
-  const { now, hours, closures, settings } = input;
+  const { now, settings } = input;
   if (!isRealDate(date)) return [];
   const today = toRestaurantLocal(now).date;
   const diff = dayNumber(date) - dayNumber(today);
   if (diff < 0 || diff > settings.maxAdvanceDays) return [];
   if (diff === 0 && !settings.sameDayOnline) return [];
-  if (closures.some((c) => c.from <= date && date <= c.to)) return [];
 
   const earliest = now.getTime() + settings.minLeadMinutes * 60_000;
-  const weekday = weekdayOf(date);
-  const out: { time: string; startsAt: Date }[] = [];
-  for (const range of hours) {
-    if (range.weekday !== weekday) continue;
-    const last = toMinutes(range.closes) - settings.lastSlotBeforeCloseMinutes;
-    for (let m = toMinutes(range.opens); m <= last; m += settings.slotMinutes) {
-      const time = fromMinutes(m);
-      const startsAt = toUtc(date, time);
-      if (startsAt.getTime() >= earliest) out.push({ time, startsAt });
-    }
-  }
-  return out.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  return openingTimes(date, input)
+    .map((time) => ({ time, startsAt: toUtc(date, time) }))
+    .filter(({ startsAt }) => startsAt.getTime() >= earliest)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
 
 export function buildDaySlots(

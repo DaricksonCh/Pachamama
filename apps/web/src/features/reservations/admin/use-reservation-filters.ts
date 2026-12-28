@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router';
 import { localIsoDate } from '@/features/reservations/dates';
 
 export type ReservationPeriod = 'upcoming' | 'today' | 'week';
+export type ReservationView = 'calendar' | 'list';
 
 /** Ruta del listado con los filtros que traía la navegación desde la tabla, si los hay. */
 export function reservationListPath(state: unknown) {
@@ -38,8 +39,8 @@ function useToday() {
 }
 
 /**
- * Periodo y estado del listado, guardados en la URL (`?from&to&status`). Sin nada: de hoy en
- * adelante. La búsqueda NO va aquí: son datos personales y no deben acabar en URLs ni en logs.
+ * Vista, día del calendario, periodo del listado y estado, guardados en la URL
+ * (`?view&day&from&to&status`). Sin nada: el calendario en hoy; el listado, de hoy en adelante. La búsqueda NO va aquí: son datos personales y no deben acabar en URLs ni en logs.
  */
 export function useReservationFilters() {
   const [params, setParams] = useSearchParams();
@@ -57,7 +58,9 @@ export function useReservationFilters() {
   };
 
   /** Cambia filtros; `undefined` o '' quita el filtro. */
-  const update = (patch: Partial<Record<keyof ReservationListQuery, string | undefined>>) =>
+  const update = (
+    patch: Partial<Record<keyof ReservationListQuery | 'view' | 'day', string | undefined>>,
+  ) =>
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
@@ -78,7 +81,14 @@ export function useReservationFilters() {
   const isPeriod = (period: ReservationPeriod) =>
     query.from === (periods[period].from ?? today) && query.to === periods[period].to;
 
+  const view: ReservationView = params.get('view') === 'list' ? 'list' : 'calendar';
+
   return {
+    today,
+    view,
+    setView: (next: ReservationView) => update({ view: next === 'list' ? 'list' : undefined }),
+    day: dateOf('day') ?? today,
+    setDay: (day: string) => update({ day: day === today ? undefined : day }),
     query,
     isValid: reservationListQuerySchema.safeParse(query).success,
     update,

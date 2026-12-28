@@ -15,19 +15,21 @@ import {
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { formatDateShort, formatLocalTime, localIsoDate } from '@/features/reservations/dates';
 import { useReservations, type ReservationListItem } from './api';
-import { ReservationFilters } from './reservation-filters';
 import { searchReservations } from './search-reservations';
 import { ReservationStatusBadge } from './status-badge';
-import { useReservationFilters } from './use-reservation-filters';
+import type { useReservationFilters } from './use-reservation-filters';
 
 const PAGE_SIZE = 50;
 
 /** Tabla de reservas: por defecto, de hoy en adelante. */
-export function ReservationsList() {
+export function ReservationsList({
+  filters: { query, isValid },
+  search,
+}: {
+  filters: ReturnType<typeof useReservationFilters>;
+  search: string;
+}) {
   const { t } = useTranslation();
-  const filters = useReservationFilters();
-  const { query, isValid } = filters;
-  const [search, setSearch] = useState('');
   const { data, isPending, isError, refetch } = useReservations(query, isValid);
 
   const items = data && isValid ? searchReservations(data, search) : undefined;
@@ -55,16 +57,12 @@ export function ReservationsList() {
   }
 
   return (
-    <section className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">{t('admin.reservations.title')}</h1>
-      <ReservationFilters filters={filters} search={search} onSearch={setSearch} />
-      <div className="space-y-3">
-        <p role="status" className="text-sm text-muted-foreground">
-          {items ? t('admin.reservations.count', { count: items.length }) : null}
-        </p>
-        {content}
-      </div>
-    </section>
+    <div className="space-y-3">
+      <p role="status" className="text-sm text-muted-foreground">
+        {items ? t('admin.reservations.count', { count: items.length }) : null}
+      </p>
+      {content}
+    </div>
   );
 }
 
