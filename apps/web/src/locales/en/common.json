@@ -107,6 +107,7 @@
   },
   "social": {
     "instagram": "Pachamama on Instagram",
+    "whatsapp": "Message us on WhatsApp",
     "newTab": "(opens in a new tab)"
   },
   "validation": {
@@ -315,8 +316,8 @@
       "shop": {
         "title": "Shop and ordering over WhatsApp",
         "p1": "When you choose products in the shop, your browser saves the selection in its local storage (localStorage, entry “pachamama.cart”): only the product numbers, the quantities and the time of the last change. The entry is created when you add the first product and is not sent to our server. It is deleted when you empty the selection; after 30 days without changes it is no longer used and is removed on the next visit to the shop. Storing it is strictly necessary for the cart you ask for (§ 25 (2) no. 2 TDDDG), so your consent is not required.",
-        "p2": "With “Order over WhatsApp” you leave our website: WhatsApp opens and receives the text with your selection. The provider in the EU is WhatsApp Ireland Limited, Merrion Road, Dublin 4, Ireland, a company of the Meta group. WhatsApp processes, among other things, your IP address, your phone number and usage data under its own responsibility; data may also be transferred to the USA. WhatsApp’s privacy policy applies. Your order only reaches us once you send the message.",
-        "p3": "We then process your phone number, your profile name and the content of the messages to handle your order (Art. 6(1)(b) GDPR). We delete the chat as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so. If you do not want to use WhatsApp, you can also order by phone, by email or directly at the restaurant."
+        "p2": "With “Order over WhatsApp” you leave our website: WhatsApp opens and receives the text with your selection. The provider in the EU is WhatsApp Ireland Limited, Merrion Road, Dublin 4, Ireland, a company of the Meta group. WhatsApp processes, among other things, your IP address, your phone number and usage data under its own responsibility; data may also be transferred to the USA. WhatsApp’s privacy policy applies. Your order only reaches us once you send the message. The WhatsApp icon next to our phone number also leads to WhatsApp; in that case we pass on no text.",
+        "p3": "We then process your phone number, your profile name and the content of the messages to handle your order or enquiry (Art. 6(1)(b) GDPR). We delete the chat as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so. If you do not want to use WhatsApp, you can also order by phone, by email or directly at the restaurant."
       },
       "rights": {
         "title": "Your rights",
@@ -543,8 +544,7 @@
           "status": "Status",
           "statusActive": "Visible and hidden",
           "provisional": "Provisional only",
-          "withoutImage": "Without photo only",
-          "reset": "Clear filters"
+          "withoutImage": "Without photo only"
         },
         "form": {
           "category": "Category",
@@ -651,16 +651,12 @@
         "week": "7 days"
       },
       "filters": "Filter reservations",
-      "search": "Search",
       "searchHint": "Name, phone or email",
-      "reset": "Clear filters",
       "count_one": "{{count}} reservation",
       "count_other": "{{count}} reservations",
-      "showMore": "Show more",
       "empty": "There are no reservations in this period.",
       "emptyFiltered": "No reservation matches the filters.",
       "statusFilter": "Status",
-      "allStatuses": "All statuses",
       "emailFailed": "Email could not be sent",
       "open": "View",
       "openNamed": "View reservation of {{name}}",
@@ -877,7 +873,11 @@
         "reasonEs": "Reason (Spanish, optional)",
         "reasonEn": "Reason (English, optional)",
         "add": "Add closure",
-        "added": "Closure added."
+        "added": "Closure added.",
+        "columns": {
+          "period": "Period",
+          "reason": "Reason"
+        }
       },
       "settings": {
         "title": "Reservation rules",
@@ -1002,6 +1002,16 @@
         "alcohol": "Contains alcohol (the website says: from age 16)",
         "available": "Available (off: sold out)"
       }
+    },
+    "table": {
+      "filters": "Filter the list",
+      "search": "Search",
+      "allStatuses": "All statuses",
+      "reset": "Clear filters",
+      "showMore": "Show more",
+      "count_one": "{{count}} result",
+      "count_other": "{{count}} results",
+      "emptyFiltered": "Nothing matches the filters."
     }
   }
 }

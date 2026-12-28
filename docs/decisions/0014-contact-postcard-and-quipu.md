@@ -13,7 +13,7 @@ Además, la página mostraba el horario como texto fijo (`RESTAURANT_INFO.openin
 
 - **Bloques** (`components/public/contact/`):
   - `ContactPostcard`: título y una postal «desde Perú». En una cara la foto del local con «¡Hola, Bremen!», y en la otra un saludo manuscrito, un sello con el logo, un matasellos con la fecha del día y la dirección real dentro de un `<address>`.
-  - `ContactHours`: fondo selva, estado en directo, lista del horario por días y el **quipu** (un cordón por día, un nudo por hora abierta y el día de descanso suelto). Debajo, el teléfono y el email.
+  - `ContactHours`: fondo selva, estado en directo, lista del horario por días (desde el 2026-12-28, agrupada como en el pie: `OpeningHoursList`) y el **quipu** (un cordón por día, un nudo por hora abierta y el día de descanso suelto). Debajo, el teléfono y el email.
   - `ContactMap`: mapa estático local pegado con cinta, con una nota manuscrita, enlaces externos y la atribución de OSM (sin cambios respecto al ADR 0011).
   - `ContactFarewell`: «¡Hasta pronto!» y el botón Reservar.
 - **Horario desde el panel:** `GET /api/v1/opening-hours` (público y de solo lectura) devuelve `{ hours, closures: [{ from, to }] }`. Solo da las fechas de los cierres, nunca el motivo, porque es texto interno. Reutiliza la caché de `getBookingContext`.

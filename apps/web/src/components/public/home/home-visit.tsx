@@ -1,6 +1,7 @@
 import { RESTAURANT_INFO, publicPath } from '@pachamama/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { PhoneLink } from '../phone-link';
 import { Photo } from '../photo';
 import { ProvisionalMark } from '../provisional-mark';
 import { ReserveButton } from '../reserve-button';
@@ -13,7 +14,7 @@ import { HomeHours } from './home-hours';
 export function HomeVisit() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { address, phone } = RESTAURANT_INFO;
+  const { address } = RESTAURANT_INFO;
   const photoRef = useReveal<HTMLDivElement>();
   const textRef = useReveal<HTMLDivElement>();
 
@@ -52,9 +53,7 @@ export function HomeVisit() {
             </dd>
             <dt className="font-semibold">{t('home.visit.phone')}</dt>
             <dd>
-              <a href={`tel:${phone.e164}`} className={textLinkClass}>
-                {phone.display}
-              </a>
+              <PhoneLink className={textLinkClass} />
               <ProvisionalMark />
             </dd>
           </dl>

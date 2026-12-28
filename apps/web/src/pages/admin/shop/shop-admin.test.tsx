@@ -92,6 +92,17 @@ describe('shop list', () => {
     );
   });
 
+  it('filters products and hides reordering and the categories without matches', async () => {
+    setup('/admin/shop');
+    await screen.findByRole('heading', { name: 'Dulces' });
+    await userEvent.type(screen.getByLabelText('Buscar'), 'VINO');
+    expect(screen.getByRole('link', { name: 'Editar Nuestro vino' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Dulces' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Subir|Bajar/ })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Buscar'), 'x');
+    expect(screen.getByText('Nada coincide con los filtros.')).toBeInTheDocument();
+  });
+
   it('staff can mark sold out and hide, nothing else', async () => {
     const { writes } = setup('/admin/shop', 'staff');
     await userEvent.click(

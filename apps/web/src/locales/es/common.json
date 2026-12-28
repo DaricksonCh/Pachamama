@@ -107,6 +107,7 @@
   },
   "social": {
     "instagram": "Pachamama en Instagram",
+    "whatsapp": "Escribir por WhatsApp",
     "newTab": "(se abre en una pestaña nueva)"
   },
   "admin": {
@@ -245,8 +246,7 @@
           "status": "Estado",
           "statusActive": "Visibles y ocultos",
           "provisional": "Solo provisionales",
-          "withoutImage": "Solo sin foto",
-          "reset": "Quitar filtros"
+          "withoutImage": "Solo sin foto"
         },
         "form": {
           "category": "Categoría",
@@ -353,16 +353,12 @@
         "week": "7 días"
       },
       "filters": "Filtrar reservas",
-      "search": "Buscar",
       "searchHint": "Nombre, teléfono o correo",
-      "reset": "Quitar filtros",
       "count_one": "{{count}} reserva",
       "count_other": "{{count}} reservas",
-      "showMore": "Mostrar más",
       "empty": "No hay reservas en este periodo.",
       "emptyFiltered": "Ninguna reserva coincide con los filtros.",
       "statusFilter": "Estado",
-      "allStatuses": "Todos los estados",
       "emailFailed": "Error al enviar el correo",
       "open": "Ver",
       "openNamed": "Ver reserva de {{name}}",
@@ -579,7 +575,11 @@
         "reasonEs": "Motivo (español, opcional)",
         "reasonEn": "Motivo (inglés, opcional)",
         "add": "Añadir cierre",
-        "added": "Cierre añadido."
+        "added": "Cierre añadido.",
+        "columns": {
+          "period": "Periodo",
+          "reason": "Motivo"
+        }
       },
       "settings": {
         "title": "Reglas de reserva",
@@ -704,6 +704,16 @@
         "alcohol": "Contiene alcohol (la web avisa: a partir de 16 años)",
         "available": "Disponible (apagado: agotado)"
       }
+    },
+    "table": {
+      "filters": "Filtrar la lista",
+      "search": "Buscar",
+      "allStatuses": "Todos los estados",
+      "reset": "Quitar filtros",
+      "showMore": "Mostrar más",
+      "count_one": "{{count}} resultado",
+      "count_other": "{{count}} resultados",
+      "emptyFiltered": "Nada coincide con los filtros."
     }
   },
   "validation": {
@@ -912,8 +922,8 @@
       "shop": {
         "title": "Tienda y pedido por WhatsApp",
         "p1": "Cuando elige productos en la tienda, su navegador guarda la selección en su almacenamiento local (localStorage, entrada «pachamama.cart»): solo los números de los productos, las cantidades y el momento del último cambio. La entrada se crea al añadir el primer producto y no se envía a nuestro servidor. Se borra cuando vacía la selección y, tras 30 días sin cambios, deja de usarse y se elimina en la siguiente visita a la tienda. Guardarla es imprescindible para el carrito que usted solicita (§ 25 apdo. 2 n.º 2 TDDDG), por lo que no hace falta su consentimiento.",
-        "p2": "Con «Pedir por WhatsApp» sale de nuestra web: se abre WhatsApp y se le entrega el texto con su selección. El proveedor en la UE es WhatsApp Ireland Limited, Merrion Road, Dublín 4, Irlanda, una empresa del grupo Meta. WhatsApp trata bajo su propia responsabilidad, entre otros, su dirección IP, su número de teléfono y datos de uso; también puede transmitir datos a EE. UU. Se aplica la política de privacidad de WhatsApp. Su pedido solo nos llega cuando envía el mensaje.",
-        "p3": "Entonces tratamos su número de teléfono, su nombre de perfil y el contenido de los mensajes para atender el pedido (art. 6, apdo. 1, letra b RGPD). Borramos el chat cuando ya no es necesario para ello y no lo impide ninguna obligación legal de conservación. Si no quiere usar WhatsApp, también puede pedir por teléfono, por correo electrónico o directamente en el restaurante."
+        "p2": "Con «Pedir por WhatsApp» sale de nuestra web: se abre WhatsApp y se le entrega el texto con su selección. El proveedor en la UE es WhatsApp Ireland Limited, Merrion Road, Dublín 4, Irlanda, una empresa del grupo Meta. WhatsApp trata bajo su propia responsabilidad, entre otros, su dirección IP, su número de teléfono y datos de uso; también puede transmitir datos a EE. UU. Se aplica la política de privacidad de WhatsApp. Su pedido solo nos llega cuando envía el mensaje. El icono de WhatsApp junto a nuestro teléfono también lleva a WhatsApp; en ese caso no le entregamos ningún texto.",
+        "p3": "Entonces tratamos su número de teléfono, su nombre de perfil y el contenido de los mensajes para atender el pedido o la consulta (art. 6, apdo. 1, letra b RGPD). Borramos el chat cuando ya no es necesario para ello y no lo impide ninguna obligación legal de conservación. Si no quiere usar WhatsApp, también puede pedir por teléfono, por correo electrónico o directamente en el restaurante."
       },
       "rights": {
         "title": "Sus derechos",

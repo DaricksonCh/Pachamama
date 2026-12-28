@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/public/page-header';
+import { PhoneLink } from '@/components/public/phone-link';
 import { ProvisionalMark } from '@/components/public/provisional-mark';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
@@ -49,7 +50,7 @@ export function PrivacyPage() {
   const { t } = useTranslation();
   const lang = useLang();
   usePageMeta(t('pages.privacy.title'), t('pages.privacy.description'));
-  const { legal, phone, email } = RESTAURANT_INFO;
+  const { legal, email } = RESTAURANT_INFO;
   const provisional = legalHasPlaceholders();
 
   const value = (v: string) => (v === LEGAL_PLACEHOLDER ? t('privacy.pending') : v);
@@ -101,9 +102,7 @@ export function PrivacyPage() {
                     <br />
                     {legal.address.postalCode} {legal.address.city}
                     <br />
-                    <a href={`tel:${phone.e164}`} className={textLinkClass}>
-                      {phone.display}
-                    </a>
+                    <PhoneLink className={textLinkClass} />
                     <ProvisionalMark />
                     <br />
                     <a href={`mailto:${email}`} className={textLinkClass}>

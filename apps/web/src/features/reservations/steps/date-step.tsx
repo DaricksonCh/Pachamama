@@ -1,9 +1,10 @@
-import { openingStatus, RESTAURANT_INFO } from '@pachamama/shared';
+import { openingStatus } from '@pachamama/shared';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { de } from 'react-day-picker/locale/de';
 import { enGB } from 'react-day-picker/locale/en-GB';
 import { es } from 'react-day-picker/locale/es';
+import { PhoneLink } from '@/components/public/phone-link';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
 import { RetryButton } from '../retry-button';
@@ -102,11 +103,7 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
 function PhoneNote({ children }: { children: ReactNode }) {
   return (
     <p className="max-w-md text-sm leading-relaxed text-tierra/85">
-      {children}{' '}
-      <a href={`tel:${RESTAURANT_INFO.phone.e164}`} className={textLinkClass}>
-        {RESTAURANT_INFO.phone.display}
-      </a>
-      .
+      {children} <PhoneLink className={textLinkClass} />.
     </p>
   );
 }

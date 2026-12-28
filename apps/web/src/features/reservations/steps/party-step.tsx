@@ -1,7 +1,8 @@
-import { RESTAURANT_INFO, publicPath } from '@pachamama/shared';
+import { publicPath } from '@pachamama/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { PhoneLink } from '@/components/public/phone-link';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -60,10 +61,7 @@ export function PartyStep({ partySize, partyMin, partyMax, onChange }: PartyStep
         {showMore ? (
           <p className="rounded-md border border-maiz/60 bg-white p-4 leading-relaxed">
             {t('reservations.party.moreText', { max: partyMax })}{' '}
-            <a href={`tel:${RESTAURANT_INFO.phone.e164}`} className={textLinkClass}>
-              {RESTAURANT_INFO.phone.display}
-            </a>{' '}
-            {t('reservations.party.orContact')}{' '}
+            <PhoneLink className={textLinkClass} /> {t('reservations.party.orContact')}{' '}
             <Link to={publicPath('contact', lang)} className={textLinkClass}>
               {t('reservations.party.contactLink')}
             </Link>

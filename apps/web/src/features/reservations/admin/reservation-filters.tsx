@@ -1,11 +1,8 @@
 import { RESERVATION_STATUSES } from '@pachamama/shared';
-import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { FilterBar, QuickFilter, SearchField, SelectField } from '@/components/admin/filter-bar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
-import { cn } from '@/lib/utils';
 import type { ReservationPeriod, useReservationFilters } from './use-reservation-filters';
 
 const PERIODS: ReservationPeriod[] = ['upcoming', 'today', 'week'];
@@ -32,123 +29,84 @@ export function ReservationFilters({
   } as const;
 
   return (
-    <form
-      role="search"
-      aria-label={t('admin.reservations.filters')}
-      className="space-y-4 rounded-lg border p-4"
-      onSubmit={(event) => event.preventDefault()}
+    <FilterBar
+      label={t('admin.reservations.filters')}
+      active={active}
+      onReset={() => {
+        onSearch('');
+        update({
+          ...(withPeriod ? { from: undefined, to: undefined } : {}),
+          status: undefined,
+        });
+      }}
+      quick={
+        withPeriod ? (
+          <QuickFilter
+            label={t('admin.reservations.periods.label')}
+            options={PERIODS.map((value) => ({
+              value,
+              label: t(`admin.reservations.periods.${value}`),
+            }))}
+            isActive={isPeriod}
+            onChange={setPeriod}
+          />
+        ) : null
+      }
+      hint={
+        !withPeriod ? null : isValid ? (
+          <p id="reservations-period-hint" className="text-sm text-muted-foreground">
+            {t('admin.reservations.maxPeriod')}
+          </p>
+        ) : (
+          <p id="reservations-period-error" role="alert" className="text-sm text-destructive">
+            {t('admin.reservations.invalidPeriod')}
+          </p>
+        )
+      }
     >
+      <SearchField
+        label={t('admin.table.search')}
+        placeholder={t('admin.reservations.searchHint')}
+        value={search}
+        onChange={onSearch}
+      />
+      <SelectField
+        label={t('admin.reservations.statusFilter')}
+        value={query.status ?? ''}
+        onChange={(status) => update({ status })}
+      >
+        <option value="">{t('admin.table.allStatuses')}</option>
+        {RESERVATION_STATUSES.map((s) => (
+          <option key={s} value={s}>
+            {t(`admin.reservations.status.${s}`)}
+          </option>
+        ))}
+      </SelectField>
       {withPeriod ? (
-        <div
-          role="group"
-          aria-label={t('admin.reservations.periods.label')}
-          className="flex flex-wrap gap-2"
-        >
-          {PERIODS.map((period) => (
-            <Button
-              key={period}
-              type="button"
-              size="sm"
-              variant={isPeriod(period) ? 'default' : 'outline'}
-              aria-pressed={isPeriod(period)}
-              onClick={() => setPeriod(period)}
-            >
-              {t(`admin.reservations.periods.${period}`)}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
-      <div className={cn('grid gap-4 sm:grid-cols-2', withPeriod && 'xl:grid-cols-4')}>
-        <div className="space-y-2">
-          <Label htmlFor="reservations-search">{t('admin.reservations.search')}</Label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="reservations-from">{t('admin.reservations.from')}</Label>
             <Input
-              id="reservations-search"
-              type="search"
-              autoComplete="off"
-              className="ps-8"
-              placeholder={t('admin.reservations.searchHint')}
-              value={search}
-              onChange={(event) => onSearch(event.target.value)}
+              id="reservations-from"
+              {...dateProps}
+              value={query.from}
+              onChange={(event) => {
+                // Vacío mientras se escribe una fecha incompleta: se mantiene la anterior.
+                if (event.target.value) update({ from: event.target.value });
+              }}
             />
           </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="reservations-status">{t('admin.reservations.statusFilter')}</Label>
-          <NativeSelect
-            id="reservations-status"
-            value={query.status ?? ''}
-            onChange={(event) => update({ status: event.target.value })}
-          >
-            <option value="">{t('admin.reservations.allStatuses')}</option>
-            {RESERVATION_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`admin.reservations.status.${s}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-        {withPeriod ? (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="reservations-from">{t('admin.reservations.from')}</Label>
-              <Input
-                id="reservations-from"
-                {...dateProps}
-                value={query.from}
-                onChange={(event) => {
-                  // Vacío mientras se escribe una fecha incompleta: se mantiene la anterior.
-                  if (event.target.value) update({ from: event.target.value });
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="reservations-to">{t('admin.reservations.to')}</Label>
-              <Input
-                id="reservations-to"
-                {...dateProps}
-                value={query.to ?? ''}
-                onChange={(event) => update({ to: event.target.value })}
-              />
-            </div>
-          </>
-        ) : null}
-      </div>
-
-      {withPeriod || active ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {!withPeriod ? null : isValid ? (
-            <p id="reservations-period-hint" className="text-sm text-muted-foreground">
-              {t('admin.reservations.maxPeriod')}
-            </p>
-          ) : (
-            <p id="reservations-period-error" role="alert" className="text-sm text-destructive">
-              {t('admin.reservations.invalidPeriod')}
-            </p>
-          )}
-          {active ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onSearch('');
-                update({
-                  ...(withPeriod ? { from: undefined, to: undefined } : {}),
-                  status: undefined,
-                });
-              }}
-            >
-              {t('admin.reservations.reset')}
-            </Button>
-          ) : null}
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="reservations-to">{t('admin.reservations.to')}</Label>
+            <Input
+              id="reservations-to"
+              {...dateProps}
+              value={query.to ?? ''}
+              onChange={(event) => update({ to: event.target.value })}
+            />
+          </div>
+        </>
       ) : null}
-    </form>
+    </FilterBar>
   );
 }

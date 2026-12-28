@@ -50,14 +50,25 @@ describe('contact page', () => {
     expect(address).toHaveTextContent('28197 Bremen');
   });
 
-  it('lists the hours from the API, with split shifts, the rest day and today', async () => {
+  it('groups the hours from the API like the footer, with split shifts, the rest day and today', async () => {
     const fetchSpy = mockHours();
     renderPage();
-    expect(await screen.findByText('12:00–15:00, 18:00–22:00')).toBeVisible();
+    const list = await screen.findByTestId('contact-hours');
+    const terms = within(list).getAllByRole('term');
+    expect(terms.map((dt) => dt.querySelector('[aria-hidden]')?.textContent)).toEqual([
+      'Di',
+      'Mi–So',
+      'Mo',
+    ]);
+    const defs = within(list).getAllByRole('definition');
+    expect(Array.from(defs[0]!.children, (r) => r.textContent)).toEqual([
+      '12:00–15:00',
+      '18:00–22:00',
+    ]);
+    expect(defs[2]).toHaveTextContent('Ruhetag');
+    expect(terms[0]).toHaveClass('text-maiz');
+    expect(terms[1]).not.toHaveClass('text-maiz');
     expect(fetchSpy).toHaveBeenCalledWith('/api/v1/opening-hours', expect.anything());
-    const monday = screen.getByText('Montag');
-    expect(monday.nextElementSibling).toHaveTextContent('Ruhetag');
-    expect(screen.getByText('Dienstag')).toHaveClass('text-maiz');
   });
 
   it('says whether the restaurant is open right now', async () => {
@@ -81,7 +92,7 @@ describe('contact page', () => {
   it('draws one knot per open hour on each cord and hides the drawing from screen readers', async () => {
     mockHours();
     renderPage();
-    await screen.findByText('12:00–15:00, 18:00–22:00');
+    await screen.findByTestId('contact-hours');
     const quipu = screen.getByTestId('quipu');
     expect(quipu).toHaveAttribute('aria-hidden', 'true');
     const knots = (weekday: number) =>
@@ -152,7 +163,9 @@ describe('contact page', () => {
     expect(await screen.findByTestId('opening-status')).toHaveTextContent(
       'Abierto ahora, hasta las 15:00',
     );
-    expect(screen.getByText('lunes').nextElementSibling).toHaveTextContent('Descanso');
+    expect(screen.getByText('Lunes').closest('dt')?.nextElementSibling).toHaveTextContent(
+      'Descanso',
+    );
     expect(screen.getByRole('link', { name: /Abrir en Google Maps/ })).toBeVisible();
   });
 });

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
+import { type Column, DataTable } from '@/components/admin/data-table';
+import { FilterBar, SearchField, SelectField } from '@/components/admin/filter-bar';
 import { useLang } from '@/components/public/use-lang';
 import {
   AlertDialog,
@@ -16,20 +18,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { useCurrentUser } from '@/features/auth/use-current-user';
 import { useAdminEvents, useDeleteEvent, useUpdateEvent } from '@/features/events/api';
 import { eventDays, eventTitle } from '@/features/events/event-text';
-import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useNow } from '@/features/opening-hours/use-now';
+import { matchesText } from '@/lib/search-text';
+
+type EventState = AdminEvent['status'] | 'ended';
 
 /** Listado de eventos: el estado dice lo que ve el cliente (visible, oculto o terminado). */
 export function EventsPage() {
@@ -37,10 +33,12 @@ export function EventsPage() {
   const lang = useLang();
   const today = toRestaurantLocal(useNow()).date;
   const isAdmin = useCurrentUser().data?.role === 'admin';
-  const { data, isPending, isError, refetch } = useAdminEvents();
+  const { data, isError, refetch } = useAdminEvents();
   const update = useUpdateEvent();
   const remove = useDeleteEvent();
   const [toDelete, setToDelete] = useState<AdminEvent | null>(null);
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState<EventState | ''>('');
 
   /** Sin título, el evento se nombra por su fecha. */
   const nameOf = (event: AdminEvent) =>
@@ -72,114 +70,122 @@ export function EventsPage() {
     setToDelete(null);
   };
 
-  let content;
-  if (isPending) {
-    content = <LoadingBlock rows={['h-20', 'h-20']} />;
-  } else if (isError) {
-    content = <LoadError onRetry={() => void refetch()} />;
-  } else if (data.length === 0) {
-    content = <p className="text-muted-foreground">{t('admin.events.empty')}</p>;
-  } else {
-    content = (
-      <Table>
-        <caption className="sr-only">{t('admin.events.title')}</caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('admin.events.form.image')}</TableHead>
-            <TableHead>{t('admin.events.columns.event')}</TableHead>
-            <TableHead>{t('admin.events.columns.status')}</TableHead>
-            <TableHead>{t('admin.events.columns.actions')}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((event) => {
-            const name = nameOf(event);
-            const title = eventTitle(event, lang);
-            const { startDay, endDay } = eventDays(event, lang);
-            const ended = event.endsOn < today;
-            return (
-              <TableRow key={event.id}>
-                <TableCell>
-                  <img
-                    src={event.image.url.w400}
-                    alt=""
-                    loading="lazy"
-                    className="h-20 w-16 object-contain"
-                  />
-                </TableCell>
-                <TableCell>
-                  {title ? (
-                    <span lang={title.lang} className="block font-medium">
-                      {title.text}
-                    </span>
-                  ) : null}
-                  <span className="block">{startDay}</span>
-                  {endDay ? (
-                    <span className="block text-muted-foreground">
-                      {t('admin.events.until', { end: endDay })}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell>
-                  {ended ? (
-                    <Badge variant="outline">{t('admin.events.ended')}</Badge>
-                  ) : (
-                    <StatusBadge status={event.status} />
-                  )}
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        to={`/admin/events/${event.id}`}
-                        aria-label={t(isAdmin ? 'admin.menu.editNamed' : 'admin.menu.viewNamed', {
-                          name,
-                        })}
-                      >
-                        {t(isAdmin ? 'admin.menu.edit' : 'admin.menu.view')}
-                      </Link>
-                    </Button>
-                    {isAdmin ? (
-                      <>
-                        {ended ? null : (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={update.isPending}
-                            aria-label={t(
-                              event.status === 'visible'
-                                ? 'admin.menu.dishes.hideNamed'
-                                : 'admin.menu.dishes.showNamed',
-                              { name },
-                            )}
-                            onClick={() => void toggle(event)}
-                          >
-                            {t(
-                              event.status === 'visible'
-                                ? 'admin.menu.dishes.hide'
-                                : 'admin.menu.dishes.show',
-                            )}
-                          </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          aria-label={t('admin.events.deleteNamed', { name })}
-                          onClick={() => setToDelete(event)}
-                        >
-                          {t('admin.events.delete')}
-                        </Button>
-                      </>
-                    ) : null}
-                  </div>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    );
-  }
+  const stateOf = (event: AdminEvent): EventState =>
+    event.endsOn < today ? 'ended' : event.status;
+  const active = search.trim() !== '' || state !== '';
+  const rows = data?.filter(
+    (event) =>
+      (!state || stateOf(event) === state) &&
+      matchesText(
+        search,
+        event.titleDe,
+        event.titleEs,
+        event.titleEn,
+        ...Object.values(eventDays(event, lang)),
+      ),
+  );
+
+  const columns: Column<AdminEvent>[] = [
+    {
+      key: 'image',
+      header: t('admin.events.form.image'),
+      cell: (event) => (
+        <img
+          src={event.image.url.w400}
+          alt=""
+          loading="lazy"
+          className="h-20 w-16 object-contain"
+        />
+      ),
+    },
+    {
+      key: 'event',
+      header: t('admin.events.columns.event'),
+      cell: (event) => {
+        const title = eventTitle(event, lang);
+        const { startDay, endDay } = eventDays(event, lang);
+        return (
+          <>
+            {title ? (
+              <span lang={title.lang} className="block font-medium">
+                {title.text}
+              </span>
+            ) : null}
+            <span className="block">{startDay}</span>
+            {endDay ? (
+              <span className="block text-muted-foreground">
+                {t('admin.events.until', { end: endDay })}
+              </span>
+            ) : null}
+          </>
+        );
+      },
+    },
+    {
+      key: 'status',
+      header: t('admin.events.columns.status'),
+      cell: (event) =>
+        stateOf(event) === 'ended' ? (
+          <Badge variant="outline">{t('admin.events.ended')}</Badge>
+        ) : (
+          <StatusBadge status={event.status} />
+        ),
+    },
+    {
+      key: 'actions',
+      header: t('admin.events.columns.actions'),
+      cell: (event) => {
+        const name = nameOf(event);
+        const ended = stateOf(event) === 'ended';
+        return (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to={`/admin/events/${event.id}`}
+                aria-label={t(isAdmin ? 'admin.menu.editNamed' : 'admin.menu.viewNamed', {
+                  name,
+                })}
+              >
+                {t(isAdmin ? 'admin.menu.edit' : 'admin.menu.view')}
+              </Link>
+            </Button>
+            {isAdmin ? (
+              <>
+                {ended ? null : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={update.isPending}
+                    aria-label={t(
+                      event.status === 'visible'
+                        ? 'admin.menu.dishes.hideNamed'
+                        : 'admin.menu.dishes.showNamed',
+                      { name },
+                    )}
+                    onClick={() => void toggle(event)}
+                  >
+                    {t(
+                      event.status === 'visible'
+                        ? 'admin.menu.dishes.hide'
+                        : 'admin.menu.dishes.show',
+                    )}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={t('admin.events.deleteNamed', { name })}
+                  onClick={() => setToDelete(event)}
+                >
+                  {t('admin.events.delete')}
+                </Button>
+              </>
+            ) : null}
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <section className="space-y-6">
@@ -193,7 +199,38 @@ export function EventsPage() {
       </div>
       <p className="max-w-prose text-muted-foreground">{t('admin.events.intro')}</p>
 
-      {content}
+      <FilterBar
+        label={t('admin.table.filters')}
+        active={active}
+        onReset={() => {
+          setSearch('');
+          setState('');
+        }}
+      >
+        <SearchField label={t('admin.table.search')} value={search} onChange={setSearch} />
+        <SelectField
+          label={t('admin.events.columns.status')}
+          value={state}
+          onChange={(value) => setState(value as EventState | '')}
+        >
+          <option value="">{t('admin.table.allStatuses')}</option>
+          <option value="visible">{t('admin.menu.status.visible')}</option>
+          <option value="hidden">{t('admin.menu.status.hidden')}</option>
+          <option value="ended">{t('admin.events.ended')}</option>
+        </SelectField>
+      </FilterBar>
+
+      <DataTable
+        caption={t('admin.events.title')}
+        columns={columns}
+        rows={rows}
+        rowKey={(event) => event.id}
+        isError={isError}
+        onRetry={() => void refetch()}
+        countLabel={(count) => t('admin.table.count', { count })}
+        emptyText={t(active ? 'admin.table.emptyFiltered' : 'admin.events.empty')}
+        resetKey={`${state}|${search}`}
+      />
 
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
         <AlertDialogContent>

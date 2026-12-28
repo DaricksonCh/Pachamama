@@ -176,6 +176,18 @@ describe('CategoriesPage', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 
+  it('searches without accents and hides the reorder buttons meanwhile', async () => {
+    setup({ active: [cat(1, 'Entrantes', 3), cat(2, 'Menú', 0)] });
+
+    await screen.findByText('Entrantes');
+    await userEvent.type(screen.getByLabelText('Buscar'), 'menu');
+    expect(screen.getByText('Menú')).toBeInTheDocument();
+    expect(screen.queryByText('Entrantes')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Subir|Bajar/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(screen.getByRole('button', { name: 'Bajar Entrantes' })).toBeEnabled();
+  });
+
   it('lists archived categories and restores one as hidden', async () => {
     const { writes } = setup({ archived: [cat(7, 'Antiguos', 0, 'archived')] });
 

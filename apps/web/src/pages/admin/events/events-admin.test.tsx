@@ -104,6 +104,21 @@ describe('events list', () => {
     expect(writes[1]).toMatchObject({ method: 'DELETE', path: '/api/v1/admin/events/1' });
   });
 
+  it('filters by status and title', async () => {
+    setup('/admin/events', {
+      events: [
+        adminEvent(),
+        adminEvent({ id: 2, titleDe: 'Alt', startsOn: '2026-01-16', endsOn: '2026-01-16' }),
+      ],
+    });
+    await screen.findByText('2 resultados');
+    await userEvent.selectOptions(screen.getByLabelText('Estado'), 'ended');
+    expect(screen.getByText('1 resultado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Borrar Noche Criolla' })).toBeNull();
+    await userEvent.type(screen.getByLabelText('Buscar'), 'criolla');
+    expect(screen.getByText('Nada coincide con los filtros.')).toBeInTheDocument();
+  });
+
   it('empty state, and staff can only look', async () => {
     setup('/admin/events', { role: 'staff', events: [] });
     expect(await screen.findByText('Todavía no hay eventos.')).toBeVisible();
