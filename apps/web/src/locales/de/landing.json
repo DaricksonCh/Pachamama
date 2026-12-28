@@ -78,7 +78,14 @@
     "events": {
       "eyebrow": "Events",
       "title": "Neue Termine geben wir bald bekannt.",
-      "link": "Events"
+      "loading": "Events werden geladen …",
+      "error": "Die Events konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "untitled": "Event im Pachamama",
+      "posterAlt": "Plakat: {{title}}",
+      "posterAltUntitled": "Eventplakat, {{date}}",
+      "from": "Vom {{day}}",
+      "until": "bis {{day}}"
     },
     "shop": {
       "eyebrow": "Para llevar · Shop",
@@ -88,9 +95,18 @@
       "price": "Preis folgt",
       "details": "Details",
       "products": {
-        "wine": { "name": "Unser Wein", "category": "Weine" },
-        "lucuma": { "name": "Casino lúcuma", "category": "Peruanische Produkte" },
-        "tresLeches": { "name": "Tres leches", "category": "Süßes" }
+        "wine": {
+          "name": "Unser Wein",
+          "category": "Weine"
+        },
+        "lucuma": {
+          "name": "Casino lúcuma",
+          "category": "Peruanische Produkte"
+        },
+        "tresLeches": {
+          "name": "Tres leches",
+          "category": "Süßes"
+        }
       }
     }
   }

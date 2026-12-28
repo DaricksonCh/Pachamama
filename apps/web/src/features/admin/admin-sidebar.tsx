@@ -3,6 +3,7 @@ import {
   ExternalLink,
   FileText,
   House,
+  PartyPopper,
   Settings,
   Tags,
   UtensilsCrossed,
@@ -102,6 +103,19 @@ export function AdminSidebar() {
                         </span>
                       </>
                     ) : null}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>{t('admin.nav.website')}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <NavLink to="/admin/events" onClick={closeOnMobile}>
+                    <PartyPopper aria-hidden="true" />
+                    <span>{t('admin.nav.events')}</span>
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>

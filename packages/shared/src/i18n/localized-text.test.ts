@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localizedText } from './localized-text';
+import { firstLocalizedText, localizedText } from './localized-text';
 
 const texts = { de: 'Huhn', es: 'Pollo', en: 'Chicken' };
 
@@ -16,5 +16,20 @@ describe('localizedText', () => {
 
   it('keeps the requested language when there is no text at all', () => {
     expect(localizedText('en', { de: null, es: null, en: null })).toEqual({ text: '', lang: 'en' });
+  });
+});
+
+describe('firstLocalizedText', () => {
+  it('prefers the page language, then German, then any other; null when all are empty', () => {
+    expect(firstLocalizedText('es', { de: 'A', es: 'B', en: null })?.text).toBe('B');
+    expect(firstLocalizedText('es', { de: 'A', es: null, en: 'C' })).toEqual({
+      text: 'A',
+      lang: 'de',
+    });
+    expect(firstLocalizedText('de', { de: null, es: null, en: 'C' })).toEqual({
+      text: 'C',
+      lang: 'en',
+    });
+    expect(firstLocalizedText('de', { de: '', es: null, en: undefined })).toBeNull();
   });
 });

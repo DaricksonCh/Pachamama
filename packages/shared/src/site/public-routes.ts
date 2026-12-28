@@ -9,7 +9,6 @@ export const PUBLIC_PAGES = {
   menu: { de: 'speisekarte', es: 'carta', en: 'menu' },
   story: { de: 'geschichte', es: 'historia', en: 'story' },
   contact: { de: 'kontakt', es: 'contacto', en: 'contact' },
-  events: { de: 'events', es: 'eventos', en: 'events' },
   shop: { de: 'shop', es: 'tienda', en: 'shop' },
   imprint: { de: 'impressum', es: 'aviso-legal', en: 'legal-notice' },
   privacy: { de: 'datenschutz', es: 'privacidad', en: 'privacy' },

@@ -66,6 +66,19 @@ Sin sesión, solo lectura (ADR 0014). Lo usa la página Contacto para el quipu y
 | ------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/opening-hours` | `{ hours: { weekday, opens, closes }[], closures: { from, to }[] }` (`publicOpeningHoursSchema`): horario semanal del panel (0 = domingo, `HH:mm` hora de Berlín, varios tramos por día posibles) y cierres que terminan hoy o después. Nunca incluye el motivo del cierre |
 
+## Eventos (`/api/v1/events` y `/api/v1/admin/events`)
+
+ADR 0021. `startsOn` y `endsOn` son días del restaurante (`YYYY-MM-DD`), ambos incluidos. Respuestas `{ data }`.
+
+| Método | Ruta                                  | Acceso       | Notas                                                                                                                                         |
+| ------ | ------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/events`                             | público      | Visibles que no han terminado, el más próximo primero (`publicEventsSchema`), sin estado ni fechas internas                                   |
+| GET    | `/admin/events` · `/admin/events/:id` | admin, staff | Todos, también ocultos y terminados                                                                                                           |
+| POST   | `/admin/events`                       | admin        | Multipart: `image` (JPEG, PNG o WebP, 10 MB) + campos de `eventInputSchema` → 201. Sin imagen, último día antes del primero o ya pasado → 400 |
+| PATCH  | `/admin/events/:id`                   | admin        | JSON parcial (`eventUpdateSchema`)                                                                                                            |
+| PUT    | `/admin/events/:id/image`             | admin        | Multipart `image`: sustituye la imagen y borra la anterior                                                                                    |
+| DELETE | `/admin/events/:id`                   | admin        | 204; borra también los archivos                                                                                                               |
+
 ## Reservas — público (`/api/v1/reservations`)
 
 Sin sesión. Respuestas `{ data }`. Fechas `YYYY-MM-DD` y horas `HH:mm` en la zona del restaurante (Europe/Berlin); `startsAt` en ISO UTC. La respuesta nunca incluye email, teléfono, nombre ni comentario.

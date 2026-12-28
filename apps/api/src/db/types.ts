@@ -183,6 +183,26 @@ export interface ReservationEventsTable {
   createdAt: DefaultDate;
 }
 
+export interface EventsTable {
+  id: AutoId;
+  titleDe: string | null;
+  titleEs: string | null;
+  titleEn: string | null;
+  descriptionDe: string | null;
+  descriptionEs: string | null;
+  descriptionEn: string | null;
+  /** DATE, ambos días incluidos: llega como Date a medianoche UTC. */
+  startsOn: Date;
+  endsOn: Date;
+  imageKey: string;
+  /** Tamaño real de la imagen grande: la web reserva el hueco sin recortarla. */
+  imageWidth: number;
+  imageHeight: number;
+  status: WithDefault<'visible' | 'hidden'>;
+  createdAt: DefaultDate;
+  updatedAt: DefaultDate;
+}
+
 export interface Database {
   users: UsersTable;
   sessions: SessionsTable;
@@ -196,6 +216,7 @@ export interface Database {
   reservationMessageTemplates: ReservationMessageTemplatesTable;
   reservations: ReservationsTable;
   reservationEvents: ReservationEventsTable;
+  events: EventsTable;
 }
 
 /** Para columnas autoincrementales de tablas de negocio (fases siguientes). */

@@ -13,8 +13,8 @@ import {
 } from '@pachamama/shared';
 import { AppError } from '../../lib/app-error';
 import { logger } from '../../lib/logger';
-import type { ImageStorage } from './images/image-storage';
-import { processDishImage } from './images/image-processor';
+import type { ImageStorage } from '../../lib/images/image-storage';
+import { processImage } from '../../lib/images/image-processor';
 import type { MenuEvents } from './menu-events';
 import type {
   CategoryWithCount,
@@ -242,7 +242,7 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
     /** Procesa y guarda la foto, actualiza la BD y borra la anterior. */
     async setDishImage(id: number, buffer: Buffer, alt: DishImageAlt): Promise<AdminDish> {
       const current = await requireDish(id);
-      const variants = await processDishImage(buffer);
+      const variants = await processImage(buffer);
       const key = randomUUID();
       try {
         await storage.save(key, variants);

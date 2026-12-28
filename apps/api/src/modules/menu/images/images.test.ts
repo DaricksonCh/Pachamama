@@ -13,8 +13,8 @@ import { db } from '../../../db/database';
 import { createMenuEvents } from '../menu-events';
 import { createMenuRepository } from '../menu.repository';
 import { createMenuService } from '../menu.service';
-import { createDiskImageStorage } from './image-storage';
-import { processDishImage } from './image-processor';
+import { createDiskImageStorage } from '../../../lib/images/image-storage';
+import { processImage } from '../../../lib/images/image-processor';
 
 const app = createApp();
 const BASE = '/api/v1/admin/menu';
@@ -90,11 +90,11 @@ beforeEach(async () => {
   dishId = await makeDish();
 });
 
-describe('processDishImage', () => {
+describe('processImage', () => {
   it('genera 3 WebP sin metadatos, rotados según EXIF', async () => {
     const input = await jpegWithExif();
     expect((await sharp(input).metadata()).exif).toBeDefined();
-    const out = await processDishImage(await jpegWithExif());
+    const out = await processImage(await jpegWithExif());
     expect(out.map((v) => v.width)).toEqual([400, 800, 1600]);
     for (const v of out) {
       const meta = await sharp(v.data).metadata();
@@ -107,7 +107,7 @@ describe('processDishImage', () => {
   });
 
   it('no amplía imágenes pequeñas', async () => {
-    const out = await processDishImage(await jpegWithExif(300, 200));
+    const out = await processImage(await jpegWithExif(300, 200));
     for (const v of out) {
       expect((await sharp(v.data).metadata()).width!).toBeLessThanOrEqual(300);
     }
@@ -290,7 +290,7 @@ describe('limpieza de archivos (service)', () => {
 
   it('si storage.save falla a medias, no quedan archivos (disco)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'pachamama-partial-'));
-    const storage = createDiskImageStorage(dir);
+    const storage = createDiskImageStorage(dir, 'dishes');
     await expect(
       storage.save('k', [
         { width: 400, data: Buffer.from('x') },

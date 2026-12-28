@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { adminEventsRouter, publicEventsRouter } from './modules/events/events.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { adminUsersRouter, meRouter } from './modules/staff/staff.routes';
 import { adminMenuRouter } from './modules/menu/menu.routes';
@@ -14,9 +15,11 @@ export const apiV1Router = Router();
 apiV1Router.use('/health', healthRouter);
 apiV1Router.use('/me', meRouter);
 apiV1Router.use('/menu', publicMenuRouter);
+apiV1Router.use('/events', publicEventsRouter);
 apiV1Router.use('/reservations', publicReservationsRouter);
 apiV1Router.use('/opening-hours', publicHoursRouter);
 apiV1Router.use('/admin/users', adminUsersRouter);
 apiV1Router.use('/admin/menu', adminMenuRouter);
+apiV1Router.use('/admin/events', adminEventsRouter);
 apiV1Router.use('/admin/reservation-settings', adminReservationSettingsRouter);
 apiV1Router.use('/admin/reservations', adminReservationsRouter);

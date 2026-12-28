@@ -46,12 +46,13 @@ Navegador ──► apps/web (React + Vite, SPA)
 
 ### Módulos
 
-**Hechos** (`apps/api/src/modules/`): `health`, `menu`, `reservations` (incluye horario, cierres y ajustes) y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders`, `shop` y `media`. La autenticación está en `apps/api/src/auth/`.
+**Hechos** (`apps/api/src/modules/`): `health`, `events`, `menu`, `reservations` (incluye horario, cierres y ajustes) y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders`, `shop` y `media`. La autenticación está en `apps/api/src/auth/`.
 
 | Módulo                      | Público                                       | Admin                                                                                                              |
 | --------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Horario (en `reservations`) | Ver horario y cierres                         | Editar                                                                                                             |
 | `menu`                      | Ver carta + PDF (de/es/en, `no-cache` + ETag) | Categorías y platos (archivar en vez de borrar), orden, fotos (`UPLOADS_DIR`, sharp → WebP sin metadatos), resumen |
+| `events`                    | Ver eventos vigentes (modal e Inicio)         | CRUD con imagen (`admin`), consulta (`staff`)                                                                      |
 | `news`                      | Ver noticias/avisos                           | CRUD                                                                                                               |
 | `reservations`              | Crear reserva                                 | Listar, confirmar, rechazar, cerrar                                                                                |
 | `food-orders`               | Crear pedido                                  | Listar y cambiar estado                                                                                            |
