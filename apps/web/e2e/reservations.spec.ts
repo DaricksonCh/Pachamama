@@ -248,7 +248,15 @@ test.describe('panel de reservas', () => {
     const { date, time } = await bookWithMouse(page, 'de', name);
 
     await signIn(page);
-    await page.goto(`/admin/reservations?date=${date}`);
+    await page.goto(`/admin/reservations?day=${date}`);
+    await expect(
+      page.getByRole('button', { name: `Reservierung von ${name} bestätigen` }),
+    ).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.goto(`/admin/reservations?view=list&from=${date}&to=${date}`);
+    await page.getByLabel('Suche').fill(name);
+    await expect(page.getByText('1 Reservierung', { exact: true })).toBeVisible();
     await expect(row(page, name)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
 

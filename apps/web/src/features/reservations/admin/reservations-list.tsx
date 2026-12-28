@@ -1,12 +1,9 @@
-import { RESERVATION_STATUSES, addDays, type ReservationStatus } from '@pachamama/shared';
-import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import type { Language } from '@pachamama/shared';
+import { TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
 import {
   Table,
   TableBody,
@@ -15,169 +12,140 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatLocalTime, localIsoDate } from '@/features/reservations/dates';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
-import { useReservations } from './api';
+import { formatDateShort, formatLocalTime, localIsoDate } from '@/features/reservations/dates';
+import { useReservations, type ReservationListItem } from './api';
+import { searchReservations } from './search-reservations';
 import { ReservationStatusBadge } from './status-badge';
+import type { useReservationFilters } from './use-reservation-filters';
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PAGE_SIZE = 50;
 
-/** Reservas de un día. La fecha y el filtro de estado viven en la URL. */
-export function ReservationsList() {
-  const { t, i18n } = useTranslation();
-  const [params, setParams] = useSearchParams();
+/** Tabla de reservas: por defecto, de hoy en adelante. */
+export function ReservationsList({
+  filters: { query, isValid },
+  search,
+}: {
+  filters: ReturnType<typeof useReservationFilters>;
+  search: string;
+}) {
+  const { t } = useTranslation();
+  const { data, isPending, isError, refetch } = useReservations(query, isValid);
 
-  // "Hoy" se recalcula al volver a la pestaña: si pasó la medianoche de Berlín, no se queda viejo.
-  const [today, setToday] = useState(() => localIsoDate(new Date()));
-  useEffect(() => {
-    const refresh = () => setToday(localIsoDate(new Date()));
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
-  const dateParam = params.get('date');
-  const date = dateParam && ISO_DATE.test(dateParam) ? dateParam : today;
-  const statusParam = params.get('status');
-  const status = RESERVATION_STATUSES.find((s) => s === statusParam);
+  const items = data && isValid ? searchReservations(data, search) : undefined;
 
-  const { data, isPending, isError, refetch } = useReservations(date, status);
-
-  const update = (next: { date?: string; status?: ReservationStatus | '' }) => {
-    const search = new URLSearchParams(params);
-    if (next.date !== undefined) search.set('date', next.date);
-    if (next.status !== undefined) {
-      if (next.status) search.set('status', next.status);
-      else search.delete('status');
-    }
-    setParams(search, { replace: true });
-  };
-
-  let content;
-  if (isPending) {
+  let content = null;
+  if (!isValid) {
+    // El error del periodo se muestra junto a las fechas.
+  } else if (isPending) {
     content = <LoadingBlock rows={['h-12', 'h-12', 'h-12']} />;
   } else if (isError) {
     content = <LoadError onRetry={() => void refetch()} />;
-  } else if (data.length === 0) {
-    content = (
-      <p className="text-muted-foreground">
-        {t(status ? 'admin.reservations.emptyFiltered' : 'admin.reservations.empty')}
-      </p>
-    );
   } else {
     content = (
-      <Table>
-        <caption className="sr-only">{t('admin.reservations.title')}</caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('admin.reservations.columns.time')}</TableHead>
-            <TableHead>{t('admin.reservations.columns.name')}</TableHead>
-            <TableHead className="text-end">{t('admin.reservations.columns.party')}</TableHead>
-            <TableHead>{t('admin.reservations.columns.status')}</TableHead>
-            <TableHead>{t('admin.reservations.columns.actions')}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell className="tabular-nums">
-                {formatLocalTime(item.startsAt, i18n.language)}
-              </TableCell>
-              <TableCell className="font-medium">{item.name}</TableCell>
-              <TableCell className="text-end tabular-nums">{item.partySize}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap items-center gap-2">
-                  <ReservationStatusBadge status={item.status} />
-                  {item.lastEmailFailed ? (
-                    <span className="inline-flex items-center gap-1 text-sm text-destructive">
-                      <TriangleAlert className="size-4" aria-hidden="true" />
-                      <span className="sr-only">{t('admin.reservations.emailFailed')}</span>
-                    </span>
-                  ) : null}
-                </div>
-              </TableCell>
-              <TableCell>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    to={`/admin/reservations/${item.id}`}
-                    aria-label={t('admin.reservations.openNamed', { name: item.name })}
-                  >
-                    {t('admin.reservations.open')}
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <ReservationsTable
+        // Al cambiar los filtros se vuelve al principio de la lista.
+        key={JSON.stringify([query, search])}
+        items={items ?? []}
+        emptyText={t(
+          query.status || search.trim()
+            ? 'admin.reservations.emptyFiltered'
+            : 'admin.reservations.empty',
+        )}
+      />
     );
   }
 
   return (
-    <section className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">{t('admin.reservations.title')}</h1>
-
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="reservations-date">{t('admin.reservations.date')}</Label>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={t('admin.reservations.prevDay')}
-              onClick={() => update({ date: addDays(date, -1) })}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Input
-              id="reservations-date"
-              type="date"
-              className="w-auto"
-              value={date}
-              onChange={(event) => {
-                if (ISO_DATE.test(event.target.value)) update({ date: event.target.value });
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={t('admin.reservations.nextDay')}
-              onClick={() => update({ date: addDays(date, 1) })}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={date === today}
-              onClick={() => update({ date: today })}
-            >
-              {t('admin.reservations.today')}
-            </Button>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="reservations-status">{t('admin.reservations.statusFilter')}</Label>
-          <NativeSelect
-            id="reservations-status"
-            value={status ?? ''}
-            onChange={(event) => update({ status: event.target.value as ReservationStatus | '' })}
-          >
-            <option value="">{t('admin.reservations.allStatuses')}</option>
-            {RESERVATION_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`admin.reservations.status.${s}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-      </div>
-
+    <div className="space-y-3">
+      <p role="status" className="text-sm text-muted-foreground">
+        {items ? t('admin.reservations.count', { count: items.length }) : null}
+      </p>
       {content}
-    </section>
+    </div>
+  );
+}
+
+function ReservationsTable({
+  items,
+  emptyText,
+}: {
+  items: ReservationListItem[];
+  emptyText: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const { search: listSearch } = useLocation();
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const lang = i18n.language as Language;
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-lg border">
+        <Table>
+          <caption className="sr-only">{t('admin.reservations.title')}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('admin.reservations.columns.date')}</TableHead>
+              <TableHead>{t('admin.reservations.columns.time')}</TableHead>
+              <TableHead>{t('admin.reservations.columns.name')}</TableHead>
+              <TableHead className="text-end">{t('admin.reservations.columns.party')}</TableHead>
+              <TableHead>{t('admin.reservations.columns.phone')}</TableHead>
+              <TableHead>{t('admin.reservations.columns.status')}</TableHead>
+              <TableHead>{t('admin.reservations.columns.actions')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={7}
+                  className="py-10 text-center whitespace-normal text-muted-foreground"
+                >
+                  {emptyText}
+                </TableCell>
+              </TableRow>
+            ) : null}
+            {items.slice(0, limit).map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>{formatDateShort(localIsoDate(item.startsAt), lang)}</TableCell>
+                <TableCell className="tabular-nums">
+                  {formatLocalTime(item.startsAt, lang)}
+                </TableCell>
+                <TableCell className="font-medium">{item.name}</TableCell>
+                <TableCell className="text-end tabular-nums">{item.partySize}</TableCell>
+                <TableCell className="tabular-nums">{item.phone}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ReservationStatusBadge status={item.status} />
+                    {item.lastEmailFailed ? (
+                      <span className="inline-flex items-center gap-1 text-sm text-destructive">
+                        <TriangleAlert className="size-4" aria-hidden="true" />
+                        <span className="sr-only">{t('admin.reservations.emailFailed')}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Button asChild variant="outline" size="sm">
+                    <Link
+                      to={`/admin/reservations/${item.id}`}
+                      state={{ listSearch }}
+                      aria-label={t('admin.reservations.openNamed', { name: item.name })}
+                    >
+                      {t('admin.reservations.open')}
+                    </Link>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {items.length > limit ? (
+        <Button type="button" variant="outline" onClick={() => setLimit(limit + PAGE_SIZE)}>
+          {t('admin.reservations.showMore')}
+        </Button>
+      ) : null}
+    </div>
   );
 }

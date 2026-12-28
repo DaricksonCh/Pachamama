@@ -342,24 +342,30 @@
     },
     "reservations": {
       "title": "Reservas",
-      "date": "Fecha",
-      "prevDay": "Día anterior",
-      "nextDay": "Día siguiente",
-      "today": "Hoy",
+      "from": "Desde",
+      "to": "Hasta",
+      "maxPeriod": "Se muestra un año como máximo.",
+      "invalidPeriod": "«Hasta» no puede ser anterior a «Desde» y el periodo no puede superar un año.",
+      "periods": {
+        "label": "Periodo rápido",
+        "upcoming": "Próximas",
+        "today": "Hoy",
+        "week": "7 días"
+      },
+      "filters": "Filtrar reservas",
+      "search": "Buscar",
+      "searchHint": "Nombre, teléfono o correo",
+      "reset": "Quitar filtros",
+      "count_one": "{{count}} reserva",
+      "count_other": "{{count}} reservas",
+      "showMore": "Mostrar más",
+      "empty": "No hay reservas en este periodo.",
+      "emptyFiltered": "Ninguna reserva coincide con los filtros.",
       "statusFilter": "Estado",
       "allStatuses": "Todos los estados",
-      "empty": "No hay reservas para este día.",
-      "emptyFiltered": "No hay reservas con ese estado en este día.",
       "emailFailed": "Error al enviar el correo",
       "open": "Ver",
       "openNamed": "Ver reserva de {{name}}",
-      "columns": {
-        "time": "Hora",
-        "name": "Nombre",
-        "party": "Personas",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
       "status": {
         "pending": "Pendiente",
         "confirmed": "Confirmada",
@@ -387,7 +393,7 @@
         "no_show": "Marcar como no presentada"
       },
       "detail": {
-        "back": "Volver a la lista",
+        "back": "Volver a las reservas",
         "title": "Reserva de {{name}}",
         "notFound": "No se encontró la reserva.",
         "when": "Fecha y hora",
@@ -469,6 +475,46 @@
         },
         "remaining": "Quedan {{count}} caracteres o menos",
         "limit": "Límite de caracteres alcanzado"
+      },
+      "columns": {
+        "date": "Fecha",
+        "time": "Hora",
+        "name": "Nombre",
+        "party": "Personas",
+        "phone": "Teléfono",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "views": {
+        "label": "Vista",
+        "calendar": "Calendario",
+        "list": "Lista"
+      },
+      "calendar": {
+        "previousMonth": "Mes anterior",
+        "nextMonth": "Mes siguiente",
+        "previousWeek": "Semana anterior",
+        "nextWeek": "Semana siguiente",
+        "today": "Hoy",
+        "monthCount_one": "{{count}} reserva en {{month}}",
+        "monthCount_other": "{{count}} reservas en {{month}}",
+        "cellCount": "{{count}} res.",
+        "people_one": "{{count}} persona",
+        "people_other": "{{count}} personas",
+        "pending_one": "{{count}} pendiente",
+        "pending_other": "{{count}} pendientes",
+        "closed": "Cerrado",
+        "closedDay": "El restaurante está cerrado este día.",
+        "occupancy": "{{booked}} de {{capacity}}",
+        "occupancyLabel": "{{booked}} de {{capacity}} plazas ocupadas",
+        "peak": "franja más llena: {{booked}} de {{capacity}} plazas",
+        "full": "Completo",
+        "free": "Libre",
+        "noMatch": "Sin coincidencias",
+        "legendPending": "Pendientes de confirmar",
+        "legendBar": "Ocupación de la franja más llena",
+        "confirmNamed": "Confirmar la reserva de {{name}}",
+        "rejectNamed": "Rechazar la reserva de {{name}}"
       }
     },
     "reservationSettings": {

@@ -342,24 +342,30 @@
     },
     "reservations": {
       "title": "Reservierungen",
-      "date": "Datum",
-      "prevDay": "Vorheriger Tag",
-      "nextDay": "Nächster Tag",
-      "today": "Heute",
+      "from": "Von",
+      "to": "Bis",
+      "maxPeriod": "Es wird höchstens ein Jahr angezeigt.",
+      "invalidPeriod": "„Bis“ darf nicht vor „Von“ liegen und der Zeitraum darf höchstens ein Jahr umfassen.",
+      "periods": {
+        "label": "Schnellauswahl Zeitraum",
+        "upcoming": "Kommende",
+        "today": "Heute",
+        "week": "7 Tage"
+      },
+      "filters": "Reservierungen filtern",
+      "search": "Suche",
+      "searchHint": "Name, Telefon oder E-Mail",
+      "reset": "Filter zurücksetzen",
+      "count_one": "{{count}} Reservierung",
+      "count_other": "{{count}} Reservierungen",
+      "showMore": "Mehr anzeigen",
+      "empty": "In diesem Zeitraum gibt es keine Reservierungen.",
+      "emptyFiltered": "Keine Reservierung entspricht den Filtern.",
       "statusFilter": "Status",
       "allStatuses": "Alle Status",
-      "empty": "Für diesen Tag gibt es keine Reservierungen.",
-      "emptyFiltered": "Für diesen Tag gibt es keine Reservierungen mit diesem Status.",
       "emailFailed": "E-Mail konnte nicht gesendet werden",
       "open": "Ansehen",
       "openNamed": "Reservierung von {{name}} ansehen",
-      "columns": {
-        "time": "Uhrzeit",
-        "name": "Name",
-        "party": "Personen",
-        "status": "Status",
-        "actions": "Aktionen"
-      },
       "status": {
         "pending": "Offen",
         "confirmed": "Bestätigt",
@@ -387,7 +393,7 @@
         "no_show": "Als nicht erschienen markieren"
       },
       "detail": {
-        "back": "Zurück zur Liste",
+        "back": "Zurück zu den Reservierungen",
         "title": "Reservierung von {{name}}",
         "notFound": "Reservierung nicht gefunden.",
         "when": "Datum und Uhrzeit",
@@ -469,6 +475,46 @@
         },
         "remaining": "Noch höchstens {{count}} Zeichen",
         "limit": "Zeichenlimit erreicht"
+      },
+      "columns": {
+        "date": "Datum",
+        "time": "Uhrzeit",
+        "name": "Name",
+        "party": "Personen",
+        "phone": "Telefon",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "views": {
+        "label": "Ansicht",
+        "calendar": "Kalender",
+        "list": "Liste"
+      },
+      "calendar": {
+        "previousMonth": "Vorheriger Monat",
+        "nextMonth": "Nächster Monat",
+        "previousWeek": "Vorherige Woche",
+        "nextWeek": "Nächste Woche",
+        "today": "Heute",
+        "monthCount_one": "{{count}} Reservierung im {{month}}",
+        "monthCount_other": "{{count}} Reservierungen im {{month}}",
+        "cellCount": "{{count}} Res.",
+        "people_one": "{{count}} Person",
+        "people_other": "{{count}} Personen",
+        "pending_one": "{{count}} offen",
+        "pending_other": "{{count}} offen",
+        "closed": "Zu",
+        "closedDay": "Das Restaurant ist an diesem Tag geschlossen.",
+        "occupancy": "{{booked}} von {{capacity}}",
+        "occupancyLabel": "{{booked}} von {{capacity}} Plätzen belegt",
+        "peak": "vollstes Zeitfenster: {{booked}} von {{capacity}} Plätzen",
+        "full": "Ausgebucht",
+        "free": "Frei",
+        "noMatch": "Keine Treffer",
+        "legendPending": "Noch zu bestätigen",
+        "legendBar": "Auslastung des vollsten Zeitfensters",
+        "confirmNamed": "Reservierung von {{name}} bestätigen",
+        "rejectNamed": "Reservierung von {{name}} ablehnen"
       }
     },
     "reservationSettings": {

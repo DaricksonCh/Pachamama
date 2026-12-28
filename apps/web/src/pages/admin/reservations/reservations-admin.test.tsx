@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
-import { localIsoDate } from '@/features/reservations/dates';
+import { formatDateLabel, localIsoDate } from '@/features/reservations/dates';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from '@/router';
 
@@ -36,6 +36,19 @@ const reservation = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const SETTINGS = {
+  slotMinutes: 30,
+  lastSlotBeforeCloseMinutes: 60,
+  partyMin: 1,
+  partyMax: 10,
+  capacityPerSlot: 10,
+  minLeadMinutes: 120,
+  maxAdvanceDays: 60,
+  sameDayOnline: false,
+};
+// Abierto de martes a domingo, de 18:00 a 20:00: franjas 18:00, 18:30 y 19:00.
+const HOURS = [2, 3, 4, 5, 6, 0].map((weekday) => ({ weekday, opens: '18:00', closes: '20:00' }));
+
 const event = (id: number, extra: Record<string, unknown> = {}) => ({
   id,
   fromStatus: null,
@@ -53,9 +66,10 @@ interface Options {
   list?: unknown[];
   detail?: Record<string, unknown>;
   pending?: number;
+  settingsFail?: boolean;
 }
 
-function setup({ path, list = [], detail, pending = 0 }: Options) {
+function setup({ path, list = [], detail, pending = 0, settingsFail }: Options) {
   const requests: string[] = [];
   const writes: { method: string; path: string; body?: unknown }[] = [];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -72,6 +86,15 @@ function setup({ path, list = [], detail, pending = 0 }: Options) {
     }
     if (url.pathname === '/api/v1/admin/reservations/pending-count') {
       return Response.json({ data: { count: pending } });
+    }
+    if (url.pathname === '/api/v1/admin/reservation-settings/hours') {
+      return Response.json({ data: { hours: HOURS, hoursConfirmed: true } });
+    }
+    if (url.pathname === '/api/v1/admin/reservation-settings/closures') {
+      return Response.json({ data: [{ id: 1, from: '2026-11-27', to: '2026-11-27' }] });
+    }
+    if (url.pathname === '/api/v1/admin/reservation-settings/settings') {
+      return settingsFail ? new Response(null, { status: 500 }) : Response.json({ data: SETTINGS });
     }
     if (url.pathname === '/api/v1/admin/reservations') return Response.json({ data: list });
     if (url.pathname === '/api/v1/admin/reservations/1' && detail) {
@@ -104,10 +127,144 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-describe('ReservationsPage', () => {
-  it('lists the day in Berlin time and defaults the date to today', async () => {
+describe('ReservationCalendar', () => {
+  // 25 de noviembre de 2026: miércoles. Las reservas de prueba son a las 18:30.
+  const PATH = '/admin/reservations?day=2026-11-25';
+  const slot = async (time: string) => {
+    const item = (await screen.findByText(time)).closest('li');
+    if (!item) throw new Error('slot not found');
+    return within(item);
+  };
+
+  it('is the default view, on today', async () => {
+    const { requests, router } = setup({ path: '/admin/reservations' });
+    const today = formatDateLabel(localIsoDate(new Date()), 'es');
+    // Margen amplio: el primer test del archivo también carga la página (import diferido).
+    expect(
+      await screen.findByRole('heading', { name: today }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Calendario' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: new RegExp(`^Hoy, ${today}`) })).toBeInTheDocument();
+    expect(requests.some((r) => /reservations\?from=[\d-]+&to=[\d-]+$/.test(r))).toBe(true);
+    expect(router.state.location.search).toBe('');
+  }, 15_000);
+
+  it('asks for whole weeks and sums up each day', async () => {
     const { requests } = setup({
-      path: '/admin/reservations',
+      path: PATH,
+      list: [
+        reservation(1),
+        reservation(2, { name: 'Ben', status: 'confirmed', partySize: 5 }),
+        reservation(3, { name: 'Eva', status: 'cancelled', partySize: 8 }),
+      ],
+    });
+    expect(
+      await screen.findByRole('button', {
+        name: /25 de noviembre de 2026, 2 reservas, 9 personas, 1 pendiente, franja más llena: 9 de 10 plazas$/,
+      }),
+    ).toBeInTheDocument();
+    expect(requests).toContain('/api/v1/admin/reservations?from=2026-10-26&to=2026-12-06');
+    expect(screen.getByText('2 reservas en noviembre de 2026')).toBeInTheDocument();
+    // Lunes de descanso y cierre programado.
+    expect(screen.getByRole('button', { name: /23 de noviembre.*Cerrado$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /27 de noviembre.*Cerrado$/ })).toBeInTheDocument();
+  });
+
+  it('shows the chosen day slot by slot with its occupancy', async () => {
+    const { router } = setup({
+      path: '/admin/reservations?day=2026-11-24',
+      list: [reservation(1)],
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: /25 de noviembre.*1 reserva/ }),
+    );
+    expect(router.state.location.search).toBe('?day=2026-11-25');
+    expect((await slot('18:00')).getByText('Libre')).toBeInTheDocument();
+    const busy = await slot('18:30');
+    expect(busy.getByText('4 de 10 plazas ocupadas')).toBeInTheDocument();
+    expect(busy.getByRole('link', { name: 'Ver reserva de Anna Beispiel' })).toBeInTheDocument();
+  });
+
+  it('keeps the real occupancy when a filter hides reservations', async () => {
+    setup({ path: `${PATH}&status=confirmed`, list: [reservation(1, { partySize: 10 })] });
+    const full = await slot('18:30');
+    expect(full.getByText('Sin coincidencias')).toBeInTheDocument();
+    expect(full.getByText('Completo')).toBeInTheDocument();
+    expect(screen.queryByText('Anna Beispiel')).not.toBeInTheDocument();
+  });
+
+  it('shows reservations left on a closed day', async () => {
+    setup({
+      path: '/admin/reservations?day=2026-11-27',
+      list: [reservation(1, { startsAt: '2026-11-27T17:30:00.000Z' })],
+    });
+    expect(await screen.findByText('El restaurante está cerrado este día.')).toBeInTheDocument();
+    expect(screen.getByText('Anna Beispiel')).toBeInTheDocument();
+  });
+
+  it('confirms from the day and leaves the focus on it', async () => {
+    const list = [reservation(1)];
+    const { writes } = setup({ path: PATH, list });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Confirmar la reserva de Anna Beispiel' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Mensaje al cliente');
+    list[0] = reservation(1, { status: 'confirmed' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar y confirmar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writes[0]).toMatchObject({
+      method: 'PATCH',
+      path: '/api/v1/admin/reservations/1/status',
+      body: { status: 'confirmed' },
+    });
+    expect(screen.queryByRole('button', { name: /^Confirmar la reserva/ })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /25 de noviembre/ })).toHaveFocus(),
+    );
+  });
+
+  it('moves by month, week and keyboard, keeping the focus', async () => {
+    const { router } = setup({ path: PATH });
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+    expect(router.state.location.search).toBe('?day=2026-12-02');
+    await userEvent.click(screen.getByRole('button', { name: 'Mes anterior' }));
+    expect(router.state.location.search).toBe('?day=2026-11-01');
+
+    const day = await screen.findByRole('button', { name: /25 de noviembre/ });
+    await userEvent.click(day);
+    expect(screen.getByRole('button', { name: /25 de noviembre/ })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(router.state.location.search).toBe('?day=2026-11-26');
+    expect(screen.getByRole('button', { name: /26 de noviembre/ })).toHaveFocus();
+  });
+
+  it('keeps status and search when switching to the list', async () => {
+    const { router } = setup({
+      path: `${PATH}&status=pending`,
+      list: [reservation(1), reservation(2, { name: 'Ben', email: 'b@example.test' })],
+    });
+    await userEvent.type(await screen.findByLabelText('Buscar'), 'ben');
+    expect(screen.queryByLabelText('Desde')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Lista' }));
+    expect(await screen.findByRole('row', { name: /Ben/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Anna/ })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('?day=2026-11-25&status=pending&view=list');
+  });
+
+  it('offers a retry when the opening hours or limits cannot be loaded', async () => {
+    setup({ path: PATH, settingsFail: true });
+    expect(await screen.findByRole('alert', {}, { timeout: 8000 })).toBeInTheDocument();
+  }, 10_000);
+});
+
+describe('ReservationsPage', () => {
+  it('lists from today on by default, with date and time in Berlin', async () => {
+    const { requests } = setup({
+      path: '/admin/reservations?view=list',
       list: [reservation(1), reservation(2, { name: 'Ben', lastEmailFailed: true })],
     });
 
@@ -115,8 +272,10 @@ describe('ReservationsPage', () => {
     expect(
       await screen.findByRole('link', { name: 'Ver reserva de Anna Beispiel' }),
     ).toHaveAttribute('href', '/admin/reservations/1');
-    expect(requests).toContain(`/api/v1/admin/reservations?date=${today}`);
+    expect(requests).toContain(`/api/v1/admin/reservations?from=${today}`);
     const rowAnna = screen.getByRole('row', { name: /Anna Beispiel/ });
+    expect(within(rowAnna).getByText(/25 nov/)).toBeInTheDocument();
+    expect(within(rowAnna).getByText('+49 30 123456')).toBeInTheDocument();
     expect(within(rowAnna).getByText('18:30')).toBeInTheDocument();
     expect(within(rowAnna).getByText('Pendiente')).toBeInTheDocument();
     expect(
@@ -124,26 +283,101 @@ describe('ReservationsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps the date and the status filter in the URL', async () => {
-    const { requests, router } = setup({ path: '/admin/reservations?date=2026-11-25' });
-    expect(await screen.findByText('No hay reservas para este día.')).toBeInTheDocument();
+  it('keeps the table visible when there is nothing to show', async () => {
+    setup({ path: '/admin/reservations?view=list' });
+    expect(await screen.findByText('No hay reservas en este periodo.')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Fecha' })).toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Día siguiente' }));
-    await waitFor(() => expect(router.state.location.search).toContain('date=2026-11-26'));
+  it('keeps the period and the status in the URL and clears them', async () => {
+    const { requests, router } = setup({
+      path: '/admin/reservations?view=list&from=2026-11-25&to=2026-11-26',
+    });
+    await screen.findByRole('table');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'confirmed');
     await waitFor(() =>
-      expect(requests).toContain('/api/v1/admin/reservations?date=2026-11-26&status=confirmed'),
+      expect(requests).toContain(
+        '/api/v1/admin/reservations?from=2026-11-25&to=2026-11-26&status=confirmed',
+      ),
     );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }));
+    const today = localIsoDate(new Date());
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        `?view=list&from=${today}&to=${today}&status=confirmed`,
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?view=list'));
+  });
+
+  it('searches by name (without accents) and phone, never sending the text', async () => {
+    const { requests, router } = setup({
+      path: '/admin/reservations?view=list',
+      list: [
+        reservation(1),
+        reservation(2, { name: 'José Pérez', phone: '+49 421 999', email: 'jp@example.test' }),
+      ],
+    });
+    const search = await screen.findByLabelText('Buscar');
+    await screen.findByText('2 reservas');
+
+    await userEvent.type(search, 'perez');
+    expect(screen.getByText('1 reserva')).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /José Pérez/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Anna Beispiel/ })).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, '30 1234');
+    expect(screen.getByRole('row', { name: /Anna Beispiel/ })).toBeInTheDocument();
+    expect(screen.getByText('1 reserva')).toBeInTheDocument();
+
+    await userEvent.type(search, 'x');
+    expect(screen.getByText('Ninguna reserva coincide con los filtros.')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?view=list');
+    expect(requests.join()).not.toMatch(/perez|1234/);
+  });
+
+  it('explains an invalid period instead of asking the API', async () => {
+    const { requests } = setup({
+      path: '/admin/reservations?view=list&from=2026-11-25&to=2026-11-20',
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('no puede ser anterior');
+    expect(requests.filter((r) => r.startsWith('/api/v1/admin/reservations?'))).toEqual([]);
+  });
+
+  it('shows long lists in parts', async () => {
+    const list = Array.from({ length: 51 }, (_, i) => reservation(i + 1));
+    setup({ path: '/admin/reservations?view=list', list });
+    await screen.findByText('51 reservas');
+    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(50);
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar más' }));
+    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(51);
+  });
+
+  it('comes back from a reservation with the same filters', async () => {
+    const { router } = setup({
+      path: '/admin/reservations?view=list&status=pending',
+      list: [reservation(1)],
+      detail: detailOf('pending'),
+    });
+    await userEvent.click(await screen.findByRole('link', { name: /^Ver reserva/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Volver a las reservas' }));
+    await screen.findByRole('table');
+    expect(router.state.location.search).toBe('?view=list&status=pending');
   });
 
   it('shows the pending count in the sidebar with an accessible label', async () => {
-    setup({ path: '/admin/reservations?date=2026-11-25', pending: 3 });
+    setup({ path: '/admin/reservations?view=list', pending: 3 });
     expect(await screen.findByText('3 pendientes')).toBeInTheDocument();
   });
 
   it('hides the badge when nothing is pending', async () => {
-    const { requests } = setup({ path: '/admin/reservations?date=2026-11-25', pending: 0 });
-    await screen.findByText('No hay reservas para este día.');
+    const { requests } = setup({ path: '/admin/reservations?view=list', pending: 0 });
+    await screen.findByText('No hay reservas en este periodo.');
     await waitFor(() => expect(requests).toContain('/api/v1/admin/reservations/pending-count'));
     expect(screen.queryByText(/pendientes$/)).not.toBeInTheDocument();
   });
