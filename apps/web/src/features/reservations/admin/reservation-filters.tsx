@@ -18,7 +18,7 @@ export function ReservationFilters({
   onSearch: (text: string) => void;
 }) {
   const { t } = useTranslation();
-  const { query, isValid, update, isPeriod, setPeriod } = filters;
+  const { query, dateInputs, isValid, update, isPeriod, setPeriod } = filters;
   const withPeriod = filters.view === 'list';
   const active =
     (withPeriod && !isPeriod('upcoming')) || query.status !== undefined || search !== '';
@@ -89,7 +89,7 @@ export function ReservationFilters({
             <Input
               id="reservations-from"
               {...dateProps}
-              value={query.from}
+              value={dateInputs.from}
               onChange={(event) => {
                 // Vacío mientras se escribe una fecha incompleta: se mantiene la anterior.
                 if (event.target.value) update({ from: event.target.value });
@@ -101,7 +101,7 @@ export function ReservationFilters({
             <Input
               id="reservations-to"
               {...dateProps}
-              value={query.to ?? ''}
+              value={dateInputs.to}
               onChange={(event) => update({ to: event.target.value })}
             />
           </div>

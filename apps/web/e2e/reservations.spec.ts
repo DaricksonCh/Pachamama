@@ -285,6 +285,19 @@ test.describe('panel de reservas', () => {
     await expect(page.getByText('E-Mail gesendet').first()).toBeVisible();
   });
 
+  test('las flechas recorren el calendario entre semanas, también en móvil', async ({ page }) => {
+    await useOwnIp(page, 1);
+    await signIn(page);
+    await page.goto('/admin/reservations?day=2026-11-11');
+    const day = (date: string) => page.getByRole('button', { name: new RegExp(`${date} 2026`) });
+    await day('11. November').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(day('18. November')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(day('4. November')).toBeFocused();
+  });
+
   test('las pestañas de ajustes muestran solo su panel', async ({ page }) => {
     await useOwnIp(page, 1);
     await signIn(page);

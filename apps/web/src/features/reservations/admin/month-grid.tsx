@@ -30,11 +30,19 @@ function useGrid() {
   return value;
 }
 
-/** En móvil solo se ve la semana del día elegido: el mes se convierte en una tira de días. */
+/**
+ * En móvil solo se ve la semana del día elegido: el mes se convierte en una tira de días. Con el
+ * teclado se ve entero, porque las flechas no pueden llevar el foco a una fila oculta.
+ */
 function WeekRow({ week, className, ...props }: React.ComponentProps<typeof Week>) {
   const { day } = useGrid();
   const selected = week.days.some((d) => toIsoDate(d.date) === day);
-  return <tr {...props} className={cn(className, !selected && 'max-sm:hidden')} />;
+  return (
+    <tr
+      {...props}
+      className={cn(className, !selected && 'max-sm:[table:not(:has(:focus-visible))_&]:hidden')}
+    />
+  );
 }
 
 function DayCell({

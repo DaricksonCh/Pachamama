@@ -15,4 +15,11 @@ describe('customerWhatsappUrl', () => {
   it.each(['170 1234567', '+0 123456', '12+34567', ''])('gives no link for %s', (phone) => {
     expect(customerWhatsappUrl(phone)).toBeNull();
   });
+
+  it.each(['06 12 34 56 78', '0664 1234567', '07700 900123', '0421 123456'])(
+    'does not guess the country of %s',
+    (phone) => {
+      expect(customerWhatsappUrl(phone)).toBeNull();
+    },
+  );
 });

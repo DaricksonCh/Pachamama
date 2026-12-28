@@ -48,7 +48,8 @@ export function useReservationFilters() {
 
   const dateOf = (key: string) => {
     const value = params.get(key);
-    return value && isRealDate(value) ? value : undefined;
+    // Al teclear el año, el navegador emite antes 0002, 0020 y 0202: aún no es una fecha.
+    return value && value >= '2000' && isRealDate(value) ? value : undefined;
   };
   const statusParam = params.get('status');
   const query: ReservationListQuery = {
@@ -91,6 +92,8 @@ export function useReservationFilters() {
     day: dateOf('day') ?? today,
     setDay: (day: string) => update({ day: day === today ? undefined : day }),
     query,
+    /** Lo que muestran los campos de fecha: también un año a medio escribir, para no borrarlo. */
+    dateInputs: { from: params.get('from') ?? today, to: params.get('to') ?? '' },
     isValid: reservationListQuerySchema.safeParse(query).success,
     update,
     isPeriod,
