@@ -109,6 +109,8 @@ test.describe('public menu page', () => {
   });
 
   test('the PDF link points to the PDF of the current language', async ({ page }) => {
+    // With an empty menu the empty state adds a second PDF link: make sure there is a dish.
+    await seedMenu(page);
     await page.goto('/de/speisekarte');
     const de = page.getByRole('link', { name: /Speisekarte als PDF/ });
     await expect(de).toHaveAttribute('href', '/api/v1/menu/pdf?lang=de');

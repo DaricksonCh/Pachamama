@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { E2E_ADMIN } from './fixtures';
@@ -41,7 +42,7 @@ export async function signIn(
 /** Nombre único por test y proyecto: escritorio y móvil comparten la BD de pruebas. */
 export function uniqueName(label: string) {
   const info = test.info();
-  return `${label} ${info.project.name} ${Date.now() % 1_000_000}${info.retry}`;
+  return `${label} ${info.project.name} ${randomUUID().slice(0, 8)}`;
 }
 
 /** Llama a la API con la sesión del navegador (el navegador añade el Origin que exige el CSRF). */

@@ -41,7 +41,6 @@ function present(r: Row) {
     decidedAt: r.decidedAt ? r.decidedAt.toISOString() : null,
   };
 }
-export type AdminReservation = ReturnType<typeof present>;
 
 function variables(r: Row) {
   const { date, time } = formatDateTime(r.startsAt, r.lang);

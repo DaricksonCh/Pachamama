@@ -30,7 +30,7 @@ Navegador ──► apps/web (React + Vite, SPA)
 - **react-hook-form** + `zodResolver` con schemas de `shared`.
 - **Tailwind CSS + shadcn/ui** para la interfaz; diseño responsive mobile-first.
 - **react-i18next**: `de` (por defecto) y `es`; rutas con prefijo de idioma (`/de/...`, `/es/...`).
-- SEO: al ser SPA, las páginas públicas se **prerenderizan** (herramienta a decidir en fase 12).
+- SEO: al ser SPA, las páginas públicas se **prerenderizan** (herramienta por decidir en M4).
 
 ## Backend (`apps/api`)
 
@@ -46,17 +46,19 @@ Navegador ──► apps/web (React + Vite, SPA)
 
 ### Módulos
 
-| Módulo          | Público                                    | Admin                                                                                                              |
-| --------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `opening-hours` | Ver horario y cierres                      | Editar                                                                                                             |
-| `menu`          | Ver carta + PDF (de/es, `no-cache` + ETag) | Categorías y platos (archivar en vez de borrar), orden, fotos (`UPLOADS_DIR`, sharp → WebP sin metadatos), resumen |
-| `news`          | Ver noticias/avisos                        | CRUD                                                                                                               |
-| `reservations`  | Crear reserva                              | Listar, confirmar, rechazar, cerrar                                                                                |
-| `food-orders`   | Crear pedido                               | Listar y cambiar estado                                                                                            |
-| `shop`          | Ver productos, comprar                     | CRUD productos, stock, pedidos                                                                                     |
-| `media`         | Ver galería                                | Subir/borrar                                                                                                       |
-| `auth`          | — (login)                                  | Better Auth                                                                                                        |
-| `staff`         | —                                          | Alta/baja de usuarios y roles (solo `admin`)                                                                       |
+**Hechos** (`apps/api/src/modules/`): `health`, `menu`, `reservations` (incluye horario, cierres y ajustes) y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders`, `shop` y `media`. La autenticación está en `apps/api/src/auth/`.
+
+| Módulo                      | Público                                    | Admin                                                                                                              |
+| --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Horario (en `reservations`) | Ver horario y cierres                      | Editar                                                                                                             |
+| `menu`                      | Ver carta + PDF (de/es, `no-cache` + ETag) | Categorías y platos (archivar en vez de borrar), orden, fotos (`UPLOADS_DIR`, sharp → WebP sin metadatos), resumen |
+| `news`                      | Ver noticias/avisos                        | CRUD                                                                                                               |
+| `reservations`              | Crear reserva                              | Listar, confirmar, rechazar, cerrar                                                                                |
+| `food-orders`               | Crear pedido                               | Listar y cambiar estado                                                                                            |
+| `shop`                      | Ver productos, comprar                     | CRUD productos, stock, pedidos                                                                                     |
+| `media`                     | Ver galería                                | Subir/borrar                                                                                                       |
+| `auth`                      | — (login)                                  | Better Auth                                                                                                        |
+| `staff`                     | —                                          | Alta/baja de usuarios y roles (solo `admin`)                                                                       |
 
 ## Autenticación (Better Auth)
 
@@ -68,8 +70,8 @@ Navegador ──► apps/web (React + Vite, SPA)
 
 ## Base de datos
 
-- MySQL 8, `utf8mb4`, fechas en UTC.
-- Capa de datos y migraciones: **se decide en fase 3** (Kysely recomendado, ver roadmap).
+- MySQL 8.4, `utf8mb4`, fechas en UTC.
+- Capa de datos: **Kysely + mysql2**, migraciones en `apps/api/src/db/migrations/` ([ADR 0007](decisions/0007-kysely-data-layer.md)).
 - Un solo sistema de migraciones para tablas de Better Auth y propias.
 
 ## Flujo típico (ej. reserva)
@@ -80,7 +82,7 @@ Estados y reglas de cada proceso: [domain-flows.md](domain-flows.md).
 
 ## Entornos
 
-| Entorno    | Cómo                                                                           |
-| ---------- | ------------------------------------------------------------------------------ |
-| Desarrollo | `npm run dev` (web en :5173 con proxy a API en :3000), MySQL local, sin Docker |
-| Producción | Hosting en la UE (a decidir en fase 12); Docker se evalúa entonces             |
+| Entorno    | Cómo                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
+| Desarrollo | `npm run dev` (web en :5173 con proxy a API en :3000), MySQL local, sin Docker    |
+| Producción | Hosting en la UE (por decidir en M4; propuesta en [pendientes.md](pendientes.md)) |

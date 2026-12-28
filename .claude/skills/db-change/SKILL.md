@@ -5,7 +5,7 @@ description: Cambiar el esquema de la base de datos MySQL de Pachamama (crear o 
 
 # Cambio de base de datos
 
-Requiere fase 3+ (capa de datos elegida y registrada en `docs/decisions/`). Si aún no hay ADR de capa de datos, **parar y preguntar**.
+Capa de datos: **Kysely + mysql2** (ADR 0007). Migraciones en `apps/api/src/db/migrations/`, tipos en `apps/api/src/db/types.ts`.
 
 ## Reglas
 
@@ -20,8 +20,8 @@ Requiere fase 3+ (capa de datos elegida y registrada en `docs/decisions/`). Si a
 ## Pasos
 
 1. Describir el cambio al usuario y esperar visto bueno si altera o borra datos existentes.
-2. Crear la migración (subida y, si la herramienta lo permite, bajada).
-3. Aplicarla en local y comprobar el esquema resultante.
+2. Crear la migración `AAAA_MM_DD_NNN_<tema>.ts` con `up` y `down` (ejemplo: `2026_11_25_001_reservations.ts`).
+3. Aplicarla en local con `npm run db:migrate` (`npm run db:migrate:down` deshace una) y comprobar el esquema resultante.
 4. Actualizar tipos/repositories afectados.
-5. Ejecutar tests.
+5. Ejecutar `npm run db:check` y `npm test -w @pachamama/api` (`migrations.test.ts` prueba subir y bajar).
 6. Mencionar la migración en el mensaje de commit.

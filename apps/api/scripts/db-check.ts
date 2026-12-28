@@ -6,6 +6,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import mysql from 'mysql2/promise';
+import { connectionSecurity } from '../src/db/connection-security';
 
 for (const candidate of [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')]) {
   if (existsSync(candidate)) {
@@ -30,7 +31,7 @@ const expectedUser = decodeURIComponent(parsed.username);
 
 let conn: mysql.Connection | undefined;
 try {
-  conn = await mysql.createConnection(url);
+  conn = await mysql.createConnection({ uri: url, ...connectionSecurity(url) });
   record('Conexión', true, `${parsed.hostname}:${parsed.port}`);
 
   const [[version]] = await conn.query<mysql.RowDataPacket[]>('SELECT VERSION() AS v');

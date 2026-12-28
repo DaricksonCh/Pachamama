@@ -1,7 +1,7 @@
 # 0016 — Carta como manta: bandas de color por categoría y barra «telar»
 
 - **Fecha:** 2026-11-23
-- **Estado:** Aceptada (aplica ADR 0013 a la Carta; amplía ADR 0010)
+- **Estado:** Reemplazada por [0019](0019-figma-home-and-menu.md). Antes: Aceptada (aplica ADR 0013 a la Carta; amplía ADR 0010)
 
 ## Contexto
 
