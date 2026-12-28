@@ -24,6 +24,7 @@ type Section =
   | 'external'
   | 'contact'
   | 'reservations'
+  | 'shop'
   | 'rights'
   | 'authority'
   | 'updated';
@@ -37,6 +38,7 @@ const SECTIONS: { id: Section; paragraphs: string[] }[] = [
   { id: 'external', paragraphs: ['p1', 'p2'] },
   { id: 'contact', paragraphs: ['p1', 'p2'] },
   { id: 'reservations', paragraphs: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] },
+  { id: 'shop', paragraphs: ['p1', 'p2', 'p3'] },
   { id: 'rights', paragraphs: ['p1', 'p2'] },
   { id: 'authority', paragraphs: ['p1'] },
   { id: 'updated', paragraphs: ['p1'] },

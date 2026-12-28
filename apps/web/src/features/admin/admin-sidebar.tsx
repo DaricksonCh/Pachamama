@@ -5,6 +5,7 @@ import {
   House,
   PartyPopper,
   Settings,
+  ShoppingBasket,
   Tags,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -116,6 +117,14 @@ export function AdminSidebar() {
                   <NavLink to="/admin/events" onClick={closeOnMobile}>
                     <PartyPopper aria-hidden="true" />
                     <span>{t('admin.nav.events')}</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <NavLink to="/admin/shop" onClick={closeOnMobile}>
+                    <ShoppingBasket aria-hidden="true" />
+                    <span>{t('admin.nav.shop')}</span>
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>

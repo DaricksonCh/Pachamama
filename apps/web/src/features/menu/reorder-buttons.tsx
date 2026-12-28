@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 /** Subir/bajar con botones (alternativa accesible a arrastrar). `name` rotula cada botón. */
 export function ReorderButtons({
   id,
+  scope = 'item',
   index,
   total,
   name,
@@ -13,6 +14,8 @@ export function ReorderButtons({
 }: {
   /** Identifica la fila: permite devolver el foco al botón tras reordenar. */
   id: number;
+  /** Distingue dos listas en la misma página cuyos ids pueden coincidir. */
+  scope?: string;
   index: number;
   total: number;
   name: string;
@@ -27,7 +30,7 @@ export function ReorderButtons({
         variant="outline"
         size="icon"
         disabled={disabled || index === 0}
-        data-reorder={`${id}-up`}
+        data-reorder={`${scope}-${id}-up`}
         aria-label={t('admin.menu.reorder.up', { name })}
         onClick={() => onMove('up')}
       >
@@ -38,7 +41,7 @@ export function ReorderButtons({
         variant="outline"
         size="icon"
         disabled={disabled || index === total - 1}
-        data-reorder={`${id}-down`}
+        data-reorder={`${scope}-${id}-down`}
         aria-label={t('admin.menu.reorder.down', { name })}
         onClick={() => onMove('down')}
       >

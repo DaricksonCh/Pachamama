@@ -104,6 +104,18 @@
   --animate-event-out: event-out 300ms ease-in both;
   --animate-event-in: event-in 1400ms cubic-bezier(0.2, 0.6, 0.2, 1) 250ms both;
 
+  /* Shop (ADR 0022): the product just added is written on the order pad from left to right. */
+  --animate-pad-write: pad-write 600ms ease-out backwards;
+
+  @keyframes pad-write {
+    from {
+      clip-path: inset(-20% 100% -20% -5%);
+    }
+    to {
+      clip-path: inset(-20% -5% -20% -5%);
+    }
+  }
+
   @keyframes event-fade {
     from {
       opacity: 0;
@@ -161,12 +173,13 @@
     scroll-padding-top: var(--site-header-h, 0px);
   }
 
-  /* Mobile booking bar (fixed, reservations page): reserve its height below the footer and keep focus clear of it. */
+  /* Mobile booking bar (fixed, reservations page): reserve its height below the footer and keep focus clear of it (and of the shop's order bar). */
   @media (max-width: 1023.98px) {
     body:has([data-booking-bar]) {
       padding-bottom: calc(6rem + env(safe-area-inset-bottom));
     }
-    html:has([data-booking-bar]) {
+    html:has([data-booking-bar]),
+    html:has([data-order-bar]) {
       scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
     }
   }

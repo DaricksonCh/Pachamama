@@ -1,0 +1,47 @@
+{
+  "shop": {
+    "title": "Tienda",
+    "description": "Productos peruanos para llevar: elige en la tienda, pide por WhatsApp y recoge en Pachamama, Bremen.",
+    "heading": "¿Qué te apuntamos?",
+    "lead": "Añade productos y la libreta se escribe sola. Cuando termines, envíanosla por WhatsApp. Recoges y pagas en el local.",
+    "loading": "Cargando los productos…",
+    "error": "No se pudieron cargar los productos.",
+    "retry": "Reintentar",
+    "empty": "Ahora mismo no hay productos en la tienda. Vuelve pronto.",
+    "toMenu": "Ver la carta",
+    "add": "Añadir",
+    "addNamed": "Añadir: {{name}}",
+    "removeNamed": "Quitar: {{name}}",
+    "oneLess": "Uno menos: {{name}}",
+    "oneMore": "Uno más: {{name}}",
+    "quantityOf": "Cantidad: {{name}}",
+    "soldOut": "Agotado",
+    "pieces_one": "{{count}} unidad",
+    "pieces_other": "{{count}} unidades",
+    "contains": "Alérgenos: {{list}}",
+    "alcohol": "Contiene alcohol. A partir de 16 años.",
+    "cart": {
+      "title": "Mi pedido",
+      "summary": "{{count}} · {{total}}",
+      "status_one": "{{count}} producto en tu pedido, {{total}} en total.",
+      "status_other": "{{count}} productos en tu pedido, {{total}} en total.",
+      "empty": "Todavía no hay nada. Añade tu primer producto.",
+      "unavailable_one": "Ahora no está disponible y no va en el pedido: {{names}}.",
+      "unavailable_other": "Ahora no están disponibles y no van en el pedido: {{names}}.",
+      "unknownProduct": "un producto anterior",
+      "removeUnavailable": "Quitar del pedido",
+      "total": "Total",
+      "alcohol": "Solo entregamos alcohol a partir de 16 años. Trae un documento de identidad.",
+      "order": "Pedir por WhatsApp",
+      "newTab": "(se abre en una pestaña nueva)",
+      "hint": "Se abre WhatsApp con la lista escrita; tú decides si la envías. El pedido vale cuando te lo confirmamos allí con la hora de recogida.",
+      "privacy": "Tu pedido se guarda solo en este navegador.",
+      "privacyLink": "Más sobre privacidad",
+      "clear": "Vaciar"
+    },
+    "message": {
+      "greeting": "¡Hola, Pachamama! Quiero pedir para recoger:",
+      "total": "Total orientativo: {{total}}"
+    }
+  }
+}

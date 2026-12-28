@@ -90,24 +90,8 @@
     "shop": {
       "eyebrow": "Para llevar · Tienda",
       "title": "Un pedacito de Pachamama para ti.",
-      "note": "Vista de productos · detalles y precios por confirmar · sin venta.",
-      "link": "Ir a la tienda",
-      "price": "Precio pendiente",
-      "details": "Ver ficha",
-      "products": {
-        "wine": {
-          "name": "Nuestro vino",
-          "category": "Vinos"
-        },
-        "lucuma": {
-          "name": "Casino lúcuma",
-          "category": "Productos peruanos"
-        },
-        "tresLeches": {
-          "name": "Tres leches",
-          "category": "Dulces"
-        }
-      }
+      "note": "Elige, pide por WhatsApp y recoge y paga en el local.",
+      "link": "Ir a la tienda"
     }
   }
 }

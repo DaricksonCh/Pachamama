@@ -2,17 +2,6 @@
   "site": {
     "lazy": {
       "loading": "Seite wird geladen …"
-    },
-    "shop": {
-      "title": "Shop",
-      "description": "Der Pachamama-Shop in Bremen: Produkte folgen bald.",
-      "eyebrow": "ZUM MITNEHMEN",
-      "lead": "Ein Stück Pachamama für dich.",
-      "soonTitle": "Unser Shop öffnet bald.",
-      "soonText": "Wir stellen gerade die Produkte zusammen. Verkauft wird noch nichts."
-    },
-    "soonBadge": "Bald verfügbar",
-    "toMenu": "Zur Speisekarte",
-    "toReserve": "Tisch reservieren"
+    }
   }
 }

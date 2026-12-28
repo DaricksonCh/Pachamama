@@ -29,6 +29,7 @@ describe('privacy page', () => {
       'Schriftarten, Bilder und externe Dienste',
       'Kontakt per Telefon oder E-Mail',
       'Tischreservierungen',
+      'Shop und Bestellung per WhatsApp',
       'Ihre Rechte',
       'Beschwerderecht bei der Aufsichtsbehörde',
       'Stand',
@@ -45,8 +46,8 @@ describe('privacy page', () => {
   it('names the supervisory authority, the date and the legal bases', () => {
     renderPage();
     expect(screen.getByText(AUTHORITY)).toBeVisible();
-    expect(screen.getByText(/Stand: 23. November 2026/)).toBeVisible();
-    expect(screen.getByText(/§ 25 Abs. 2 Nr. 2 TDDDG/)).toBeVisible();
+    expect(screen.getByText(/Stand: 28. Dezember 2026/)).toBeVisible();
+    expect(screen.getByText(/Sitzungs-Cookie.*§ 25 Abs. 2 Nr. 2 TDDDG/)).toBeVisible();
     expect(screen.getByText(/Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes/)).toBeVisible();
   });
 
@@ -59,6 +60,16 @@ describe('privacy page', () => {
     expect(screen.getByText(/Spätestens 90 Tage nach dem Reservierungsdatum/)).toBeVisible();
     expect(screen.getByText(/Anbieter: \[ausstehend\]\. Mit ihm/)).toBeVisible();
     expect(screen.getByText(/keine Cookies und kein Tracking/)).toBeVisible();
+  });
+
+  it('explains the cart in the browser and the step to WhatsApp', () => {
+    renderPage();
+    expect(
+      screen.getByText(/„pachamama.cart“.*nach 30 Tagen.*§ 25 Abs. 2 Nr. 2 TDDDG/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/WhatsApp Ireland Limited.*erst, wenn Sie die Nachricht absenden/),
+    ).toBeVisible();
   });
 
   it('states the legal requirement, comment advice, retention and AVV obligation', () => {

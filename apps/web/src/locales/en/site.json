@@ -2,17 +2,6 @@
   "site": {
     "lazy": {
       "loading": "Loading page …"
-    },
-    "shop": {
-      "title": "Shop",
-      "description": "The Pachamama shop in Bremen: products coming soon.",
-      "eyebrow": "TO TAKE AWAY",
-      "lead": "A little piece of Pachamama for you.",
-      "soonTitle": "Our shop opens soon.",
-      "soonText": "We are putting the products together. Nothing is on sale yet."
-    },
-    "soonBadge": "Coming soon",
-    "toMenu": "See the menu",
-    "toReserve": "Book a table"
+    }
   }
 }

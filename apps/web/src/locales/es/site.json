@@ -2,17 +2,6 @@
   "site": {
     "lazy": {
       "loading": "Cargando la página…"
-    },
-    "shop": {
-      "title": "Tienda",
-      "description": "La tienda de Pachamama en Bremen: los productos llegan pronto.",
-      "eyebrow": "PARA LLEVAR",
-      "lead": "Un pedacito de Pachamama para ti.",
-      "soonTitle": "Nuestra tienda abrirá pronto.",
-      "soonText": "Estamos preparando los productos. Todavía no se vende nada."
-    },
-    "soonBadge": "Próximamente",
-    "toMenu": "Ver la carta",
-    "toReserve": "Reservar mesa"
+    }
   }
 }

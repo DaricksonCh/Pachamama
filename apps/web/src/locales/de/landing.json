@@ -90,24 +90,8 @@
     "shop": {
       "eyebrow": "Para llevar · Shop",
       "title": "Ein Stück Pachamama für dich.",
-      "note": "Produktvorschau · Details und Preise noch zu bestätigen · kein Verkauf.",
-      "link": "Zum Shop",
-      "price": "Preis folgt",
-      "details": "Details",
-      "products": {
-        "wine": {
-          "name": "Unser Wein",
-          "category": "Weine"
-        },
-        "lucuma": {
-          "name": "Casino lúcuma",
-          "category": "Peruanische Produkte"
-        },
-        "tresLeches": {
-          "name": "Tres leches",
-          "category": "Süßes"
-        }
-      }
+      "note": "Auswählen, per WhatsApp bestellen, bei uns abholen und bezahlen.",
+      "link": "Zum Shop"
     }
   }
 }

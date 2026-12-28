@@ -12,7 +12,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useCurrentUser } from '@/features/auth/use-current-user';
-import { useCategories } from '@/features/menu/api';
+import { useCategories, useReorder } from '@/features/menu/api';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
@@ -34,7 +34,7 @@ export function CategoriesPage() {
   const nameLangOf = useMenuNameLang();
   const categoryStatus = useCategoryStatus(nameOf);
   // Si la lista quedó desfasada (otra persona añadió o archivó categorías), se recarga.
-  const reorder = useReorderList('categories', data, nameOf, () => void refetch());
+  const reorder = useReorderList(useReorder('categories'), data, nameOf, () => void refetch());
 
   let content;
   if (isPending) {
