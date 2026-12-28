@@ -24,8 +24,7 @@ function mockApi(handlers: Record<string, Handler>) {
   });
 }
 
-function renderAt(path: string) {
-  const queryClient = createQueryClient();
+function renderAt(path: string, queryClient = createQueryClient()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <QueryClientProvider client={queryClient}>
@@ -131,6 +130,45 @@ describe('AdminLayout', () => {
 });
 
 describe('AdminLayout landmarks and login redirect', () => {
+  it.each(['sign-out', 'expired session', 'session gone on navigation'])(
+    'removes the panel data from memory: %s',
+    async (how) => {
+      signOut.mockResolvedValue({ data: {}, error: null });
+      let signedIn = true;
+      const guarded = (body: unknown) => () =>
+        signedIn ? Response.json(body) : new Response(null, { status: 401 });
+      mockApi({
+        '/api/v1/me': guarded({ data: USER }),
+        '/api/v1/admin/reservations/pending-count': guarded({ data: { count: 3 } }),
+      });
+      const queryClient = createQueryClient();
+      const customer = { data: { name: 'Carlos', email: 'carlos@example.test' } };
+      queryClient.setQueryData(['admin', 'reservations', 'detail', 7], customer);
+      queryClient.setQueryData(['public', 'events'], []);
+      queryClient.getMutationCache().build(queryClient, { mutationKey: ['decide'] });
+      const router = renderAt('/admin', queryClient);
+      const nav = await screen.findByRole('navigation', { name: 'Navegación principal' });
+      const panelData = () => queryClient.getQueryCache().findAll({ queryKey: ['admin'] });
+      await vi.waitFor(() => expect(panelData().length).toBeGreaterThan(1));
+
+      signedIn = false;
+      if (how === 'sign-out') {
+        await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+      } else if (how === 'expired session') {
+        void queryClient.refetchQueries({ queryKey: ['admin', 'reservations', 'pending-count'] });
+      } else {
+        await userEvent.click(within(nav).getByRole('link', { name: 'Platos' }));
+      }
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/admin/login'));
+      await screen.findByRole('heading', { name: i18n.t('admin.login.title') });
+      await vi.waitFor(() => expect(panelData()).toEqual([]));
+      expect(queryClient.getMutationCache().getAll()).toEqual([]);
+      // Lo público no es privado: se conserva.
+      expect(queryClient.getQueryData(['public', 'events'])).toEqual([]);
+    },
+  );
+
   it('has exactly one main landmark and a skip link to it as first focusable element', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),

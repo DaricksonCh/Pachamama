@@ -166,5 +166,4 @@ Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
 
 ## Panel: sesión (revisión del 2026-12-28)
 
-- **Al cerrar sesión no se vacía la caché de la pestaña:** las reservas siguen unos 5 min en memoria (no se ven sin sesión, pero alguien con ese equipo y las herramientas de desarrollo podría leerlas). Arreglo: quitar las consultas del panel en `admin-layout.tsx` y en el 401 de `query-client.ts`.
 - **Duración de la sesión (falta decidir):** el sondeo cada minuto cuenta como actividad y alarga la sesión en el servidor sin nadie delante; además, `requireAuth` parece no reenviar la cookie renovada, así que caducaría a los 7 días del login pese a lo que dice `security-privacy.md` (sin comprobar en ejecución). Lo más simple: máximo fijo de 7 días.

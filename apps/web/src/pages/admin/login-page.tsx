@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@pachamama/shared';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -33,6 +34,15 @@ export function LoginPage() {
   const next = safeNext(useSearchParams()[0].get('next'));
   const { data: user, isPending } = useCurrentUser();
   useAdminLanguage();
+
+  // Toda pérdida de sesión (botón, 401 o cierre en otra pestaña) acaba aquí, con el panel ya
+  // desmontado: se borran de la memoria los datos de clientes (equipos compartidos).
+  const signedOut = user === null;
+  useEffect(() => {
+    if (!signedOut) return;
+    queryClient.removeQueries({ queryKey: ['admin'] });
+    queryClient.getMutationCache().clear();
+  }, [signedOut, queryClient]);
 
   const {
     register,
