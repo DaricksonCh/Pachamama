@@ -15,8 +15,10 @@ export interface PublishInput {
   translations: string[];
   /** Visible dishes of the public menu. */
   dishes: PublishDish[];
+  /** Visible products of the public shop. */
+  products: PublishDish[];
   /** Returns true when the photo files of an image key exist on disk. */
-  imageExists: (key: string) => boolean;
+  imageExists: (key: string, folder: 'dishes' | 'shop') => boolean;
   reservations: {
     /** `reservation_settings.hours_confirmed`: true once the hours were saved from /admin. */
     hoursConfirmed: boolean;
@@ -50,17 +52,23 @@ export function collectPublishIssues(input: PublishInput): string[] {
     if (count > 0) issues.push(`Translations contain ${label}: ${count} string(s)`);
   }
 
-  const provisional = input.dishes.filter((d) => d.isProvisional).map((d) => d.nameDe);
-  if (provisional.length > 0) {
-    issues.push(
-      `Visible dishes marked provisional (${provisional.length}): ${provisional.join(', ')}`,
-    );
-  }
-  const missing = input.dishes
-    .filter((d) => d.imageKey && !input.imageExists(d.imageKey))
-    .map((d) => d.nameDe);
-  if (missing.length > 0) {
-    issues.push(`Dish photos missing on disk (${missing.length}): ${missing.join(', ')}`);
+  const groups = [
+    { items: input.dishes, folder: 'dishes', plural: 'dishes', photos: 'Dish' },
+    { items: input.products, folder: 'shop', plural: 'shop products', photos: 'Product' },
+  ] as const;
+  for (const { items, folder, plural, photos } of groups) {
+    const provisional = items.filter((d) => d.isProvisional).map((d) => d.nameDe);
+    if (provisional.length > 0) {
+      issues.push(
+        `Visible ${plural} marked provisional (${provisional.length}): ${provisional.join(', ')}`,
+      );
+    }
+    const missing = items
+      .filter((d) => d.imageKey && !input.imageExists(d.imageKey, folder))
+      .map((d) => d.nameDe);
+    if (missing.length > 0) {
+      issues.push(`${photos} photos missing on disk (${missing.length}): ${missing.join(', ')}`);
+    }
   }
 
   if (!input.reservations.hoursConfirmed) {

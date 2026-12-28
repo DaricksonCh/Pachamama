@@ -8,7 +8,7 @@
 export const LEGAL_PLACEHOLDER = 'PENDIENTE' as const;
 
 /** Last revision of the privacy policy (ISO date); the page formats it per language. */
-export const PRIVACY_POLICY_UPDATED = '2026-11-23';
+export const PRIVACY_POLICY_UPDATED = '2026-12-28';
 
 const ADDRESS = { street: 'Am Gaswerk 1', postalCode: '28197', city: 'Bremen' } as const;
 

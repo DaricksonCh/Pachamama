@@ -33,6 +33,14 @@ try {
     .where('menuCategories.status', '=', 'visible')
     .execute();
 
+  const products = await db
+    .selectFrom('shopProducts')
+    .innerJoin('shopCategories', 'shopCategories.id', 'shopProducts.categoryId')
+    .select(['shopProducts.nameDe', 'shopProducts.isProvisional', 'shopProducts.imageKey'])
+    .where('shopProducts.status', '=', 'visible')
+    .where('shopCategories.status', '=', 'visible')
+    .execute();
+
   const settings = await db
     .selectFrom('reservationSettings')
     .select('hoursConfirmed')
@@ -47,7 +55,8 @@ try {
     ...restaurantPublishInfo(),
     translations,
     dishes: dishes.map((d) => ({ ...d, isProvisional: Boolean(d.isProvisional) })),
-    imageExists: (key) => existsSync(join(env.UPLOADS_DIR, 'dishes', `${key}-400.webp`)),
+    products: products.map((p) => ({ ...p, isProvisional: Boolean(p.isProvisional) })),
+    imageExists: (key, folder) => existsSync(join(env.UPLOADS_DIR, folder, `${key}-400.webp`)),
   });
 
   if (issues.length > 0) {

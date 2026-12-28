@@ -8,7 +8,10 @@ export type ImageStorage = {
 };
 
 /** Guarda en `<dir>/<subfolder>/<key>-<width>.webp`. Las claves son UUID generados por el servidor. */
-export function createDiskImageStorage(dir: string, subfolder: 'dishes' | 'events'): ImageStorage {
+export function createDiskImageStorage(
+  dir: string,
+  subfolder: 'dishes' | 'events' | 'shop',
+): ImageStorage {
   const folder = join(dir, subfolder);
   const file = (key: string, width: number) => join(folder, `${key}-${width}.webp`);
   return {
