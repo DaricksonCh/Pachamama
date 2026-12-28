@@ -511,7 +511,8 @@
         "legendBar": "Ocupación de la franja más llena",
         "confirmNamed": "Confirmar la reserva de {{name}}",
         "rejectNamed": "Rechazar la reserva de {{name}}"
-      }
+      },
+      "whatsappNamed": "Escribir a {{name}} por WhatsApp"
     },
     "reservationSettings": {
       "title": "Ajustes de reservas",
@@ -920,7 +921,7 @@
         "p1": "Finalidad: cuando solicita una mesa en línea, tratamos sus datos únicamente para gestionar, confirmar y llevar a cabo la reserva.",
         "p2": "Datos: nombre, correo electrónico, teléfono, opcionalmente un comentario, fecha y hora, número de personas e idioma de la solicitud. Además registramos cuándo llegó la solicitud y cómo se gestionó (estado, correos enviados). En el comentario escriba solo lo necesario (por ejemplo, alergias). Los datos de salud que decida compartir allí los usamos únicamente para preparar su visita.",
         "p3": "Base jurídica: art. 6, apdo. 1, letra b RGPD (medidas precontractuales y ejecución de la reserva). Los datos (salvo el comentario) son necesarios para tramitar la reserva; sin ellos no es posible reservar.",
-        "p4": "Destinatarios: solo el personal del restaurante ve los datos, en el área de gestión. Los correos que recibe (acuse de recibo y respuesta) se envían a través de un proveedor SMTP. Proveedor: {{smtp}}. Con él se celebrará un contrato de encargo de tratamiento. No se incorporan widgets ni servicios de terceros.",
+        "p4": "Destinatarios: solo el personal del restaurante ve los datos, en el área de gestión. Los correos que recibe (acuse de recibo y respuesta) se envían a través de un proveedor SMTP. Proveedor: {{smtp}}. Con él se celebrará un contrato de encargo de tratamiento. Si le escribimos por WhatsApp sobre su reserva, WhatsApp Ireland Limited (grupo Meta) recibe su número de teléfono y el contenido de los mensajes; también puede transmitir datos a EE. UU. Si no lo desea, díganoslo, por ejemplo en el comentario. No se incorporan widgets ni servicios de terceros.",
         "p5": "Plazo de conservación: como máximo 90 días después de la fecha de la reserva anonimizamos de forma irreversible en la base de datos el nombre, el correo, el teléfono y el comentario. Las copias en los correos de aviso del buzón del restaurante y en el proveedor de correo se eliminan según el plazo de conservación del buzón: {{mailbox}}.",
         "p6": "Protección contra spam: usamos un campo de formulario oculto y un límite de solicitudes por período. No se usan cookies ni seguimiento; la dirección IP solo se usa brevemente en la memoria para aplicar el límite.",
         "rightsLink": "Sus derechos (acceso, supresión, etc.)"

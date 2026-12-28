@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { formatDateLabel } from '@/features/reservations/dates';
+import { CustomerPhone } from './customer-phone';
 import { type ReservationListItem, reservationKeys } from './api';
 import { type DayData, groupFreeSlots, mergeSlots } from './calendar-data';
 import { DecisionDialog, type DecisionStatus } from './decision-dialog';
@@ -155,7 +156,7 @@ function ReservationCard({
           <p className="text-sm text-muted-foreground tabular-nums">
             {t('admin.reservations.calendar.people', { count: item.partySize })}
             {' · '}
-            {item.phone}
+            <CustomerPhone name={item.name} phone={item.phone} />
           </p>
         </div>
         <ReservationStatusBadge status={item.status} />

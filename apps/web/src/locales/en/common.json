@@ -308,7 +308,7 @@
         "p1": "Purpose: when you request a table online, we process your details solely to handle, confirm and carry out the reservation.",
         "p2": "Data: name, email address, phone number, optionally a comment, date and time, number of guests and the language of your request. We also record when the request was received and how it was handled (status, emails sent). Please enter only what is necessary in the comment (for example allergies). We use any health-related information you voluntarily provide there solely to prepare your visit.",
         "p3": "The legal basis is Art. 6(1)(b) GDPR (pre-contractual measures and performance of the reservation). The details (except the comment) are required to process the reservation; without them, a reservation is not possible.",
-        "p4": "Recipients: only the restaurant’s staff see the details, in the administration area. The emails to you (acknowledgement of receipt and reply) are sent via an SMTP provider. Provider: {{smtp}}. A data processing agreement will be concluded with this provider. No third-party widgets or services are embedded.",
+        "p4": "Recipients: only the restaurant’s staff see the details, in the administration area. The emails to you (acknowledgement of receipt and reply) are sent via an SMTP provider. Provider: {{smtp}}. A data processing agreement will be concluded with this provider. If we message you on WhatsApp about your reservation, WhatsApp Ireland Limited (Meta group) receives your phone number and the content of the messages; data may also be transferred to the USA. If you do not want this, let us know, for example in the comment. No third-party widgets or services are embedded.",
         "p5": "Retention period: no later than 90 days after the reservation date, we irreversibly anonymise the name, email address, phone number and comment in the database. Copies in the notification emails in the restaurant’s mailbox and at the email provider are deleted after the retention period defined there: {{mailbox}}.",
         "p6": "Spam protection: we use a hidden form field and a limit on the number of requests per period. No cookies or tracking are used for this; the IP address is only used briefly in memory to apply the limit.",
         "rightsLink": "Your rights (access, erasure, etc.)"
@@ -809,7 +809,8 @@
         "legendBar": "Occupancy of the busiest slot",
         "confirmNamed": "Confirm the reservation of {{name}}",
         "rejectNamed": "Reject the reservation of {{name}}"
-      }
+      },
+      "whatsappNamed": "Message {{name}} on WhatsApp"
     },
     "reservationSettings": {
       "title": "Reservation settings",

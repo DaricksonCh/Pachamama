@@ -277,6 +277,10 @@ describe('ReservationsPage', () => {
     const rowAnna = screen.getByRole('row', { name: /Anna Beispiel/ });
     expect(within(rowAnna).getByText(/25 nov/)).toBeInTheDocument();
     expect(within(rowAnna).getByText('+49 30 123456')).toBeInTheDocument();
+    expect(within(rowAnna).getByRole('link', { name: /WhatsApp/ })).toHaveAttribute(
+      'href',
+      'https://wa.me/4930123456',
+    );
     expect(within(rowAnna).getByText('18:30')).toBeInTheDocument();
     expect(within(rowAnna).getByText('Pendiente')).toBeInTheDocument();
     expect(
@@ -418,6 +422,9 @@ describe('ReservationDetailPage', () => {
       'href',
       'tel:+4930123456',
     );
+    expect(
+      screen.getByRole('link', { name: /^Escribir a Anna Beispiel por WhatsApp/ }),
+    ).toHaveAttribute('href', 'https://wa.me/4930123456');
     expect(screen.getByText('Cumpleaños')).toBeInTheDocument();
     expect(screen.getByText('Ana Admin')).toBeInTheDocument();
     expect(screen.getByText('Hasta pronto')).toBeInTheDocument();

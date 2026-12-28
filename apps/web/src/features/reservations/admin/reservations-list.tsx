@@ -6,6 +6,7 @@ import { type Column, DataTable } from '@/components/admin/data-table';
 import { usePager, useUrlPager } from '@/components/admin/pager';
 import { Button } from '@/components/ui/button';
 import { formatDateShort, formatLocalTime, localIsoDate } from '@/features/reservations/dates';
+import { CustomerPhone } from './customer-phone';
 import { type ReservationListItem, useReservationPage } from './api';
 import { searchReservations } from './search-reservations';
 import { ReservationStatusBadge } from './status-badge';
@@ -63,8 +64,7 @@ export function ReservationsList({
     {
       key: 'phone',
       header: t('admin.reservations.columns.phone'),
-      className: 'tabular-nums',
-      cell: (item) => item.phone,
+      cell: (item) => <CustomerPhone name={item.name} phone={item.phone} />,
     },
     {
       key: 'status',

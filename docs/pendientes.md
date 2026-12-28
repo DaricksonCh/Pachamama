@@ -139,6 +139,7 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 - **Envases:** confirmar si alguna botella lleva Pfand (hay que mostrarlo aparte del precio, § 7 PAngV) y el registro LUCID (VerpackG).
 - **Accesibilidad (BFSG):** confirmar que el restaurante es microempresa; si no, falta la declaración de accesibilidad.
 - **WhatsApp Business:** confirmar que +49 1521 4982818 lo usa, aceptar su contrato de encargo (DPA) y fijar cuándo se borran los chats.
+- **WhatsApp a clientes de reservas:** el abogado debe confirmar la base legal de escribirles por WhatsApp (o pedir consentimiento) y el texto añadido en «Tischreservierungen».
 - **Privacidad:** el apartado «Shop und Bestellung per WhatsApp» es un borrador; falta la revisión legal, como en el resto de la página.
 - **Permisos de venta:** confirmar con el restaurante que puede vender vino y productos envasados para llevar.
 
