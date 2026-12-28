@@ -1,28 +1,28 @@
-# Inglés en la web pública: plan de implementación
+# Inglés en todo el proyecto: plan de implementación
 
 > **Para agentes:** ejecutar tarea a tarea con `subagent-driven-development` o `executing-plans`. Los pasos usan casillas (`- [ ]`). Este archivo se borra al cerrar la fase; lo duradero va al ADR 0020.
 
-**Objetivo:** que el visitante use toda la web pública en inglés (`/en`): páginas, carta, PDF, reserva y correos.
+**Objetivo:** que el inglés sea un idioma completo, igual que el alemán y el español, en BD, API, web pública, carta, PDF, reservas, correos y panel `/admin`.
 
 **Enfoque:** primero la BD y la API aceptan textos ingleses opcionales; después se quitan los «si no es alemán, español»; luego se cargan los textos, y `en` se activa al final, en un solo cambio. Hasta entonces la web funciona igual que hoy.
 
 **Stack:** el actual, sin dependencias nuevas.
 
-**Base:** análisis aprobado por el usuario el 2026-12-28. No hay documento de diseño aparte: las decisiones están aquí.
+**Base:** análisis del 2026-12-28 y petición del usuario del mismo día: el inglés tiene que quedar listo en todo lo que use idiomas. No hay documento de diseño aparte: las decisiones están aquí.
 
 ## Decisiones
 
-| Tema                 | Decisión                                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Panel `/admin`       | Sigue solo en `de`/`es`, pero permite editar la carta y los correos en inglés                                                  |
-| Carta sin traducir   | El inglés es opcional. Si falta, se muestra el alemán marcado con `lang="de"`                                                  |
-| Motivos de cierre    | **Sin inglés:** solo se ven en el panel, la API pública no los envía                                                           |
-| Variante de inglés   | Británico (`en-GB`), hora de 24 h, precio `€12.90`                                                                             |
-| Direcciones          | `/en`, `/en/menu`, `/en/story`, `/en/contact`, `/en/events`, `/en/shop`, `/en/legal-notice`, `/en/privacy`, `/en/reservations` |
-| Idioma por defecto   | Alemán, como ahora; `/` sigue llevando a `/de`                                                                                 |
-| Textos legales       | Traducción de cortesía; es vinculante la versión alemana                                                                       |
-| Historia provisional | El lorem ipsum se copia tal cual: `check:publish` debe seguir detectándolo                                                     |
-| Fuera de esta fase   | `hreflang`, sitemap y prerender (van con el SEO de M4), detección del idioma del navegador, traducir el panel                  |
+| Tema                 | Decisión                                                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel `/admin`       | También en inglés: interfaz completa (358 textos), selector y campos de carta, correos y cierres                                                                                        |
+| Carta sin traducir   | El inglés es opcional. Si falta, se muestra el alemán marcado con `lang="de"`                                                                                                           |
+| Motivos de cierre    | Con inglés opcional, como en los otros dos idiomas                                                                                                                                      |
+| Variante de inglés   | Británico (`en-GB`), hora de 24 h, precio `€12.90`                                                                                                                                      |
+| Direcciones          | `/en`, `/en/menu`, `/en/story`, `/en/contact`, `/en/events`, `/en/shop`, `/en/legal-notice`, `/en/privacy`, `/en/reservations`                                                          |
+| Idioma por defecto   | Alemán, como ahora; `/` sigue llevando a `/de`                                                                                                                                          |
+| Textos legales       | Traducción de cortesía; es vinculante la versión alemana                                                                                                                                |
+| Historia provisional | El lorem ipsum se copia tal cual: `check:publish` debe seguir detectándolo                                                                                                              |
+| Fuera de esta fase   | `hreflang`, sitemap y prerender (no existen hoy en ningún idioma; van con el SEO de M4) y detectar el idioma del navegador. El aviso interno de reserva nueva sigue en alemán, como hoy |
 
 ## Restricciones globales
 
@@ -34,7 +34,7 @@
 ## Casos de riesgo
 
 1. Un plato nuevo sin inglés: `/en/menu` y el PDF muestran el alemán, nunca un hueco (tareas 1 y 2).
-2. Pasar de `/en` a `/admin`: el panel se ve en alemán o en el idioma guardado, no a medias (tarea 3).
+2. Pasar de `/en` a `/admin`: el panel sale en el idioma guardado o, si no hay, en inglés; un plato, categoría o motivo sin inglés muestra el alemán (tareas 3 y 5).
 3. Buscar «chicken» en la carta encuentra el plato; buscar en alemán o español sigue funcionando (tarea 2).
 4. El personal decide una reserva hecha en inglés: correo, vista previa y asunto de reserva salen en inglés (tareas 1 y 5).
 5. Deshacer la migración con reservas en `en`: no falla ni borra reservas (tarea 1).
@@ -46,12 +46,12 @@
 **Archivos**
 
 - Crear: `apps/api/src/db/migrations/2026_12_28_001_english.ts`
-- Modificar: `db/migrations/index.ts`, `db/types.ts`, `modules/menu/menu.repository.ts`, `modules/menu/menu.service.ts` (en `apps/api/src/`), la ruta o controlador que recibe `altDe`/`altEs`, `modules/reservations/{emails,admin-reservations.service,settings.controller}.ts`; `packages/shared/src/menu/menu.schema.ts`; `apps/web/src/features/reservations/admin/settings-api.ts` (acepta plantillas `en`; si no, la pantalla fallaría al recibir 12)
+- Modificar: `db/migrations/index.ts`, `db/types.ts`, `modules/menu/menu.repository.ts`, `modules/menu/menu.service.ts` (en `apps/api/src/`), la ruta o controlador que recibe `altDe`/`altEs`, `modules/reservations/{emails,admin-reservations.service,settings.controller,settings.repository}.ts`; `packages/shared/src/reservations/reservation.schema.ts` (`reasonEn`); `packages/shared/src/menu/menu.schema.ts`; `apps/web/src/features/reservations/admin/settings-api.ts` (acepta plantillas `en`; si no, la pantalla fallaría al recibir 12)
 - Tests: `migrations.test.ts`, `menu.admin.test.ts`, `public-menu.test.ts`, `images.test.ts`, `menu.schema.test.ts`
 
 **Produce**
 
-- Columnas `NULL`: `menu_categories.name_en varchar(80)`, `description_en varchar(500)`; `dishes.name_en varchar(120)`, `description_en varchar(1000)`, `image_alt_en varchar(200)`. Mismos tipos que las columnas `_es`.
+- Columnas `NULL`: `menu_categories.name_en varchar(80)`, `description_en varchar(500)`; `dishes.name_en varchar(120)`, `description_en varchar(1000)`, `image_alt_en varchar(200)`; `closures.reason_en varchar(200)`. Mismos tipos que las columnas `_es`.
 - `reservations.lang` y `reservation_message_templates.lang`: `enum('de','es','en') NOT NULL`.
 - En `packages/shared/src/i18n/localized-text.ts` (nuevo, exportado en `index.ts`): `CONTENT_LANGUAGES = ['de', 'es', 'en'] as const`, `type ContentLanguage` e `INTL_LOCALES: Record<ContentLanguage, string>` (`de-DE`, `es-ES`, `en-GB`).
 - `ReservationLang = ContentLanguage`. Correos y plantillas aceptan ya `en`; el formulario público lo rechaza hasta la tarea 5.
@@ -65,6 +65,7 @@
   - con una reserva y las plantillas en `en`, `down` deja la reserva con `lang = 'de'`, borra las plantillas `en` y no pierde ninguna reserva;
   - alta de plato sin `nameEn` → 201 y `nameEn: null`; con `nameEn: ' Beef stew '` → `'Beef stew'`; con 121 caracteres → 400;
   - `GET` público devuelve `nameEn`, `descriptionEn` e `image.altEn`; `?q=` del panel también busca en `nameEn`;
+  - un cierre se guarda y se lista con `reasonEn`, y también sin él;
   - `PUT` de la plantilla `confirmed`/`en` → 200; el correo de una reserva `en` lleva etiquetas inglesas, fecha `en-GB` y hora de 24 h.
 - [ ] Escribir la migración. `down`, en este orden: `UPDATE reservations SET lang='de' WHERE lang='en'`, borrar plantillas `en`, reducir los `enum`, quitar columnas.
 - [ ] Insertar las plantillas con este texto:
@@ -114,21 +115,21 @@ Solo el inglés recurre al alemán si está vacío; `de` y `es` devuelven lo suy
 
 **Archivos**
 
-- Modificar en `packages/shared/src/i18n/languages.ts`: `ADMIN_LANGUAGES = ['de', 'es'] as const` y `type AdminLanguage`
-- Modificar en `apps/web/src/`: `components/language-menu.tsx` (recibe `languages`), `features/admin/{admin-language.tsx,use-admin-language.ts}`, `features/menu/{dish-form,category-form}.tsx`, `features/menu/api.ts`, `pages/admin/menu/dishes-page.tsx`, `features/reservations/admin/templates-form.tsx`, sección `admin` de los `common.json` de/es
-- Tests: los `*.test.tsx` contiguos y `use-admin-language.test.tsx` (nuevo)
+- Modificar en `apps/web/src/`: `features/menu/{dish-form,category-form}.tsx`, `features/menu/api.ts`, `pages/admin/menu/dishes-page.tsx`, `pages/admin/menu/{categories,category-form,dish-form}-page.tsx`, `features/menu/{allergen-picker,dish-filters}.tsx`, `features/reservations/admin/{templates-form,closures-list}.tsx`, sección `admin` de los `common.json` de/es
+- Tests: los `*.test.tsx` contiguos
 
 **Pasos**
 
 - [ ] Tests que fallan:
-  - con i18n en `en` y nada guardado, el panel pasa a `de`; con `es` guardado, a `es`; un `en` guardado se ignora;
-  - el selector del panel ofrece solo Deutsch y Español;
+  - con el panel en `en`, un plato, una categoría o un cierre sin inglés muestra el texto alemán;
+  - el formulario de cierres envía `reasonEn` si se rellena y funciona sin él;
   - los formularios guardan con el inglés vacío y envían `nameEn`, `descriptionEn` y `altEn` cuando se rellenan;
-  - un plato con `nameEn: null` muestra «Sin inglés» / «Ohne Englisch» en el listado, y uno traducido no;
+  - un plato con `nameEn: null` muestra «Sin inglés» / «Ohne Englisch» / «No English» en el listado, y uno traducido no;
   - la pantalla de plantillas muestra 12 textos (4 × 3) y guarda uno en `en`.
-- [ ] Implementar. Los campos ingleses van después de los españoles, sin marca de obligatorio y con la ayuda «Si lo deja vacío, se mostrará el texto alemán».
+- [ ] Sustituir todos los `i18n.language === 'es'` del panel por `localizedText`; los precios y las fechas usan `INTL_LOCALES`. Motivos de cierre: los tres textos son opcionales, así que en inglés se busca `en`, luego `de` y luego `es`.
+- [ ] Implementar los campos. Los campos ingleses van después de los españoles, sin marca de obligatorio y con la ayuda «Si lo deja vacío, se mostrará el texto alemán».
 - [ ] El enlace al PDF del panel sigue en el idioma del panel.
-- [ ] Tests de `web` en verde. Commit: `feat(web): edit English menu and email texts in the panel`
+- [ ] Tests de `web` en verde. Commit: `feat(web): edit English menu, email and closure texts in the panel`
 
 ### Tarea 4: traducciones
 
@@ -142,14 +143,15 @@ Solo el inglés recurre al alemán si está vacío; `de` y `es` devuelven lo suy
 **Pasos**
 
 - [ ] Tests que fallan:
-  - `en` tiene las mismas claves que `de` salvo `admin`, y las mismas variables `{{…}}` en cada texto; `es` tiene las mismas claves que `de`;
+  - `en` tiene las mismas claves que `de`, incluida `admin`, y las mismas variables `{{…}}` en cada texto; `es` tiene las mismas claves que `de`;
   - los 50 platos y las 7 categorías del seed tienen `nameEn`, y tiene `descriptionEn` todo el que tiene `descriptionDe`;
   - `fillEnglishMenu` empareja por `nameDe`, rellena solo lo que está en `null`, no pisa un texto del personal, no cambia nada en una segunda ejecución y devuelve los platos sin pareja.
 - [ ] Traducir desde el alemán, con el español como contraste. Los platos conservan su nombre peruano y la descripción los explica. Usar el inglés de `material/menu/menu.pdf` solo como referencia: contiene errores («chocolate» por «choclo»).
+- [ ] Traducir la sección `admin` completa, con los mismos términos en botones, estados y avisos.
 - [ ] No añadir ni quitar ingredientes o alérgenos respecto al alemán. Las dudas se apuntan en `docs/pendientes.md`.
 - [ ] Traducir Impressum y privacidad sin cambiar su contenido, con la nota de cortesía. La autoridad de control conserva su nombre alemán.
 - [ ] Ejecutar `--fill-en` en local y revisar `unmatched`.
-- [ ] Commit: `feat: add English texts for the site and the menu`
+- [ ] Commit: `feat: add English texts for the site, the panel and the menu`
 
 **Parada:** enviar al usuario la carta alemán/inglés en una tabla para que la revise el restaurante. No bloquea la tarea 5, pero sí la publicación.
 
@@ -158,7 +160,7 @@ Solo el inglés recurre al alemán si está vacío; `de` y `es` devuelven lo suy
 **Archivos**
 
 - Modificar en `packages/shared/src/`: `i18n/languages.ts` (`['de', 'es', 'en']`), `i18n/localized-text.ts`, `site/public-routes.ts`, `menu/allergens.ts`, `restaurant/restaurant-info.ts`
-- Modificar en `apps/web/src/`: `i18n.ts`, `components/{flag-icon,language-menu,language-switcher}.tsx`, `components/public/site-header.tsx`, `language.en` en los `common.json`
+- Modificar en `apps/web/src/`: `i18n.ts`, `components/{flag-icon,language-menu,language-switcher}.tsx`, `components/public/site-header.tsx`, `language.en` en los `common.json`. En el panel, el selector y `use-admin-language.ts` ya leen `SUPPORTED_LANGUAGES`: basta con comprobarlo
 - Modificar en `apps/api/`: `src/modules/menu/pdf/labels.ts`, `scripts/publish-check.ts`
 - Tests: los contiguos y `apps/web/e2e/{language-helpers,accessibility,navigation,public-menu,public-pages,reservations}*`
 
@@ -174,20 +176,21 @@ Solo el inglés recurre al alemán si está vacío; `de` y `es` devuelven lo suy
 - [ ] Tests que fallan:
   - `publicPath('menu', 'en')` → `/en/menu`; `pageFromSlug('legal-notice', 'en')` → `'imprint'`;
   - desde `/de/speisekarte#ceviches`, English lleva a `/en/menu#ceviches`;
+  - el selector del panel ofrece los tres idiomas; el elegido se recuerda y cambia `<html lang>`; al entrar desde `/en` sin idioma guardado, el panel sale en inglés;
   - `/en/privacy` muestra la nota de cortesía;
   - `POST /reservations` con `lang: 'en'` → 201 y correo en inglés; la vista previa de la decisión también sale en inglés;
   - `/api/v1/menu/pdf?lang=en`: 200, nombre de archivo inglés y, con un plato sin inglés, su texto alemán.
 - [ ] Activar `en`, sustituir `ContentLanguage` y `CONTENT_LANGUAGES` por `Language` y `SUPPORTED_LANGUAGES` y completar los `Record<Language, …>` que señale TypeScript.
 - [ ] Borrar lo que queda sin uso: `showUpcoming`, `available`, `site.language.*` y sus tests.
 - [ ] `publish-check` recorre `SUPPORTED_LANGUAGES` y **todos** los JSON (hoy solo lee `common.json`).
-- [ ] Añadir `en` a los bucles e2e de accesibilidad, páginas, carta y reserva; `switchLanguage` admite `English` y el nombre `Language:` del botón.
-- [ ] Ver en el navegador, a 375 px y en escritorio: `/en`, `/en/menu`, `/en/contact`, `/en/reservations` y el PDF. Ningún texto cortado ni en otro idioma por error.
-- [ ] Commit: `feat: launch English on the public site`
+- [ ] Añadir `en` a los bucles e2e de accesibilidad, páginas, carta y reserva, y una prueba del panel en inglés (entrar, editar un plato y ver una reserva); `switchLanguage` admite `English` y el nombre `Language:` del botón.
+- [ ] Ver en el navegador, a 375 px y en escritorio: `/en`, `/en/menu`, `/en/contact`, `/en/reservations`, el PDF y el panel en inglés (carta, reservas y ajustes). Ningún texto cortado ni en otro idioma por error.
+- [ ] Commit: `feat: launch English across the site and the panel`
 
 ### Tarea 6: cierre
 
-- [ ] ADR `docs/decisions/0020-english-public-site.md` con la tabla de decisiones, y su línea en el `README.md` de esa carpeta.
-- [ ] Actualizar `AGENTS.md` (idiomas), `docs/{architecture,api,domain-flows,design,testing,security-privacy}.md`, `docs/roadmap.md` y `docs/pendientes.md`. En este último: quitar «Textos en inglés» y añadir la revisión del restaurante y la legal.
+- [ ] ADR `docs/decisions/0020-english-language.md` con la tabla de decisiones, y su línea en el `README.md` de esa carpeta.
+- [ ] Actualizar `AGENTS.md` (idiomas y «de/es»), `.claude/skills/web-feature` (i18n), `docs/{architecture,api,domain-flows,design,testing,security-privacy}.md`, `docs/roadmap.md` y `docs/pendientes.md`. En este último: quitar «Textos en inglés» y añadir la revisión del restaurante y la legal.
 - [ ] Anotar para M4: copia de la BD antes de migrar.
 - [ ] E2e afectados, `typecheck`, tests de los tres paquetes, `db:check` y `format:check` en verde.
 - [ ] `security-privacy-reviewer` (formulario de reserva y páginas legales) y `code-reviewer` sobre la rama. Borrar este plan.
