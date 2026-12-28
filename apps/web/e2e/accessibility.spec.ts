@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 /** Normas que exige la ley alemana (BFSG / EN 301 549 ≈ WCAG 2.1 AA) y WCAG 2.2 AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-for (const lang of ['de', 'es'] as const) {
+for (const lang of ['de', 'es', 'en'] as const) {
   test(`/${lang} no tiene infracciones de accesibilidad WCAG 2.2 AA`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/${lang}`);
@@ -16,7 +16,7 @@ for (const lang of ['de', 'es'] as const) {
   });
 }
 
-for (const path of ['/de/speisekarte', '/es/carta']) {
+for (const path of ['/de/speisekarte', '/es/carta', '/en/menu']) {
   test(`${path} no tiene infracciones de accesibilidad WCAG 2.2 AA`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
@@ -33,12 +33,16 @@ for (const path of ['/de/speisekarte', '/es/carta']) {
 for (const path of [
   '/de/geschichte',
   '/es/historia',
+  '/en/story',
   '/de/kontakt',
   '/es/contacto',
+  '/en/contact',
   '/de/impressum',
   '/es/aviso-legal',
+  '/en/legal-notice',
   '/de/datenschutz',
   '/es/privacidad',
+  '/en/privacy',
 ]) {
   test(`${path} no tiene infracciones de accesibilidad WCAG 2.2 AA`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

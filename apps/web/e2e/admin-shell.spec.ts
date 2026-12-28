@@ -59,7 +59,7 @@ test.describe('panel /admin: navegación lateral e inicio', () => {
     await expect(page).toHaveURL(/\/admin\/menu\/categories$/);
   });
 
-  test('el inicio cumple WCAG 2.2 AA (de y es)', async ({ page }) => {
+  test('el inicio cumple WCAG 2.2 AA (de, es y en)', async ({ page }) => {
     await signIn(page);
     await expect(page.getByRole('region', { name: 'Übersicht der Speisekarte' })).toHaveAttribute(
       'aria-busy',
@@ -77,6 +77,16 @@ test.describe('panel /admin: navegación lateral e inicio', () => {
 
     const es = await axeViolations(page);
     expect(es).toEqual([]);
+
+    await switchLanguage(page, 'English');
+    await expect(page.getByRole('region', { name: 'Menu summary' })).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    const en = await axeViolations(page);
+    expect(en).toEqual([]);
   });
 
   test('el login vuelve a la sección pedida', async ({ page }) => {
