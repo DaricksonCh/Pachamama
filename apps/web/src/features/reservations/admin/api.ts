@@ -40,7 +40,6 @@ const reservationSchema = z.object({
 });
 
 const listItemSchema = reservationSchema.extend({ lastEmailFailed: z.boolean() });
-export type AdminReservationItem = z.infer<typeof listItemSchema>;
 
 const eventSchema = z.object({
   id: z.number(),
@@ -52,7 +51,6 @@ const eventSchema = z.object({
   emailStatus: emailStatusSchema.nullable(),
   createdAt: z.string(),
 });
-export type ReservationEvent = z.infer<typeof eventSchema>;
 
 const detailSchema = reservationSchema.extend({ events: z.array(eventSchema) });
 export type AdminReservationDetail = z.infer<typeof detailSchema>;

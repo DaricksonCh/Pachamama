@@ -103,5 +103,3 @@ export function createMenuController(service: MenuService) {
     removeDishImage,
   };
 }
-
-export type MenuController = ReturnType<typeof createMenuController>;

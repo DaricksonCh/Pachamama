@@ -1,10 +1,12 @@
 import type { Language, PublicMenu } from '@pachamama/shared';
-import { categoryAnchor } from './menu-bands';
 
 export type MenuCategory = PublicMenu['categories'][number];
 export type MenuDish = MenuCategory['dishes'][number];
 export type MenuGroup = 'food' | 'drinks';
 export type DietFilter = 'all' | 'vegan' | 'vegetarian';
+
+/** Id of a category section (link target of the side menu). */
+const categoryAnchor = (id: number) => `category-${id}`;
 
 /** Id of the allergen legend block (last link of the side menu). */
 export const ALLERGENS_ANCHOR = 'menu-allergens';

@@ -77,7 +77,6 @@ export const dishUpdateSchema = dishInputSchema.partial().extend({
 export type DishUpdate = z.infer<typeof dishUpdateSchema>;
 
 export const imageAltSchema = z.object({ altDe: altText, altEs: altText });
-export type ImageAltInput = z.infer<typeof imageAltSchema>;
 
 export const reorderSchema = z.object({
   ids: z
@@ -86,7 +85,6 @@ export const reorderSchema = z.object({
     .max(500)
     .refine((ids) => new Set(ids).size === ids.length),
 });
-export type ReorderInput = z.infer<typeof reorderSchema>;
 
 /* ---------- Respuestas de la API (las fechas viajan como texto ISO en JSON) ---------- */
 
