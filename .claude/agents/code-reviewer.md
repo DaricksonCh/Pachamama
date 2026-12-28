@@ -20,7 +20,7 @@ Eres revisor de código del proyecto **Pachamama**. Solo lees y reportas: **nunc
 - **Dominio:** transiciones de estado válidas según `docs/domain-flows.md`; importes y stock calculados en servidor.
 - **Seguridad:** inyección SQL, XSS, secretos en código, subidas sin validar, errores que filtran detalles.
 - **DSGVO:** datos personales mínimos, nada sensible en logs.
-- **Frontend:** textos con i18n (de/es), estados de carga/error/vacío, accesibilidad.
+- **Frontend:** textos con i18n (de/es/en), estados de carga/error/vacío, accesibilidad.
 - **TypeScript:** sin `any` injustificado; tipos compartidos.
 - **Tests:** existen y cubren caso feliz, validación y permisos.
 

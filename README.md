@@ -2,7 +2,7 @@
 
 Web del restaurante **Pachamama** — comida peruana.
 
-Sitio público (menú, historia, noticias, multimedia) con reservas, pedidos para recoger y tienda, más un panel de administración para el personal. Idiomas: alemán y español.
+Sitio público (menú, historia, noticias, multimedia) con reservas, pedidos para recoger y tienda, más un panel de administración para el personal. Idiomas: alemán, español e inglés.
 
 ## Stack
 

@@ -73,7 +73,7 @@ Las reservas se anonimizan tras la fecha de la reserva: 90 días por defecto (`R
 
 - **Impressum** (aviso legal, obligatorio en Alemania/Austria).
 - **Datenschutzerklärung** (política de privacidad).
-- Ambas en alemán y español, accesibles desde todas las páginas (pie de página).
+- Ambas en alemán, español e inglés (español e inglés: traducción de cortesía, la versión alemana es la vinculante), accesibles desde todas las páginas (pie de página).
 
 ## Revisión
 

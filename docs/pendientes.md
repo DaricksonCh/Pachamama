@@ -52,11 +52,13 @@ Leyenda: ⏳ pendiente · ✅ confirmado
 
 ## Contenidos
 
-| Contenido                     | Situación                                       | Estado |
-| ----------------------------- | ----------------------------------------------- | ------ |
-| Historia del restaurante      | Texto de relleno (lorem ipsum)                  | ⏳     |
-| Inicio: Historia y Cocina     | Texto de relleno (lorem ipsum, ADR 0015)        | ⏳     |
-| Textos en español de la carta | Traducidos del alemán/inglés por la IA; revisar | ⏳     |
+| Contenido                                      | Situación                                                                | Estado |
+| ---------------------------------------------- | ------------------------------------------------------------------------ | ------ |
+| Historia del restaurante                       | Texto de relleno (lorem ipsum)                                           | ⏳     |
+| Inicio: Historia y Cocina                      | Texto de relleno (lorem ipsum, ADR 0015)                                 | ⏳     |
+| Textos en español de la carta                  | Traducidos del alemán/inglés por la IA; revisar                          | ⏳     |
+| Textos en inglés (web, carta, correos y panel) | Traducidos del alemán por la IA (ADR 0020); revisar, sobre todo la carta | ⏳     |
+| Textos legales en español e inglés             | Traducciones de cortesía; revisarlas con la versión alemana              | ⏳     |
 
 ## Carta (del PDF `material/menu/menu.pdf`)
 
@@ -125,7 +127,6 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 - Precios de la tienda (bloque de Inicio y página Shop): provisionales.
 - Nombres de la familia en la Inicio: confirmar con el restaurante.
 - Separación comida/bebida en la carta: hoy por palabras clave; lo robusto sería una columna `kind` en la BD.
-- Textos en inglés (EN está desactivado en el selector): traducir y revisar antes de activarlo.
 
 ## Publicación (M4): hosting y correo (propuesto el 2026-12-10)
 

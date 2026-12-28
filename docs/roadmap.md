@@ -87,6 +87,7 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 
 - nginx: CSP y HSTS para la SPA y `/admin`, `/uploads` servido bajo el mismo origen que la web (helmet pone `Cross-Origin-Resource-Policy: same-origin`), `client_max_body_size` ≈ 11 MB, reenviar `Origin` y `Sec-Fetch-*` (CSRF).
 - `UPLOADS_DIR` absoluto, fuera del repo, permisos 0750 y dentro de las copias de seguridad. Ejecutar `npm run db:seed:menu` en el servidor con las fotos y reiniciar la API.
+- Copia de seguridad de la BD antes de `npm run db:migrate`. Si la carta ya estaba cargada sin inglés: `npm run db:seed:menu -- --fill-en` y reiniciar la API.
 - `npm audit --omit=dev` (sharp, multer, @react-pdf) y test de humo del build (`dist/assets` con fuentes y logo).
 - Resolver los platos provisionales de [`pendientes.md`](pendientes.md) (alérgenos, precios dudosos, Chaufa "vegano" con salsa de ostión).
 
@@ -128,3 +129,4 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | 2026-11-24 | PDF de la carta «El recetario» (ADR 0017).                                                                                                                                                                                 |
 | 2026-12-10 | Inicio y Carta rediseñadas desde Figma, Events y Shop «próximamente» (ADR 0019) y carga progresiva (ADR 0018).                                                                                                             |
 | 2026-12-28 | Limpieza: `AGENTS.md` reducido, `docs/design.md`, documentos obsoletos y código sin uso fuera.                                                                                                                             |
+| 2026-12-28 | Inglés como tercer idioma en web, reservas, correos, PDF, BD y panel (ADR 0020).                                                                                                                                           |

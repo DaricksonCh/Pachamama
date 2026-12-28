@@ -29,7 +29,7 @@ Navegador ──► apps/web (React + Vite, SPA)
 - **TanStack Query** para datos del servidor (caché, reintentos, invalidación).
 - **react-hook-form** + `zodResolver` con schemas de `shared`.
 - **Tailwind CSS + shadcn/ui** para la interfaz; diseño responsive mobile-first.
-- **react-i18next**: `de` (por defecto) y `es`; rutas con prefijo de idioma (`/de/...`, `/es/...`).
+- **react-i18next**: `de` (por defecto), `es` y `en`; rutas con prefijo de idioma (`/de/...`, `/es/...`, `/en/...`). Los textos en inglés de la BD (`*_en`) son opcionales: si faltan se muestra el alemán marcado con `lang="de"` (ADR 0020).
 - SEO: al ser SPA, las páginas públicas se **prerenderizan** (herramienta por decidir en M4).
 
 ## Backend (`apps/api`)
@@ -48,17 +48,17 @@ Navegador ──► apps/web (React + Vite, SPA)
 
 **Hechos** (`apps/api/src/modules/`): `health`, `menu`, `reservations` (incluye horario, cierres y ajustes) y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders`, `shop` y `media`. La autenticación está en `apps/api/src/auth/`.
 
-| Módulo                      | Público                                    | Admin                                                                                                              |
-| --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Horario (en `reservations`) | Ver horario y cierres                      | Editar                                                                                                             |
-| `menu`                      | Ver carta + PDF (de/es, `no-cache` + ETag) | Categorías y platos (archivar en vez de borrar), orden, fotos (`UPLOADS_DIR`, sharp → WebP sin metadatos), resumen |
-| `news`                      | Ver noticias/avisos                        | CRUD                                                                                                               |
-| `reservations`              | Crear reserva                              | Listar, confirmar, rechazar, cerrar                                                                                |
-| `food-orders`               | Crear pedido                               | Listar y cambiar estado                                                                                            |
-| `shop`                      | Ver productos, comprar                     | CRUD productos, stock, pedidos                                                                                     |
-| `media`                     | Ver galería                                | Subir/borrar                                                                                                       |
-| `auth`                      | — (login)                                  | Better Auth                                                                                                        |
-| `staff`                     | —                                          | Alta/baja de usuarios y roles (solo `admin`)                                                                       |
+| Módulo                      | Público                                       | Admin                                                                                                              |
+| --------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Horario (en `reservations`) | Ver horario y cierres                         | Editar                                                                                                             |
+| `menu`                      | Ver carta + PDF (de/es/en, `no-cache` + ETag) | Categorías y platos (archivar en vez de borrar), orden, fotos (`UPLOADS_DIR`, sharp → WebP sin metadatos), resumen |
+| `news`                      | Ver noticias/avisos                           | CRUD                                                                                                               |
+| `reservations`              | Crear reserva                                 | Listar, confirmar, rechazar, cerrar                                                                                |
+| `food-orders`               | Crear pedido                                  | Listar y cambiar estado                                                                                            |
+| `shop`                      | Ver productos, comprar                        | CRUD productos, stock, pedidos                                                                                     |
+| `media`                     | Ver galería                                   | Subir/borrar                                                                                                       |
+| `auth`                      | — (login)                                     | Better Auth                                                                                                        |
+| `staff`                     | —                                             | Alta/baja de usuarios y roles (solo `admin`)                                                                       |
 
 ## Autenticación (Better Auth)
 

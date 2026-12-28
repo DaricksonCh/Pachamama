@@ -30,7 +30,7 @@ Decidido por el usuario el 2026-11-23 (amplía el ADR 0013). Toda vista pública
 **Límites (no negociables)**
 
 - `prefers-reduced-motion` se respeta: con él activado, todo se ve sin animar. El contenido también se ve sin JavaScript de animación.
-- Nada avanza solo (WCAG 2.2.2), el contraste es AA, se diseña primero para móvil y todos los textos llevan i18n de/es.
+- Nada avanza solo (WCAG 2.2.2), el contraste es AA, se diseña primero para móvil y todos los textos llevan i18n de/es/en.
 - Nada de librerías de animación pesadas sin ADR.
 
 ## Cómo diseñar un PDF o impreso (carta, folletos…)
@@ -42,4 +42,4 @@ Decidido por el usuario el 2026-11-24. Se sigue el **mismo proceso** que en las 
 - **Identidad sin calco:** se puede partir de la web (bandas de la manta, ADR 0016), pero el PDF es un objeto de papel: se diseña para leerse impreso y en el móvil, no se copia la página.
 - **La carta lleva fotos de los platos** (decidido el 2026-11-24): cada foto con su hueco fijo en la maquetación (nunca se montan unas sobre otras) y con la resolución justa para su hueco (miniaturas de ~400 px, fotos grandes de ~800 px, en JPEG) para que el PDF pese poco.
 - **Lo que react-pdf permite:** solo flexbox y posición absoluta (sin CSS grid, sin `clip-path`, sin filtros), SVG propio para los adornos y fuentes locales incrustadas (incluida la manuscrita si se usa). Nada se diseña que no se pueda generar.
-- **Imprimible:** contraste AA, texto mínimo de 8 pt, márgenes seguros de impresión y ningún dato que dependa del color (alérgenos y dieta también con letra o texto). Todo en alemán y español.
+- **Imprimible:** contraste AA, texto mínimo de 8 pt, márgenes seguros de impresión y ningún dato que dependa del color (alérgenos y dieta también con letra o texto). Todo en alemán, español e inglés.

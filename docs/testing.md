@@ -30,8 +30,8 @@
 
 Cada flujo de negocio tiene un test e2e del **camino feliz** y de los **errores principales**, en escritorio y móvil:
 
-- Navegación e idioma (de/es, redirecciones) ✅ ya existe.
-- Reservas ✅ (`reservations.spec.ts`): asistente de 4 pasos en de y es con axe en cada paso y en la vista de éxito, flujo solo con teclado, regresión de errores al pasar de la hora a los datos, confirmación en el panel con mensaje editado (axe en lista, ficha y diálogo), permisos del personal y botón «Reservar» de la cabecera. Fecha elegida dinámicamente; `useOwnIp` evita el límite de 5 por 10 min.
+- Navegación e idioma (de/es/en, redirecciones) ✅ ya existe.
+- Reservas ✅ (`reservations.spec.ts`): asistente de 4 pasos en de, es y en con axe en cada paso y en la vista de éxito, flujo solo con teclado, regresión de errores al pasar de la hora a los datos, confirmación en el panel con mensaje editado (axe en lista, ficha y diálogo), permisos del personal y botón «Reservar» de la cabecera. Fecha elegida dinámicamente; `useOwnIp` evita el límite de 5 por 10 min.
 - Fase 3+: login admin ✅, panel de la carta ✅ (`admin-shell`, `admin-categories`, `admin-dishes`: navegación, crear/editar/ordenar/archivar/restaurar, foto, permisos del staff, axe), pedido para recoger, compra en tienda.
 - Sin errores en la consola del navegador durante el flujo.
 
@@ -44,7 +44,7 @@ Toda vista que cargue datos prueba sus **cuatro estados**: cargando, con datos, 
 - Error: mensaje comprensible y traducido, nunca un error técnico.
 - Datos inválidos de la API: se rechazan (Zod) y se muestra el estado de error.
 - En e2e, la latencia se simula con `page.route()` (ejemplo en `e2e/admin-login.spec.ts`; la Carta pública de M2 tendrá los suyos).
-- Web pública: cada página nueva entra en `e2e/accessibility.spec.ts` (axe, de y es) y `e2e/navigation.spec.ts` comprueba que no hay peticiones a dominios externos.
+- Web pública: cada página nueva entra en `e2e/accessibility.spec.ts` (axe, de, es y en) y `e2e/navigation.spec.ts` comprueba que no hay peticiones a dominios externos.
 
 ### Seguridad de formularios
 
@@ -80,7 +80,7 @@ Por endpoint: caso feliz, validación (400), no encontrado (404), permisos (401/
 
 ### Frontend
 
-- Textos visibles con i18n en `de` y `es` (nunca texto fijo).
+- Textos visibles con i18n en `de`, `es` y `en` (nunca texto fijo); `locales.test.ts` exige las mismas claves y variables en los tres.
 - Accesibilidad **WCAG 2.2 AA** con axe en cada página nueva (la ley alemana BFSG lo exige) ✅ ya existe para inicio.
 - Navegable solo con teclado y con foco visible.
 - Responsive: los e2e corren en escritorio y móvil.
