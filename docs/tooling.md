@@ -77,6 +77,16 @@ Criterio de selección: fuente oficial (Anthropic, el fabricante de la herramien
 | typescript-lsp    | Anthropic | Pendiente                                  |
 | Security Guidance | Anthropic | Pendiente                                  |
 
+## MCP (Model Context Protocol)
+
+**Servidores activos: ninguno.** Se activan cuando una fase los necesite y se anotan aquí.
+
+- **Dónde se configuran:** Claude Code en `.mcp.json` (en el repo, sin secretos); Cursor en `.cursor/mcp.json` (ignorado por git, mismo formato: copiar desde `.mcp.json`); Codex CLI en `~/.codex/config.toml`, sección `[mcp_servers.<nombre>]`.
+- **Nunca** poner tokens ni contraseñas en `.mcp.json`: usar variables de entorno (`${VARIABLE}`).
+- Servidores de base de datos, siempre con un **usuario MySQL de solo lectura**.
+- Antes de añadir uno, verificar que el paquete es oficial o de confianza.
+- **Candidatos:** Playwright MCP (probar la UI), MySQL de solo lectura (`benborla/mcp-server-mysql`), shadcn (`npx shadcn@latest mcp`) y GitHub MCP (innecesario con `gh`).
+
 ## Otros programas
 
 | Programa          | Estado                  |
@@ -85,13 +95,6 @@ Criterio de selección: fuente oficial (Anthropic, el fabricante de la herramien
 | Mailpit           | Solo desarrollo local   |
 
 **Mailpit** (servidor SMTP de pruebas que captura los correos sin enviarlos): SMTP en el puerto **1025**, interfaz web en http://localhost:8025. Se instala a mano desde las releases oficiales de GitHub (`axllent/mailpit`); no es una dependencia del proyecto y nunca se usa en producción.
-
-## Opcionales
-
-| Herramienta                                          | Condición                                      |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| shadcn MCP (`npx shadcn@latest mcp`)                 | Si se usa shadcn/ui                            |
-| MySQL MCP (comunitario, `benborla/mcp-server-mysql`) | Fase 3, solo con usuario MySQL de solo lectura |
 
 ## Reinstalar en otra máquina
 

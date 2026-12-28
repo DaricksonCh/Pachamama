@@ -1,7 +1,7 @@
 # 0015 — Inicio por bloques: el nombre, la historia, la cocina y la visita con horario vivo
 
 - **Fecha:** 2026-11-23
-- **Estado:** Aceptada (aplica ADR 0013 a Inicio; amplía ADR 0014)
+- **Estado:** Reemplazada en parte por [0019](0019-figma-home-and-menu.md): los bloques de Inicio; el horario vivo sigue vigente. Antes: Aceptada (aplica ADR 0013 a Inicio; amplía ADR 0014)
 
 ## Contexto
 
