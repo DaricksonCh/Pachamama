@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import {
   type AdminEvent,
+  type AdminEventListQuery,
   type EventInput,
   type EventUpdate,
+  type PageQuery,
   type PublicEvent,
   toRestaurantLocal,
 } from '@pachamama/shared';
 import sharp from 'sharp';
 import { AppError } from '../../lib/app-error';
+import { mapPage, type Page } from '../../lib/fetch-page';
 import { processImage } from '../../lib/images/image-processor';
 import type { ImageStorage } from '../../lib/images/image-storage';
 import { logger } from '../../lib/logger';
@@ -87,8 +90,8 @@ export function createEventsService(repo: EventsRepository, storage: ImageStorag
       return (await repo.listPublic(toDate(today()))).map(toPublicEvent);
     },
 
-    async list(): Promise<AdminEvent[]> {
-      return (await repo.list()).map(toAdminEvent);
+    async list(filters: AdminEventListQuery, page: PageQuery): Promise<Page<AdminEvent>> {
+      return mapPage(await repo.list(filters, toDate(today()), page), toAdminEvent);
     },
 
     async get(id: number): Promise<AdminEvent> {

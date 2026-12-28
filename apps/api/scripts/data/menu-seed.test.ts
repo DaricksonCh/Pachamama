@@ -120,18 +120,18 @@ describe('seedMenu (BD de tests)', () => {
     const first = await seedMenu(service, {});
     expect(first).toEqual({ created: true, dishes: totalDishes, photos: 0 });
 
-    const categories = await service.listCategories();
+    const { data: categories } = await service.listCategories();
     expect(categories.map((c) => c.nameDe)).toEqual(MENU_SEED.map((g) => g.category.nameDe));
     expect(categories.map((c) => c.dishCount)).toEqual(MENU_SEED.map((g) => g.dishes.length));
 
-    const dishes = await service.listDishes({});
+    const { data: dishes } = await service.listDishes({});
     expect(dishes).toHaveLength(totalDishes);
     const tiradito = dishes.find((d) => d.nameDe === 'Tiradito');
     expect(tiradito).toMatchObject({ price: 13, isProvisional: true, status: 'visible' });
 
     const second = await seedMenu(service, {});
     expect(second).toEqual({ created: false, dishes: 0, photos: 0 });
-    expect(await service.listDishes({})).toHaveLength(totalDishes);
+    expect((await service.listDishes({})).data).toHaveLength(totalDishes);
   });
 
   it('procesa las fotos del mapa que existan en la carpeta (por el servicio de imágenes)', async () => {
@@ -148,7 +148,7 @@ describe('seedMenu (BD de tests)', () => {
     const result = await seedMenu(service, { photosDir });
     expect(result).toEqual({ created: true, dishes: totalDishes, photos: 1 });
 
-    const dish = (await service.listDishes({})).find((d) => d.nameDe === photo.dish);
+    const dish = (await service.listDishes({})).data.find((d) => d.nameDe === photo.dish);
     expect(dish?.imageUrl).not.toBeNull();
     expect(dish).toMatchObject({ imageAltDe: photo.altDe, imageAltEs: photo.altEs });
   });
@@ -172,10 +172,10 @@ describe('fillEnglishMenu (BD de tests)', () => {
   it('rellena solo lo que falta, no pisa textos del panel y se puede repetir', async () => {
     const service = makeService();
     await seedMenu(service, {});
-    const before = await service.listDishes({});
+    const { data: before } = await service.listDishes({});
     const byName = (name: string) => before.find((d) => d.nameDe === name)!;
     // Carta anterior al inglés, con un plato ya traducido y otro con el alemán editado en el panel.
-    for (const category of await service.listCategories()) {
+    for (const category of (await service.listCategories()).data) {
       await service.updateCategory(category.id, { nameEn: null });
     }
     for (const dish of before) {
@@ -212,14 +212,14 @@ describe('fillEnglishMenu (BD de tests)', () => {
     expect(warn).toHaveBeenCalledTimes(2);
 
     const after = [
-      ...(await service.listDishes({})),
-      ...(await service.listDishes({ status: 'archived' })),
+      ...(await service.listDishes({})).data,
+      ...(await service.listDishes({ status: 'archived' })).data,
     ];
     const now = (name: string) => after.find((d) => d.nameDe === name);
     expect(now('Tiradito')).toMatchObject({ nameEn: 'My tiradito', descriptionEn: 'My text.' });
     expect(now('Solterito')).toMatchObject({ nameEn: 'Solterito', descriptionEn: null });
     expect(now('Arroz')).toMatchObject({ nameEn: 'Arroz', descriptionEn: 'Rice.' });
-    expect((await service.listCategories())[0]?.nameEn).toBe('Starters');
+    expect((await service.listCategories()).data[0]?.nameEn).toBe('Starters');
 
     expect((await fillEnglishMenu(service, { warn })).updated).toBe(0);
   });

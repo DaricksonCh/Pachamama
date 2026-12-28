@@ -1,5 +1,8 @@
+import type { AdminEventListQuery, PageQuery } from '@pachamama/shared';
 import type { Insertable, Kysely, Selectable, Updateable } from 'kysely';
 import type { Database, EventsTable } from '../../db/types';
+import { fetchPage, type Page } from '../../lib/fetch-page';
+import { contains } from '../../lib/like';
 
 export type EventRow = Selectable<EventsTable>;
 export type NewEvent = Insertable<EventsTable>;
@@ -8,14 +11,25 @@ export type EventChanges = Updateable<EventsTable>;
 /** SQL de los eventos. Sin reglas de negocio. */
 export function createEventsRepository(db: Kysely<Database>) {
   return {
-    /** Todos, del más reciente al más antiguo (panel). */
-    async list(): Promise<EventRow[]> {
-      return db
-        .selectFrom('events')
-        .selectAll()
-        .orderBy('startsOn', 'desc')
-        .orderBy('id', 'desc')
-        .execute();
+    /** Del más reciente al más antiguo (panel). Terminado: su último día es anterior a `today`. */
+    async list(
+      { state, q }: AdminEventListQuery,
+      today: Date,
+      page?: PageQuery,
+    ): Promise<Page<EventRow>> {
+      let query = db.selectFrom('events').selectAll();
+      if (state === 'ended') query = query.where('endsOn', '<', today);
+      else if (state) query = query.where('endsOn', '>=', today).where('status', '=', state);
+      if (q) {
+        query = query.where((eb) =>
+          eb.or([
+            eb('titleDe', 'like', contains(q)),
+            eb('titleEs', 'like', contains(q)),
+            eb('titleEn', 'like', contains(q)),
+          ]),
+        );
+      }
+      return fetchPage(query.orderBy('startsOn', 'desc').orderBy('id', 'desc'), page);
     },
 
     /** Visibles cuyo último día es `today` o posterior, el más próximo primero. */

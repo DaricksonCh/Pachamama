@@ -1,4 +1,9 @@
-import { eventInputSchema, eventUpdateSchema } from '@pachamama/shared';
+import {
+  adminEventListQuerySchema,
+  eventInputSchema,
+  eventUpdateSchema,
+  pageQuerySchema,
+} from '@pachamama/shared';
 import type { Request, RequestHandler } from 'express';
 import { z } from 'zod';
 import { AppError } from '../../lib/app-error';
@@ -20,8 +25,9 @@ export function createEventsController(service: EventsService) {
   const listPublic: RequestHandler = async (_req, res) => {
     res.json({ data: await service.listPublic() });
   };
-  const list: RequestHandler = async (_req, res) => {
-    res.json({ data: await service.list() });
+  const list: RequestHandler = async (req, res) => {
+    const filters = parseOrThrow(adminEventListQuerySchema, req.query);
+    res.json(await service.list(filters, parseOrThrow(pageQuerySchema, req.query)));
   };
   const get: RequestHandler = async (req, res) => {
     res.json({ data: await service.get(id(req)) });

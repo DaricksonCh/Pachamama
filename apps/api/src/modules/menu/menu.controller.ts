@@ -5,6 +5,7 @@ import {
   dishUpdateSchema,
   imageAltSchema,
   MENU_STATUSES,
+  pageQuerySchema,
   reorderSchema,
 } from '@pachamama/shared';
 import type { Request, RequestHandler } from 'express';
@@ -23,7 +24,7 @@ const dishQuerySchema = z.object({
   provisional: flag.optional(),
   withoutImage: flag.optional(),
 });
-const categoryQuerySchema = z.object({ status: z.enum(MENU_STATUSES).optional() });
+const categoryQuerySchema = dishQuerySchema.pick({ status: true, q: true });
 
 const id = (req: Request) => parseOrThrow(idParam, req.params.id);
 
@@ -33,8 +34,8 @@ export function createMenuController(service: MenuService) {
   };
 
   const listCategories: RequestHandler = async (req, res) => {
-    const { status } = parseOrThrow(categoryQuerySchema, req.query);
-    res.json({ data: await service.listCategories(status) });
+    const filters = parseOrThrow(categoryQuerySchema, req.query);
+    res.json(await service.listCategories(filters, parseOrThrow(pageQuerySchema, req.query)));
   };
   const getCategory: RequestHandler = async (req, res) => {
     res.json({ data: await service.getCategory(id(req)) });
@@ -56,7 +57,8 @@ export function createMenuController(service: MenuService) {
   };
 
   const listDishes: RequestHandler = async (req, res) => {
-    res.json({ data: await service.listDishes(parseOrThrow(dishQuerySchema, req.query)) });
+    const filters = parseOrThrow(dishQuerySchema, req.query);
+    res.json(await service.listDishes(filters, parseOrThrow(pageQuerySchema, req.query)));
   };
   const getDish: RequestHandler = async (req, res) => {
     res.json({ data: await service.getDish(id(req)) });

@@ -4,15 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { type Column, DataTable } from '@/components/admin/data-table';
 import { FilterBar, QuickFilter, SearchField } from '@/components/admin/filter-bar';
+import { usePager } from '@/components/admin/pager';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth/use-current-user';
-import { useCategories, useReorder } from '@/features/menu/api';
+import { useCategoryPage, useReorder } from '@/features/menu/api';
 import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useCategoryStatus } from '@/features/menu/use-category-status';
 import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
-import { matchesText } from '@/lib/search-text';
+import { useDebounced } from '@/lib/use-debounced';
 
 type Filter = 'active' | 'archived';
 
@@ -23,7 +24,15 @@ export function CategoriesPage() {
   const [filter, setFilter] = useState<Filter>('active');
   const [search, setSearch] = useState('');
   const status: MenuStatus | undefined = filter === 'archived' ? 'archived' : undefined;
-  const { data, isError, refetch } = useCategories(status);
+  const q = useDebounced(search.trim());
+  const pager = usePager(`${filter}|${q}`);
+  const {
+    data: page,
+    isError,
+    isPlaceholderData,
+    refetch,
+  } = useCategoryPage({ status, q: q || undefined }, pager.value);
+  const data = page?.data;
 
   const nameOf = useMenuName();
   const nameLangOf = useMenuNameLang();
@@ -31,9 +40,8 @@ export function CategoriesPage() {
   // Si la lista quedó desfasada (otra persona añadió o archivó categorías), se recarga.
   const reorder = useReorderList(useReorder('categories'), data, nameOf, () => void refetch());
 
-  const searching = search.trim() !== '';
-  const rows = data?.filter((c) => matchesText(search, c.nameDe, c.nameEs, c.nameEn));
-  const emptyText = searching
+  const canReorder = !q && !isPlaceholderData && data?.length === page?.total;
+  const emptyText = q
     ? t('admin.table.emptyFiltered')
     : t(
         filter === 'archived'
@@ -77,7 +85,7 @@ export function CategoriesPage() {
           </Button>
           {isAdmin && filter === 'active' ? (
             <>
-              {searching ? null : (
+              {!canReorder ? null : (
                 <ReorderButtons
                   id={category.id}
                   index={index}
@@ -126,7 +134,7 @@ export function CategoriesPage() {
 
       <FilterBar
         label={t('admin.table.filters')}
-        active={searching}
+        active={search !== ''}
         onReset={() => setSearch('')}
         quick={
           <QuickFilter
@@ -143,16 +151,22 @@ export function CategoriesPage() {
         <SearchField label={t('admin.table.search')} value={search} onChange={setSearch} />
       </FilterBar>
 
+      {isAdmin && filter === 'active' && !q && data && page && data.length < page.total ? (
+        <p className="text-sm text-muted-foreground">{t('admin.table.reorderHint')}</p>
+      ) : null}
+
       <DataTable
         caption={t('admin.menu.categories.title')}
         columns={columns}
-        rows={rows}
+        rows={data}
+        total={page?.total}
+        pager={pager}
+        isRefreshing={isPlaceholderData}
         rowKey={(category) => category.id}
         isError={isError}
         onRetry={() => void refetch()}
         countLabel={(count) => t('admin.table.count', { count })}
         emptyText={emptyText}
-        resetKey={`${filter}|${search}`}
       />
 
       <p role="status" className="sr-only">

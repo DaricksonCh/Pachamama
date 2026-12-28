@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from '@/router';
+import { pageResponse } from '@/test/page-response';
 
 const USER = { id: 'u', name: 'U', email: 'u@x.test' };
 const CATEGORY = {
@@ -81,7 +82,7 @@ function setup({ role = 'admin', dishes = DISHES, path = '/admin/menu/dishes' }:
     }
     if (url.pathname === '/api/v1/admin/menu/dishes') {
       queries.push(url.search);
-      return Response.json({ data: dishes });
+      return pageResponse(url, dishes);
     }
     return new Response(null, { status: 404 });
   });
@@ -122,7 +123,7 @@ describe('DishesPage', () => {
     const { queries, router } = setup({ path: '/admin/menu/dishes?provisional=true' });
 
     expect(await screen.findByLabelText('Solo provisionales')).toBeChecked();
-    await waitFor(() => expect(queries).toContain('?provisional=true'));
+    await waitFor(() => expect(queries).toContain('?provisional=true&page=1&limit=10'));
 
     await userEvent.selectOptions(screen.getByLabelText('Categoría'), '4');
     await waitFor(() =>
@@ -130,11 +131,33 @@ describe('DishesPage', () => {
     );
     await userEvent.type(screen.getByLabelText('Buscar por nombre'), 'lomo');
     await waitFor(() => expect(router.state.location.search).toContain('q=lomo'));
-    await waitFor(() => expect(queries.at(-1)).toBe('?categoryId=4&q=lomo&provisional=true'));
+    await waitFor(() =>
+      expect(queries.at(-1)).toBe('?categoryId=4&q=lomo&provisional=true&page=1&limit=10'),
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
     await waitFor(() => expect(router.state.location.search).toBe(''));
     expect(screen.getByLabelText('Buscar por nombre')).toHaveValue('');
+  });
+
+  it('asks for each page when it is opened, keeps it in the URL and can show all', async () => {
+    const { queries, router } = setup({
+      dishes: Array.from({ length: 11 }, (_, i) => dish(i + 1, `Plato ${i + 1}`)),
+    });
+
+    expect(await screen.findByText('Plato 10')).toBeInTheDocument();
+    expect(queries).toEqual(['?page=1&limit=10']);
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(await screen.findByText('Plato 11')).toBeInTheDocument();
+    expect(queries.at(-1)).toBe('?page=2&limit=10');
+    expect(router.state.location.search).toBe('?page=2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar todos (11)' }));
+    await waitFor(() => expect(screen.getAllByText(/^Plato \d+$/)).toHaveLength(11));
+    expect(queries.at(-1)).toBe('');
+
+    await userEvent.click(screen.getByLabelText('Solo provisionales'));
+    await waitFor(() => expect(router.state.location.search).toBe('?provisional=true'));
   });
 
   it('offers reordering only when filtered by a single category', async () => {
@@ -239,7 +262,7 @@ describe('DishesPage', () => {
       if (url.pathname === '/api/v1/admin/menu/categories') {
         return Response.json({ data: [CATEGORY] });
       }
-      return fail ? new Response(null, { status: 500 }) : Response.json({ data: DISHES });
+      return fail ? new Response(null, { status: 500 }) : pageResponse(url, DISHES);
     });
     render(
       <QueryClientProvider client={createQueryClient()}>

@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from 'react';
+import { PAGE_SIZE } from '@pachamama/shared';
+import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,8 +12,7 @@ import {
 } from '@/components/ui/table';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { cn } from '@/lib/utils';
-
-const PAGE_SIZE = 50;
+import { type Pager, usePager } from './pager';
 
 export interface Column<T> {
   key: string;
@@ -29,7 +29,7 @@ interface DataTableProps<T> {
   /** Título de la tabla para lectores de pantalla. */
   caption: string;
   columns: Column<T>[];
-  /** Filas ya filtradas; `undefined` mientras cargan. */
+  /** Con `total`, las filas de la página; sin él, todas. `undefined` mientras cargan. */
   rows: readonly T[] | undefined;
   rowKey: (row: T) => string | number;
   emptyText: string;
@@ -37,11 +37,65 @@ interface DataTableProps<T> {
   onRetry?: () => void;
   /** Texto del total; sin él no se muestra. */
   countLabel?: (count: number) => string;
-  /** Al cambiar (p. ej. con los filtros) se vuelve al principio de la lista. */
-  resetKey?: string;
+  /** Página actual; sin ella la tabla lleva la suya. */
+  pager?: Pager;
+  /** Filas en todas las páginas, cuando la API envía solo una. */
+  total?: number;
+  /** Se siguen viendo las filas anteriores mientras llega otra página. */
+  isRefreshing?: boolean;
 }
 
-/** Tabla única de los listados del panel: carga, error, vacío, total y «Mostrar más». */
+function Pagination({ caption, count, pager }: { caption: string; count: number; pager: Pager }) {
+  const { t } = useTranslation();
+  const { value: page, set } = pager;
+  const pages = Math.ceil(count / PAGE_SIZE);
+  // Con `aria-disabled` el botón conserva el foco del teclado en la primera y la última página.
+  const step = (target: number, label: string) => {
+    const enabled = target >= 1 && target <= pages;
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-disabled={!enabled || undefined}
+        className="aria-disabled:opacity-50"
+        onClick={() => {
+          if (enabled) set(target);
+        }}
+      >
+        {label}
+      </Button>
+    );
+  };
+
+  return (
+    <nav
+      aria-label={t('admin.table.pagesOf', { name: caption })}
+      className="flex flex-wrap items-center gap-2"
+    >
+      {page === 'all' ? null : (
+        <>
+          {step(page - 1, t('admin.table.previous'))}
+          <span aria-live="polite" className="px-1 text-sm tabular-nums">
+            {t('admin.table.page', { page, pages })}
+          </span>
+          {step(page + 1, t('admin.table.next'))}
+        </>
+      )}
+      <Button
+        key="all"
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => set(page === 'all' ? 1 : 'all')}
+      >
+        {page === 'all' ? t('admin.table.showPages') : t('admin.table.showAll', { count })}
+      </Button>
+    </nav>
+  );
+}
+
+/** Tabla única de los listados del panel: carga, error, vacío, total y páginas de 10 filas. */
 export function DataTable<T>({
   caption,
   columns,
@@ -51,21 +105,37 @@ export function DataTable<T>({
   isError = false,
   onRetry,
   countLabel,
-  resetKey = '',
+  pager: ownPager,
+  total,
+  isRefreshing = false,
 }: DataTableProps<T>) {
-  const { t } = useTranslation();
-  const [page, setPage] = useState({ key: resetKey, limit: PAGE_SIZE });
-  const limit = page.key === resetKey ? page.limit : PAGE_SIZE;
+  const localPager = usePager();
+  const pager = ownPager ?? localPager;
+  const { value: page, set: setPage } = pager;
+  const count = total ?? rows?.length ?? 0;
+  const lastPage = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const offset = total === undefined && page !== 'all' ? (page - 1) * PAGE_SIZE : 0;
+  const visible =
+    total === undefined && page !== 'all' ? rows?.slice(offset, offset + PAGE_SIZE) : rows;
+
+  // Al borrar la última fila de la última página se pasa a la que ahora es la última.
+  const isPastEnd = rows !== undefined && !isRefreshing && page !== 'all' && page > lastPage;
+  useEffect(() => {
+    if (isPastEnd) setPage(lastPage);
+  });
 
   let content;
   if (isError) {
     content = <LoadError onRetry={() => onRetry?.()} />;
-  } else if (!rows) {
+  } else if (!visible || isPastEnd) {
     content = <LoadingBlock rows={['h-12', 'h-12', 'h-12']} />;
   } else {
     content = (
       <>
-        <div className="overflow-hidden rounded-lg border">
+        <div
+          aria-busy={isRefreshing || undefined}
+          className={cn('overflow-hidden rounded-lg border', isRefreshing && 'opacity-60')}
+        >
           <Table>
             <caption className="sr-only">{caption}</caption>
             <TableHeader className="bg-muted/50">
@@ -81,7 +151,7 @@ export function DataTable<T>({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.length === 0 ? (
+              {visible.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={columns.length}
@@ -91,7 +161,7 @@ export function DataTable<T>({
                   </TableCell>
                 </TableRow>
               ) : null}
-              {rows.slice(0, limit).map((row, index) => (
+              {visible.map((row, index) => (
                 <TableRow key={rowKey(row)}>
                   {columns.map((column) => (
                     <TableCell
@@ -103,7 +173,7 @@ export function DataTable<T>({
                         column.className,
                       )}
                     >
-                      {column.cell(row, index)}
+                      {column.cell(row, offset + index)}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -111,15 +181,7 @@ export function DataTable<T>({
             </TableBody>
           </Table>
         </div>
-        {rows.length > limit ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPage({ key: resetKey, limit: limit + PAGE_SIZE })}
-          >
-            {t('admin.table.showMore')}
-          </Button>
-        ) : null}
+        {count > PAGE_SIZE ? <Pagination caption={caption} count={count} pager={pager} /> : null}
       </>
     );
   }
@@ -128,7 +190,7 @@ export function DataTable<T>({
     <div className="space-y-3">
       {countLabel ? (
         <p role="status" className="text-sm text-muted-foreground">
-          {rows && !isError ? countLabel(rows.length) : null}
+          {rows && !isError ? countLabel(count) : null}
         </p>
       ) : null}
       {content}

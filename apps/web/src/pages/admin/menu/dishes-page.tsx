@@ -3,6 +3,7 @@ import { Eye, EyeOff, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { type Column, DataTable } from '@/components/admin/data-table';
+import { useUrlPager } from '@/components/admin/pager';
 import { useLang } from '@/components/public/use-lang';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,15 +24,18 @@ export function DishesPage() {
   const isAdmin = user?.role === 'admin';
   const location = useLocation();
   const { filters, update, reset } = useDishFilters();
-  const { data, isError, refetch } = useDishes(filters);
+  const pager = useUrlPager();
+  const { data: page, isError, isPlaceholderData, refetch } = useDishes(filters, pager.value);
+  const data = page?.data;
   const categories = useCategories();
   const lang = useLang();
   const nameOf = useMenuName();
   const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf);
   // Ordenar solo tiene sentido con la lista completa de una categoría (sin otros filtros).
-  const canReorder =
+  const inCategory =
     isAdmin && Object.keys(filters).length === 1 && filters.categoryId !== undefined;
+  const canReorder = inCategory && !isPlaceholderData && data?.length === page?.total;
   const reorder = useReorderList(useReorder('dishes'), data, nameOf, () => void refetch());
 
   const categoriesById = new Map((categories.data ?? []).map((c) => [c.id, c]));
@@ -210,7 +214,9 @@ export function DishesPage() {
         onReset={reset}
       />
       {isAdmin && !canReorder && data && data.length > 1 ? (
-        <p className="text-sm text-muted-foreground">{t('admin.menu.dishes.reorderHint')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(inCategory ? 'admin.table.reorderHint' : 'admin.menu.dishes.reorderHint')}
+        </p>
       ) : null}
 
       <DataTable
@@ -222,7 +228,9 @@ export function DishesPage() {
         onRetry={() => void refetch()}
         countLabel={(count) => t('admin.table.count', { count })}
         emptyText={t(hasFilters ? 'admin.menu.dishes.emptyFiltered' : 'admin.menu.dishes.empty')}
-        resetKey={location.search}
+        pager={pager}
+        total={page?.total}
+        isRefreshing={isPlaceholderData}
       />
 
       <p role="status" className="sr-only">

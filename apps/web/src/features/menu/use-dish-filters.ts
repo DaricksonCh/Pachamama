@@ -50,6 +50,7 @@ export function useDishFilters() {
       setParams(
         (previous) => {
           const next = new URLSearchParams(previous);
+          next.delete('page');
           for (const [key, value] of Object.entries(patch)) {
             if (value) next.set(key, value);
             else next.delete(key);

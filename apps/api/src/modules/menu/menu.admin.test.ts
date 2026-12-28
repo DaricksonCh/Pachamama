@@ -287,3 +287,41 @@ describe('resumen', () => {
     });
   });
 });
+
+describe('paginación', () => {
+  const list = async (path: string) =>
+    (await request(app).get(`${BASE}${path}`).set('Cookie', staffCookie)).body as {
+      data: { id: number }[];
+      total: number;
+    };
+
+  it('categorías: devuelve solo la página pedida, con el total; sin limit, todas', async () => {
+    const ids: number[] = [];
+    for (const n of [1, 2, 3]) ids.push((await makeCategory({ nameDe: `Kat ${n}` })).id);
+    const first = await list('/categories?page=1&limit=2');
+    expect(first.data.map((c) => c.id)).toEqual(ids.slice(0, 2));
+    expect(first.total).toBe(3);
+    const second = await list('/categories?page=2&limit=2');
+    expect(second.data.map((c) => c.id)).toEqual(ids.slice(2));
+    expect(second.total).toBe(3);
+    expect(await list('/categories?page=9&limit=2')).toEqual({ data: [], total: 3 });
+    expect((await list('/categories')).data).toHaveLength(3);
+    // La búsqueda trata % como texto literal.
+    expect((await list('/categories?q=kat%203&limit=2')).total).toBe(1);
+    expect((await list('/categories?q=%25&limit=2')).total).toBe(0);
+  });
+
+  it('platos: el total cuenta solo los que cumplen los filtros', async () => {
+    const { id } = await makeCategory();
+    for (const n of [1, 2, 3]) await makeDish(id, { nameDe: `Ceviche ${n}` });
+    await makeDish(id, { nameDe: 'Lomo', nameEs: 'Lomo' });
+    const page = await list(`/dishes?categoryId=${id}&q=ceviche&page=2&limit=2`);
+    expect(page.data).toHaveLength(1);
+    expect(page.total).toBe(3);
+  });
+
+  it.each(['page=0', 'limit=0', 'limit=101', 'limit=abc'])('%s → 400', async (query) => {
+    const res = await request(app).get(`${BASE}/dishes?${query}`).set('Cookie', adminCookie);
+    expect(res.status).toBe(400);
+  });
+});

@@ -529,3 +529,16 @@ describe('fix round: subject storage, validation, fallbacks', () => {
     expect(testMailer.sent).toHaveLength(0);
   });
 });
+
+describe('GET / paginado', () => {
+  it('devuelve la página pedida y el total del periodo', async () => {
+    const ids: number[] = [];
+    for (const time of ['13:00', '14:00', '15:00']) {
+      ids.push(await seed({ startsAt: toUtc(DAY, time) }));
+    }
+    await seed({ startsAt: toUtc(DAY, '16:00'), status: 'confirmed' });
+    const res = await get(`?from=${DAY}&to=${DAY}&status=pending&page=2&limit=2`);
+    expect((res.body.data as { id: number }[]).map((r) => r.id)).toEqual(ids.slice(2));
+    expect(res.body.total).toBe(3);
+  });
+});

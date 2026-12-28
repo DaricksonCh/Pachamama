@@ -4,9 +4,11 @@ import {
   type ReservationListQuery,
   type ReservationStatusChange,
 } from '@pachamama/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiGet, apiSend } from '@/lib/api';
+import { type PageValue, pageParams } from '@/components/admin/pager';
+import { apiGet, apiSend, pageOf } from '@/lib/api';
+import { queryString } from '@/lib/query-string';
 
 const BASE = '/api/v1/admin/reservations';
 
@@ -14,6 +16,8 @@ const BASE = '/api/v1/admin/reservations';
 export const reservationKeys = {
   all: ['admin', 'reservations'] as const,
   list: (query: ReservationListQuery) => [...reservationKeys.all, 'list', query] as const,
+  page: (query: ReservationListQuery, page: PageValue) =>
+    [...reservationKeys.all, 'list', query, page] as const,
   pending: () => [...reservationKeys.all, 'pending-count'] as const,
   detail: (id: number) => [...reservationKeys.all, 'detail', id] as const,
   preview: (id: number, status: string) => [...reservationKeys.all, 'preview', id, status] as const,
@@ -62,25 +66,29 @@ const previewSchema = z.object({
 });
 export type MessagePreview = z.infer<typeof previewSchema>;
 
-function queryString(params: Record<string, string | undefined>) {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value) search.set(key, value);
-  }
-  const text = search.toString();
-  return text ? `?${text}` : '';
-}
-
-export function useReservations(query: ReservationListQuery, enabled = true) {
+/** Todas las reservas del periodo (calendario). */
+export function useReservations(query: ReservationListQuery) {
   return useQuery({
     queryKey: reservationKeys.list(query),
-    enabled,
     queryFn: async ({ signal }) =>
       (
         await apiGet(`${BASE}${queryString(query)}`, z.object({ data: z.array(listItemSchema) }), {
           signal,
         })
       ).data,
+  });
+}
+
+/** Una página del listado de reservas. */
+export function useReservationPage(query: ReservationListQuery, page: PageValue, enabled: boolean) {
+  return useQuery({
+    queryKey: reservationKeys.page(query, page),
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: ({ signal }) =>
+      apiGet(`${BASE}${queryString({ ...query, ...pageParams(page) })}`, pageOf(listItemSchema), {
+        signal,
+      }),
   });
 }
 

@@ -1,5 +1,6 @@
 import {
   DECISION_STATUSES,
+  pageQuerySchema,
   reservationListQuerySchema,
   reservationStatusChangeSchema,
 } from '@pachamama/shared';
@@ -19,7 +20,7 @@ const actorId = (res: Response) =>
 export function createAdminReservationsController(service: AdminReservationsService) {
   const list: RequestHandler = async (req, res) => {
     const q = parseOrThrow(reservationListQuerySchema, req.query);
-    res.json({ data: await service.list(q) });
+    res.json(await service.list(q, parseOrThrow(pageQuerySchema, req.query)));
   };
   const pendingCount: RequestHandler = async (_req, res) => {
     res.json({ data: await service.pendingCount() });

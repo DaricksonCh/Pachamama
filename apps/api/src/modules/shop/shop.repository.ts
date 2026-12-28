@@ -1,5 +1,8 @@
+import type { PageQuery, ProductListQuery } from '@pachamama/shared';
 import { type Insertable, type Kysely, type Selectable, sql, type Updateable } from 'kysely';
 import { withDeadlockRetry } from '../../db/retry-deadlock';
+import { fetchPage, type Page } from '../../lib/fetch-page';
+import { contains } from '../../lib/like';
 import type { Database, ShopCategoriesTable, ShopProductsTable } from '../../db/types';
 
 export type ShopCategoryRow = Selectable<ShopCategoriesTable>;
@@ -66,14 +69,24 @@ export function createShopRepository(db: Kysely<Database>) {
       return result.numDeletedRows > 0n;
     },
 
-    listProducts(): Promise<ProductRow[]> {
-      return db
-        .selectFrom('shopProducts')
-        .selectAll()
-        .orderBy('categoryId')
-        .orderBy('sortOrder')
-        .orderBy('id')
-        .execute();
+    listProducts(
+      { categoryId, state, q }: ProductListQuery = {},
+      page?: PageQuery,
+    ): Promise<Page<ProductRow>> {
+      let query = db.selectFrom('shopProducts').selectAll();
+      if (categoryId !== undefined) query = query.where('categoryId', '=', categoryId);
+      if (state === 'soldOut') query = query.where('isAvailable', '=', false);
+      else if (state) query = query.where('status', '=', state);
+      if (q) {
+        query = query.where((eb) =>
+          eb.or([
+            eb('nameDe', 'like', contains(q)),
+            eb('nameEs', 'like', contains(q)),
+            eb('nameEn', 'like', contains(q)),
+          ]),
+        );
+      }
+      return fetchPage(query.orderBy('categoryId').orderBy('sortOrder').orderBy('id'), page);
     },
 
     getProduct(id: number): Promise<ProductRow | undefined> {

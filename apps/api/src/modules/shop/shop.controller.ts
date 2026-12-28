@@ -1,5 +1,7 @@
 import {
+  pageQuerySchema,
   productInputSchema,
+  productListQuerySchema,
   productUpdateSchema,
   reorderSchema,
   shopCategoryInputSchema,
@@ -39,7 +41,10 @@ export function createShopController(service: ShopService) {
     removeCategory: send((req) => service.removeCategory(id(req))),
     reorderCategories: send((req) => service.reorderCategories(ids(req))),
 
-    listProducts: send(() => service.listProducts()),
+    listProducts: (async (req, res) => {
+      const filters = parseOrThrow(productListQuerySchema, req.query);
+      res.json(await service.listProducts(filters, parseOrThrow(pageQuerySchema, req.query)));
+    }) satisfies RequestHandler,
     getProduct: send((req) => service.getProduct(id(req))),
     createProduct: send(
       (req) => service.createProduct(parseOrThrow(productInputSchema, req.body)),

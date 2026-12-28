@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
 /** Error HTTP de la API con su estado y el código estable `{ error: { code } }`. */
 export class ApiError extends Error {
@@ -94,3 +94,7 @@ export async function apiSend<TSchema extends z.ZodType | undefined = undefined>
   if (!schema || res.status === 204) return undefined as never;
   return schema.parse(await res.json()) as never;
 }
+
+/** Respuesta de un listado: las filas pedidas y cuántas hay en todas las páginas. */
+export const pageOf = <TItem extends z.ZodType>(item: TItem) =>
+  z.object({ data: z.array(item), total: z.number() });

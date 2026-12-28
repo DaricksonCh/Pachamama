@@ -164,3 +164,36 @@ describe('GET /events (público)', () => {
     expect(events[0]).not.toHaveProperty('createdAt');
   });
 });
+
+describe('GET /admin/events', () => {
+  const list = async (query: string) =>
+    (await request(app).get(`${ADMIN_URL}?${query}`).set('Cookie', staffCookie)).body as {
+      data: { titleDe: string }[];
+      total: number;
+    };
+
+  it('pagina y filtra por estado (terminado según la fecha) y título', async () => {
+    await create({ ...dates(10), titleDe: 'Eins' });
+    await create({ ...dates(20), titleDe: 'Zwei', status: 'hidden' });
+    const past = (await create({ ...dates(30), titleDe: 'Drei' })).body.data.id as number;
+    await db
+      .updateTable('events')
+      .set({ startsOn: new Date(at(-3)), endsOn: new Date(at(-1)) })
+      .where('id', '=', past)
+      .execute();
+
+    const page = await list('page=2&limit=2');
+    expect(page.data.map((e) => e.titleDe)).toEqual(['Drei']);
+    expect(page.total).toBe(3);
+    for (const [query, title] of [
+      ['state=visible', 'Eins'],
+      ['state=hidden', 'Zwei'],
+      ['state=ended', 'Drei'],
+      ['q=zwe', 'Zwei'],
+    ] as const) {
+      const res = await list(query);
+      expect(res.data.map((e) => e.titleDe)).toEqual([title]);
+      expect(res.total).toBe(1);
+    }
+  });
+});

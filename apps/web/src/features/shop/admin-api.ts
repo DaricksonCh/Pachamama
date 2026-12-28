@@ -1,12 +1,15 @@
 import {
   adminProductSchema,
   adminShopCategorySchema,
+  type ProductListQuery,
   type ProductUpdate,
   type ShopCategoryUpdate,
 } from '@pachamama/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiGet, apiSend } from '@/lib/api';
+import { type PageValue, pageParams } from '@/components/admin/pager';
+import { apiGet, apiSend, pageOf } from '@/lib/api';
+import { queryString } from '@/lib/query-string';
 import { publicShopKey } from './public-api';
 
 const BASE = '/api/v1/admin/shop';
@@ -15,7 +18,7 @@ const adminShopKey = ['admin', 'shop'] as const;
 const categoryResponse = z.object({ data: adminShopCategorySchema });
 const categoriesResponse = z.object({ data: z.array(adminShopCategorySchema) });
 const productResponse = z.object({ data: adminProductSchema });
-const productsResponse = z.object({ data: z.array(adminProductSchema) });
+const productsResponse = pageOf(adminProductSchema);
 
 export function useShopCategories() {
   return useQuery({
@@ -34,11 +37,25 @@ export function useShopCategory(id: number | undefined) {
   });
 }
 
-export function useProducts() {
-  return useQuery({
-    queryKey: [...adminShopKey, 'products'],
-    queryFn: async ({ signal }) =>
-      (await apiGet(`${BASE}/products`, productsResponse, { signal })).data,
+/** Una página de productos por cada categoría pedida, en el mismo orden. */
+export function useProductPages(
+  requests: { filters: ProductListQuery & { categoryId: number }; page: PageValue }[],
+) {
+  return useQueries({
+    queries: requests.map(({ filters, page }) => ({
+      queryKey: [...adminShopKey, 'products', 'list', filters.categoryId, filters, page] as const,
+      // Solo de la misma categoría: nunca se enseñan productos de otra.
+      placeholderData: (
+        previous: z.infer<typeof productsResponse> | undefined,
+        query: { queryKey: readonly unknown[] } | undefined,
+      ) => (query?.queryKey[4] === filters.categoryId ? previous : undefined),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        apiGet(
+          `${BASE}/products${queryString({ ...filters, ...pageParams(page) })}`,
+          productsResponse,
+          { signal },
+        ),
+    })),
   });
 }
 

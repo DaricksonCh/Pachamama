@@ -710,10 +710,16 @@
       "search": "Buscar",
       "allStatuses": "Todos los estados",
       "reset": "Quitar filtros",
-      "showMore": "Mostrar más",
       "count_one": "{{count}} resultado",
       "count_other": "{{count}} resultados",
-      "emptyFiltered": "Nada coincide con los filtros."
+      "emptyFiltered": "Nada coincide con los filtros.",
+      "pagesOf": "Páginas: {{name}}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {{page}} de {{pages}}",
+      "showAll": "Mostrar todos ({{count}})",
+      "showPages": "Mostrar por páginas",
+      "reorderHint": "Para cambiar el orden, muestra primero todos."
     }
   },
   "validation": {

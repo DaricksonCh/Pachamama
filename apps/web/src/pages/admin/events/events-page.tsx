@@ -1,10 +1,11 @@
-import { type AdminEvent, toRestaurantLocal } from '@pachamama/shared';
+import { type AdminEvent, type AdminEventState, toRestaurantLocal } from '@pachamama/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { type Column, DataTable } from '@/components/admin/data-table';
 import { FilterBar, SearchField, SelectField } from '@/components/admin/filter-bar';
+import { usePager } from '@/components/admin/pager';
 import { useLang } from '@/components/public/use-lang';
 import {
   AlertDialog,
@@ -23,9 +24,7 @@ import { useAdminEvents, useDeleteEvent, useUpdateEvent } from '@/features/event
 import { eventDays, eventTitle } from '@/features/events/event-text';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useNow } from '@/features/opening-hours/use-now';
-import { matchesText } from '@/lib/search-text';
-
-type EventState = AdminEvent['status'] | 'ended';
+import { useDebounced } from '@/lib/use-debounced';
 
 /** Listado de eventos: el estado dice lo que ve el cliente (visible, oculto o terminado). */
 export function EventsPage() {
@@ -33,12 +32,17 @@ export function EventsPage() {
   const lang = useLang();
   const today = toRestaurantLocal(useNow()).date;
   const isAdmin = useCurrentUser().data?.role === 'admin';
-  const { data, isError, refetch } = useAdminEvents();
   const update = useUpdateEvent();
   const remove = useDeleteEvent();
   const [toDelete, setToDelete] = useState<AdminEvent | null>(null);
   const [search, setSearch] = useState('');
-  const [state, setState] = useState<EventState | ''>('');
+  const [state, setState] = useState<AdminEventState | ''>('');
+  const q = useDebounced(search.trim());
+  const pager = usePager(`${state}|${q}`);
+  const { data, isError, isPlaceholderData, refetch } = useAdminEvents(
+    { state: state || undefined, q: q || undefined },
+    pager.value,
+  );
 
   /** Sin título, el evento se nombra por su fecha. */
   const nameOf = (event: AdminEvent) =>
@@ -70,21 +74,9 @@ export function EventsPage() {
     setToDelete(null);
   };
 
-  const stateOf = (event: AdminEvent): EventState =>
+  const stateOf = (event: AdminEvent): AdminEventState =>
     event.endsOn < today ? 'ended' : event.status;
-  const active = search.trim() !== '' || state !== '';
-  const rows = data?.filter(
-    (event) =>
-      (!state || stateOf(event) === state) &&
-      matchesText(
-        search,
-        event.titleDe,
-        event.titleEs,
-        event.titleEn,
-        ...Object.values(eventDays(event, lang)),
-      ),
-  );
-
+  const active = search !== '' || state !== '';
   const columns: Column<AdminEvent>[] = [
     {
       key: 'image',
@@ -211,7 +203,7 @@ export function EventsPage() {
         <SelectField
           label={t('admin.events.columns.status')}
           value={state}
-          onChange={(value) => setState(value as EventState | '')}
+          onChange={(value) => setState(value as AdminEventState | '')}
         >
           <option value="">{t('admin.table.allStatuses')}</option>
           <option value="visible">{t('admin.menu.status.visible')}</option>
@@ -223,13 +215,15 @@ export function EventsPage() {
       <DataTable
         caption={t('admin.events.title')}
         columns={columns}
-        rows={rows}
+        rows={data?.data}
+        total={data?.total}
+        pager={pager}
+        isRefreshing={isPlaceholderData}
         rowKey={(event) => event.id}
         isError={isError}
         onRetry={() => void refetch()}
         countLabel={(count) => t('admin.table.count', { count })}
-        emptyText={t(active ? 'admin.table.emptyFiltered' : 'admin.events.empty')}
-        resetKey={`${state}|${search}`}
+        emptyText={t(q || state ? 'admin.table.emptyFiltered' : 'admin.events.empty')}
       />
 
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>

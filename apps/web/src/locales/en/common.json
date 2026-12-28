@@ -1008,10 +1008,16 @@
       "search": "Search",
       "allStatuses": "All statuses",
       "reset": "Clear filters",
-      "showMore": "Show more",
       "count_one": "{{count}} result",
       "count_other": "{{count}} results",
-      "emptyFiltered": "Nothing matches the filters."
+      "emptyFiltered": "Nothing matches the filters.",
+      "pagesOf": "Pages: {{name}}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}",
+      "showAll": "Show all ({{count}})",
+      "showPages": "Show in pages",
+      "reorderHint": "To change the order, show all entries first."
     }
   }
 }

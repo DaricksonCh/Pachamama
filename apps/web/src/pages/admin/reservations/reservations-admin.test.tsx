@@ -7,6 +7,7 @@ import i18n from '@/i18n';
 import { formatDateLabel, localIsoDate } from '@/features/reservations/dates';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from '@/router';
+import { pageResponse } from '@/test/page-response';
 
 const { toastError, toastSuccess, toastWarning } = vi.hoisted(() => ({
   toastError: vi.fn(),
@@ -96,7 +97,7 @@ function setup({ path, list = [], detail, pending = 0, settingsFail }: Options) 
     if (url.pathname === '/api/v1/admin/reservation-settings/settings') {
       return settingsFail ? new Response(null, { status: 500 }) : Response.json({ data: SETTINGS });
     }
-    if (url.pathname === '/api/v1/admin/reservations') return Response.json({ data: list });
+    if (url.pathname === '/api/v1/admin/reservations') return pageResponse(url, list);
     if (url.pathname === '/api/v1/admin/reservations/1' && detail) {
       return Response.json({ data: detail });
     }
@@ -272,7 +273,7 @@ describe('ReservationsPage', () => {
     expect(
       await screen.findByRole('link', { name: 'Ver reserva de Anna Beispiel' }),
     ).toHaveAttribute('href', '/admin/reservations/1');
-    expect(requests).toContain(`/api/v1/admin/reservations?from=${today}`);
+    expect(requests).toContain(`/api/v1/admin/reservations?from=${today}&page=1&limit=10`);
     const rowAnna = screen.getByRole('row', { name: /Anna Beispiel/ });
     expect(within(rowAnna).getByText(/25 nov/)).toBeInTheDocument();
     expect(within(rowAnna).getByText('+49 30 123456')).toBeInTheDocument();
@@ -297,7 +298,7 @@ describe('ReservationsPage', () => {
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'confirmed');
     await waitFor(() =>
       expect(requests).toContain(
-        '/api/v1/admin/reservations?from=2026-11-25&to=2026-11-26&status=confirmed',
+        '/api/v1/admin/reservations?from=2026-11-25&to=2026-11-26&status=confirmed&page=1&limit=10',
       ),
     );
 
@@ -326,7 +327,7 @@ describe('ReservationsPage', () => {
     await screen.findByText('2 reservas');
 
     await userEvent.type(search, 'perez');
-    expect(screen.getByText('1 reserva')).toBeInTheDocument();
+    expect(await screen.findByText('1 reserva')).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /José Pérez/ })).toBeInTheDocument();
     expect(screen.queryByRole('row', { name: /Anna Beispiel/ })).not.toBeInTheDocument();
 
@@ -349,13 +350,22 @@ describe('ReservationsPage', () => {
     expect(requests.filter((r) => r.startsWith('/api/v1/admin/reservations?'))).toEqual([]);
   });
 
-  it('shows long lists in parts', async () => {
-    const list = Array.from({ length: 51 }, (_, i) => reservation(i + 1));
-    setup({ path: '/admin/reservations?view=list', list });
-    await screen.findByText('51 reservas');
-    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(50);
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar más' }));
-    expect(screen.getAllByRole('link', { name: /^Ver reserva/ })).toHaveLength(51);
+  it('loads one page at a time, but searches the whole period', async () => {
+    const list = Array.from({ length: 11 }, (_, i) =>
+      reservation(i + 1, { name: `Gast ${i + 1}` }),
+    );
+    const { requests, router } = setup({ path: '/admin/reservations?view=list', list });
+    await screen.findByText('11 reservas');
+    expect(screen.queryByText('Gast 11')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Buscar'), 'gast 11');
+    expect(await screen.findByText('Gast 11')).toBeInTheDocument();
+    expect(requests.at(-1)).toMatch(/reservations\?from=[\d-]+$/);
+
+    await userEvent.clear(screen.getByLabelText('Buscar'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Siguiente' }));
+    expect(await screen.findByText('Gast 11')).toBeInTheDocument();
+    expect(requests.at(-1)).toMatch(/&page=2&limit=10$/);
+    expect(router.state.location.search).toBe('?view=list&page=2');
   });
 
   it('comes back from a reservation with the same filters', async () => {

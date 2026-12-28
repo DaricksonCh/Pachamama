@@ -1,4 +1,9 @@
-import type { AdminProduct, AdminShopCategory, ProductUpdate } from '@pachamama/shared';
+import type {
+  AdminProduct,
+  AdminShopCategory,
+  ProductListState,
+  ProductUpdate,
+} from '@pachamama/shared';
 import { ImageOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +11,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { type Column, DataTable } from '@/components/admin/data-table';
 import { FilterBar, SearchField, SelectField } from '@/components/admin/filter-bar';
+import { type Pager, type PageValue } from '@/components/admin/pager';
 import { useLang } from '@/components/public/use-lang';
 import {
   AlertDialog,
@@ -28,28 +34,34 @@ import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
 import {
   useDeleteShopItem,
-  useProducts,
+  useProductPages,
   useReorderShop,
   useSaveProduct,
   useShopCategories,
 } from '@/features/shop/admin-api';
-import { matchesText } from '@/lib/search-text';
+import { useDebounced } from '@/lib/use-debounced';
 
-type ProductState = 'visible' | 'hidden' | 'soldOut';
 type ToDelete = { kind: 'categories' | 'products'; id: number; name: string };
 
 function CategoryProducts({
   category,
   products,
-  canReorder,
+  total,
+  pager,
+  isRefreshing,
+  filtered,
   isAdmin,
   onDelete,
   onStale,
 }: {
   category: AdminShopCategory;
-  products: AdminProduct[];
-  /** Solo con la categoría completa (sin filtros de producto). */
-  canReorder: boolean;
+  /** La página actual; `undefined` mientras carga. */
+  products: AdminProduct[] | undefined;
+  total: number | undefined;
+  pager: Pager;
+  isRefreshing: boolean;
+  /** Hay filtros de producto puestos. */
+  filtered: boolean;
   isAdmin: boolean;
   onDelete: (item: ToDelete) => void;
   onStale: () => void;
@@ -60,6 +72,9 @@ function CategoryProducts({
   const nameLangOf = useMenuNameLang();
   const save = useSaveProduct();
   const reorder = useReorderList(useReorderShop('products'), products, nameOf, onStale);
+
+  // El orden se guarda entero: hace falta tener a la vista toda la categoría.
+  const canReorder = !filtered && !isRefreshing && products?.length === total;
 
   const change = async (product: AdminProduct, data: ProductUpdate, message: string) => {
     if (save.isPending) return;
@@ -183,7 +198,7 @@ function CategoryProducts({
                   <ReorderButtons
                     id={product.id}
                     index={index}
-                    total={products.length}
+                    total={products?.length ?? 0}
                     name={name}
                     disabled={reorder.isPending}
                     onMove={(direction) => void reorder.move(index, direction)}
@@ -207,10 +222,16 @@ function CategoryProducts({
 
   return (
     <>
+      {isAdmin && !filtered && products && total && products.length < total ? (
+        <p className="text-sm text-muted-foreground">{t('admin.table.reorderHint')}</p>
+      ) : null}
       <DataTable
         caption={nameOf(category)}
         columns={columns}
         rows={products}
+        total={total}
+        pager={pager}
+        isRefreshing={isRefreshing}
         rowKey={(product) => product.id}
         emptyText={t('admin.shop.emptyCategory')}
       />
@@ -226,14 +247,31 @@ export function ShopAdminPage() {
   const { t } = useTranslation();
   const isAdmin = useCurrentUser().data?.role === 'admin';
   const categories = useShopCategories();
-  const products = useProducts();
   const remove = useDeleteShopItem();
   const nameOf = useMenuName();
   const nameLangOf = useMenuNameLang();
   const [toDelete, setToDelete] = useState<ToDelete | null>(null);
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [state, setState] = useState<ProductState | ''>('');
+  const [state, setState] = useState<ProductListState | ''>('');
+  const q = useDebounced(search.trim());
+  const searching = q !== '' || state !== '';
+  const filterKey = `${state}|${q}`;
+  // Una página por categoría; al cambiar los filtros todas vuelven a la primera.
+  const [pages, setPages] = useState<{ key: string; values: Record<number, PageValue> }>({
+    key: filterKey,
+    values: {},
+  });
+  const pageValues = pages.key === filterKey ? pages.values : {};
+  const shown = (categories.data ?? [])
+    .map((category, index) => ({ category, index, page: pageValues[category.id] ?? 1 }))
+    .filter(({ category }) => !categoryId || String(category.id) === categoryId);
+  const productPages = useProductPages(
+    shown.map(({ category, page }) => ({
+      filters: { categoryId: category.id, state: state || undefined, q: q || undefined },
+      page,
+    })),
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<Element | null>(null);
   const askDelete = (item: ToDelete) => {
@@ -242,7 +280,7 @@ export function ShopAdminPage() {
   };
   const reload = () => {
     void categories.refetch();
-    void products.refetch();
+    for (const page of productPages) void page.refetch();
   };
   const reorder = useReorderList(
     useReorderShop('categories'),
@@ -264,34 +302,22 @@ export function ShopAdminPage() {
     setToDelete(null);
   };
 
-  const searching = search.trim() !== '' || state !== '';
-  const matches = (p: AdminProduct) =>
-    (!state || (state === 'soldOut' ? !p.isAvailable : p.status === state)) &&
-    matchesText(search, p.nameDe, p.nameEs, p.nameEn);
-  const shown = products.data?.filter(matches) ?? [];
   // Con filtros de producto solo salen las categorías que tienen alguno.
-  const groups = (categories.data ?? [])
-    .map((category, index) => ({
-      category,
-      index,
-      items: shown.filter((p) => p.categoryId === category.id),
-    }))
-    .filter(
-      ({ category, items }) =>
-        (!categoryId || String(category.id) === categoryId) && (!searching || items.length > 0),
-    );
+  const groups = shown
+    .map((group, i) => ({ ...group, products: productPages[i] }))
+    .filter(({ products }) => !searching || products?.data?.total !== 0);
 
   let content;
-  if (categories.isError || products.isError) {
+  if (categories.isError || productPages.some((page) => page.isError)) {
     content = <LoadError onRetry={reload} />;
-  } else if (categories.isPending || products.isPending) {
+  } else if (categories.isPending) {
     content = <LoadingBlock rows={['h-12', 'h-20', 'h-20']} />;
   } else if (categories.data.length === 0) {
     content = <p className="text-muted-foreground">{t('admin.shop.empty')}</p>;
   } else if (groups.length === 0) {
     content = <p className="text-muted-foreground">{t('admin.table.emptyFiltered')}</p>;
   } else {
-    content = groups.map(({ category, index, items }) => {
+    content = groups.map(({ category, index, page, products }) => {
       const name = nameOf(category);
       return (
         <section
@@ -352,8 +378,15 @@ export function ShopAdminPage() {
           </div>
           <CategoryProducts
             category={category}
-            products={items}
-            canReorder={!searching}
+            products={products?.data?.data}
+            total={products?.data?.total}
+            pager={{
+              value: page,
+              set: (value) =>
+                setPages({ key: filterKey, values: { ...pageValues, [category.id]: value } }),
+            }}
+            isRefreshing={products?.isPlaceholderData ?? false}
+            filtered={searching}
             isAdmin={isAdmin}
             onDelete={askDelete}
             onStale={reload}
@@ -379,7 +412,7 @@ export function ShopAdminPage() {
 
       <FilterBar
         label={t('admin.table.filters')}
-        active={searching || categoryId !== ''}
+        active={search !== '' || state !== '' || categoryId !== ''}
         onReset={() => {
           setSearch('');
           setCategoryId('');
@@ -402,7 +435,7 @@ export function ShopAdminPage() {
         <SelectField
           label={t('admin.menu.dishes.filters.status')}
           value={state}
-          onChange={(value) => setState(value as ProductState | '')}
+          onChange={(value) => setState(value as ProductListState | '')}
         >
           <option value="">{t('admin.table.allStatuses')}</option>
           <option value="visible">{t('admin.menu.status.visible')}</option>

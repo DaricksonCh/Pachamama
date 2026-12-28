@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import i18n from '@/i18n';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from '@/router';
 import { makeEvent } from '@/test/event-fixture';
+import { pageResponse } from '@/test/page-response';
 
 const adminEvent = (extra: object = {}) => ({
   ...makeEvent(),
@@ -26,6 +27,7 @@ interface Options {
 
 function setup(path: string, { role = 'admin', events = [adminEvent()], write }: Options = {}) {
   const writes: { method: string; path: string; body: unknown }[] = [];
+  const requests: string[] = [];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = new URL(String(input), 'http://localhost');
     if (url.pathname === '/api/v1/me') {
@@ -41,7 +43,10 @@ function setup(path: string, { role = 'admin', events = [adminEvent()], write }:
       if (init.method === 'DELETE') return new Response(null, { status: 204 });
       return Response.json({ data: events[0] ?? adminEvent() });
     }
-    if (url.pathname === '/api/v1/admin/events') return Response.json({ data: events });
+    if (url.pathname === '/api/v1/admin/events') {
+      requests.push(url.search);
+      return pageResponse(url, events);
+    }
     const one = events.find((e) => url.pathname === `/api/v1/admin/events/${e.id}`);
     return one ? Response.json({ data: one }) : new Response(null, { status: 404 });
   });
@@ -51,7 +56,7 @@ function setup(path: string, { role = 'admin', events = [adminEvent()], write }:
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return { writes, router };
+  return { writes, requests, router };
 }
 
 const file = (type = 'image/png') => new File(['x'], 'cartel', { type });
@@ -104,19 +109,20 @@ describe('events list', () => {
     expect(writes[1]).toMatchObject({ method: 'DELETE', path: '/api/v1/admin/events/1' });
   });
 
-  it('filters by status and title', async () => {
-    setup('/admin/events', {
-      events: [
-        adminEvent(),
-        adminEvent({ id: 2, titleDe: 'Alt', startsOn: '2026-01-16', endsOn: '2026-01-16' }),
-      ],
+  it('asks the API for the status and the title, and only for the open page', async () => {
+    const { requests } = setup('/admin/events', {
+      events: Array.from({ length: 11 }, (_, i) => adminEvent({ id: i + 1 })),
     });
-    await screen.findByText('2 resultados');
+    await screen.findByText('11 resultados');
+    expect(requests).toEqual(['?page=1&limit=10']);
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await waitFor(() => expect(requests.at(-1)).toBe('?page=2&limit=10'));
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'ended');
-    expect(screen.getByText('1 resultado')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Borrar Noche Criolla' })).toBeNull();
+    await waitFor(() => expect(requests.at(-1)).toBe('?state=ended&page=1&limit=10'));
     await userEvent.type(screen.getByLabelText('Buscar'), 'criolla');
-    expect(screen.getByText('Nada coincide con los filtros.')).toBeInTheDocument();
+    await waitFor(() => expect(requests.at(-1)).toBe('?state=ended&q=criolla&page=1&limit=10'));
+    // Una sola petición al terminar de escribir.
+    expect(requests).toHaveLength(4);
   });
 
   it('empty state, and staff can only look', async () => {

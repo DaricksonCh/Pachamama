@@ -895,7 +895,7 @@ export async function seedMenu(
   service: SeedService,
   { photosDir, warn = console.warn }: SeedOptions = {},
 ): Promise<{ created: boolean; dishes: number; photos: number }> {
-  if ((await service.listCategories()).length > 0) {
+  if ((await service.listCategories()).data.length > 0) {
     return { created: false, dishes: 0, photos: 0 };
   }
 
@@ -959,7 +959,7 @@ export async function fillEnglishMenu(
   const unmatched: string[] = [];
   let updated = 0;
 
-  for (const category of await service.listCategories()) {
+  for (const category of (await service.listCategories()).data) {
     if (category.nameEn) continue;
     const seed = categories.get(category.nameDe);
     if (!seed?.nameEn) {
@@ -972,8 +972,8 @@ export async function fillEnglishMenu(
 
   // Archived dishes too: they may be restored later. (The default list leaves them out.)
   const allDishes = [
-    ...(await service.listDishes({})),
-    ...(await service.listDishes({ status: 'archived' })),
+    ...(await service.listDishes({})).data,
+    ...(await service.listDishes({ status: 'archived' })).data,
   ];
   for (const dish of allDishes) {
     const seed = dishes.get(dish.nameDe);

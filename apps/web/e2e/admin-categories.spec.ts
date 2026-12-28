@@ -1,5 +1,5 @@
 import { switchLanguage } from './language-helpers';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
   axeViolations,
   createCategory,
@@ -10,6 +10,15 @@ import {
   useOwnIp,
 } from './admin-helpers';
 import { E2E_STAFF } from './fixtures';
+
+/** El listado enseña 10 por página y las nuevas van al final: se busca por nombre. */
+const search = (page: Page, name: string) => page.getByRole('searchbox').fill(name);
+
+async function showAll(page: Page) {
+  await expect(page.locator('tbody tr').first()).toBeVisible();
+  const button = page.getByRole('button', { name: /^Alle anzeigen/ });
+  if (await button.isVisible()) await button.click();
+}
 
 test.describe('panel /admin: categorías de la carta', () => {
   test.beforeEach(async ({ page }) => {
@@ -29,6 +38,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     await expect(page).toHaveURL(/\/admin\/menu\/categories$/);
+    await search(page, name);
     await expect(row(page, name)).toBeVisible();
 
     await row(page, name)
@@ -38,6 +48,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     await expect(page).toHaveURL(/\/admin\/menu\/categories$/);
+    await search(page, renamed);
     await expect(row(page, renamed)).toBeVisible();
   });
 
@@ -69,6 +80,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await createCategory(page, first);
     await createCategory(page, second);
     await page.goto('/admin/menu/categories');
+    await showAll(page);
     await expect(row(page, first)).toBeVisible();
     await expect(row(page, second)).toBeVisible();
 
@@ -119,6 +131,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await createCategory(page, empty);
     await page.goto('/admin/menu/categories');
 
+    await search(page, full);
     await page.getByRole('button', { name: `${full} archivieren` }).click();
     const dialog = page.getByRole('alertdialog');
     await dialog.getByRole('button', { name: 'Archivieren' }).click();
@@ -126,6 +139,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await dialog.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(row(page, full)).toBeVisible();
 
+    await search(page, empty);
     await page.getByRole('button', { name: `${empty} archivieren` }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archivieren' }).click();
     await expect(row(page, empty)).toHaveCount(0);
@@ -147,6 +161,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await signIn(page, E2E_STAFF);
 
     await page.goto('/admin/menu/categories');
+    await search(page, name);
     await expect(row(page, name)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Neue Kategorie' })).toHaveCount(0);
     await expect(row(page, name).getByRole('button')).toHaveCount(0);
@@ -166,6 +181,7 @@ test.describe('panel /admin: categorías de la carta', () => {
     await createCategory(page, name);
 
     await page.goto('/admin/menu/categories');
+    await showAll(page);
     await expect(row(page, name)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
 

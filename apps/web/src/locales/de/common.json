@@ -710,10 +710,16 @@
       "search": "Suche",
       "allStatuses": "Alle Status",
       "reset": "Filter zurücksetzen",
-      "showMore": "Mehr anzeigen",
       "count_one": "{{count}} Eintrag",
       "count_other": "{{count}} Einträge",
-      "emptyFiltered": "Kein Eintrag entspricht den Filtern."
+      "emptyFiltered": "Kein Eintrag entspricht den Filtern.",
+      "pagesOf": "Seiten: {{name}}",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "page": "Seite {{page}} von {{pages}}",
+      "showAll": "Alle anzeigen ({{count}})",
+      "showPages": "Seitenweise anzeigen",
+      "reorderHint": "Um die Reihenfolge zu ändern, zeige zuerst alle Einträge an."
     }
   },
   "validation": {
