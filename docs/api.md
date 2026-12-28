@@ -68,16 +68,16 @@ Sin sesión, solo lectura (ADR 0014). Lo usa la página Contacto para el quipu y
 
 ## Eventos (`/api/v1/events` y `/api/v1/admin/events`)
 
-ADR 0021. Fechas en ISO UTC; la web las muestra en hora del restaurante. Respuestas `{ data }`.
+ADR 0021. `startsOn` y `endsOn` son días del restaurante (`YYYY-MM-DD`), ambos incluidos. Respuestas `{ data }`.
 
-| Método | Ruta                                  | Acceso       | Notas                                                                                                                                 |
-| ------ | ------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/events`                             | público      | Visibles que no han terminado, el más próximo primero (`publicEventsSchema`), sin estado ni fechas internas                           |
-| GET    | `/admin/events` · `/admin/events/:id` | admin, staff | Todos, también ocultos y terminados                                                                                                   |
-| POST   | `/admin/events`                       | admin        | Multipart: `image` (JPEG, PNG o WebP, 10 MB) + campos de `eventInputSchema` → 201. Sin imagen, fin antes del inicio o ya pasado → 400 |
-| PATCH  | `/admin/events/:id`                   | admin        | JSON parcial (`eventUpdateSchema`)                                                                                                    |
-| PUT    | `/admin/events/:id/image`             | admin        | Multipart `image`: sustituye la imagen y borra la anterior                                                                            |
-| DELETE | `/admin/events/:id`                   | admin        | 204; borra también los archivos                                                                                                       |
+| Método | Ruta                                  | Acceso       | Notas                                                                                                                                         |
+| ------ | ------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/events`                             | público      | Visibles que no han terminado, el más próximo primero (`publicEventsSchema`), sin estado ni fechas internas                                   |
+| GET    | `/admin/events` · `/admin/events/:id` | admin, staff | Todos, también ocultos y terminados                                                                                                           |
+| POST   | `/admin/events`                       | admin        | Multipart: `image` (JPEG, PNG o WebP, 10 MB) + campos de `eventInputSchema` → 201. Sin imagen, último día antes del primero o ya pasado → 400 |
+| PATCH  | `/admin/events/:id`                   | admin        | JSON parcial (`eventUpdateSchema`)                                                                                                            |
+| PUT    | `/admin/events/:id/image`             | admin        | Multipart `image`: sustituye la imagen y borra la anterior                                                                                    |
+| DELETE | `/admin/events/:id`                   | admin        | 204; borra también los archivos                                                                                                               |
 
 ## Reservas — público (`/api/v1/reservations`)
 

@@ -8,6 +8,17 @@ import { makeEvent, respondWith } from '@/test/event-fixture';
 import { arrival } from './event-arrival';
 import { EventModal } from './event-modal';
 
+/** jsdom never loads images: this one is "downloaded" when the test says so. */
+let posters: { onload?: () => void }[];
+let autoLoad: boolean;
+class FakeImage {
+  onload?: () => void;
+  constructor() {
+    posters.push(this);
+    if (autoLoad) queueMicrotask(() => this.onload?.());
+  }
+}
+
 let fetchMock: ReturnType<typeof vi.spyOn>;
 
 function renderAt(path: string) {
@@ -25,6 +36,9 @@ function renderAt(path: string) {
 
 beforeEach(async () => {
   arrival.handled = false;
+  posters = [];
+  autoLoad = true;
+  vi.stubGlobal('Image', FakeImage);
   await i18n.changeLanguage('de');
   fetchMock = vi
     .spyOn(globalThis, 'fetch')
@@ -35,7 +49,7 @@ describe('event modal', () => {
   it('shows the closest event on arrival and closes with the button', async () => {
     const { router } = renderAt('/de');
     const dialog = await screen.findByRole('dialog', { name: 'Noche Criolla' });
-    expect(dialog).toHaveAccessibleDescription(/Samstag, 16. Januar 2027/);
+    expect(dialog).toHaveAccessibleDescription(/Samstag, 16. Januar 2027.*Musik und Pisco/);
     expect(screen.getByRole('link', { name: 'Tisch reservieren' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Schließen' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -51,6 +65,15 @@ describe('event modal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     state.mockReturnValue('complete');
     act(() => void window.dispatchEvent(new Event('load')));
+    expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('waits for the poster, so that it never opens empty', async () => {
+    autoLoad = false;
+    renderAt('/de');
+    await waitFor(() => expect(posters).toHaveLength(1));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => posters[0]?.onload?.());
     expect(await screen.findByRole('dialog')).toBeVisible();
   });
 

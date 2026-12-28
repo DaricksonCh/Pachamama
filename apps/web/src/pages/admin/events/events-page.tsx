@@ -1,4 +1,4 @@
-import type { AdminEvent } from '@pachamama/shared';
+import { type AdminEvent, toRestaurantLocal } from '@pachamama/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/table';
 import { useCurrentUser } from '@/features/auth/use-current-user';
 import { useAdminEvents, useDeleteEvent, useUpdateEvent } from '@/features/events/api';
-import { eventTitle, eventWhen } from '@/features/events/event-text';
+import { eventDays, eventTitle } from '@/features/events/event-text';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useNow } from '@/features/opening-hours/use-now';
@@ -35,7 +35,7 @@ import { useNow } from '@/features/opening-hours/use-now';
 export function EventsPage() {
   const { t } = useTranslation();
   const lang = useLang();
-  const now = useNow();
+  const today = toRestaurantLocal(useNow()).date;
   const isAdmin = useCurrentUser().data?.role === 'admin';
   const { data, isPending, isError, refetch } = useAdminEvents();
   const update = useUpdateEvent();
@@ -45,7 +45,7 @@ export function EventsPage() {
   /** Sin título, el evento se nombra por su fecha. */
   const nameOf = (event: AdminEvent) =>
     eventTitle(event, lang)?.text ??
-    t('admin.events.untitled', { date: eventWhen(event, lang).startDay });
+    t('admin.events.untitled', { date: eventDays(event, lang).startDay });
 
   const toggle = async (event: AdminEvent) => {
     const status = event.status === 'visible' ? 'hidden' : 'visible';
@@ -95,8 +95,8 @@ export function EventsPage() {
           {data.map((event) => {
             const name = nameOf(event);
             const title = eventTitle(event, lang);
-            const when = eventWhen(event, lang);
-            const ended = Date.parse(event.endsAt) <= now.getTime();
+            const { startDay, endDay } = eventDays(event, lang);
+            const ended = event.endsOn < today;
             return (
               <TableRow key={event.id}>
                 <TableCell>
@@ -113,14 +113,12 @@ export function EventsPage() {
                       {title.text}
                     </span>
                   ) : null}
-                  <span className="block">
-                    {when.startDay}, {when.startTime}
-                  </span>
-                  <span className="block text-muted-foreground">
-                    {t('admin.events.until', {
-                      end: when.endDay ? `${when.endDay}, ${when.endTime}` : when.endTime,
-                    })}
-                  </span>
+                  <span className="block">{startDay}</span>
+                  {endDay ? (
+                    <span className="block text-muted-foreground">
+                      {t('admin.events.until', { end: endDay })}
+                    </span>
+                  ) : null}
                 </TableCell>
                 <TableCell>
                   {ended ? (

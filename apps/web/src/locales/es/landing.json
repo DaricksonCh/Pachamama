@@ -84,9 +84,8 @@
       "untitled": "Evento en Pachamama",
       "posterAlt": "Cartel: {{title}}",
       "posterAltUntitled": "Cartel del evento, {{date}}",
-      "hours": "De {{from}} a {{to}} h",
-      "from": "Desde el {{day}}, {{time}} h",
-      "until": "hasta el {{day}}, {{time}} h"
+      "from": "Del {{day}}",
+      "until": "al {{day}}"
     },
     "shop": {
       "eyebrow": "Para llevar · Tienda",

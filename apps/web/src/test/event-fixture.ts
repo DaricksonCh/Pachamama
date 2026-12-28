@@ -9,8 +9,8 @@ export function makeEvent(extra: Partial<PublicEvent> = {}): PublicEvent {
     descriptionDe: 'Musik und Pisco.',
     descriptionEs: null,
     descriptionEn: null,
-    startsAt: '2027-01-16T18:00:00.000Z',
-    endsAt: '2027-01-16T22:00:00.000Z',
+    startsOn: '2027-01-16',
+    endsOn: '2027-01-16',
     image: {
       url: { w400: '/uploads/events/a-400.webp', w800: '/a-800.webp', w1600: '/a-1600.webp' },
       width: 800,

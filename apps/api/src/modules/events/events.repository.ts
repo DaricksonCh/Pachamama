@@ -13,19 +13,19 @@ export function createEventsRepository(db: Kysely<Database>) {
       return db
         .selectFrom('events')
         .selectAll()
-        .orderBy('startsAt', 'desc')
+        .orderBy('startsOn', 'desc')
         .orderBy('id', 'desc')
         .execute();
     },
 
-    /** Visibles que no han terminado, el más próximo primero. */
-    async listPublic(now: Date): Promise<EventRow[]> {
+    /** Visibles cuyo último día es `today` o posterior, el más próximo primero. */
+    async listPublic(today: Date): Promise<EventRow[]> {
       return db
         .selectFrom('events')
         .selectAll()
         .where('status', '=', 'visible')
-        .where('endsAt', '>', now)
-        .orderBy('startsAt')
+        .where('endsOn', '>=', today)
+        .orderBy('startsOn')
         .orderBy('id')
         .execute();
     },

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { eventInputSchema, eventUpdateSchema } from './event.schema';
 
 const valid = {
-  startsAt: '2027-01-16T18:00:00.000Z',
-  endsAt: '2027-01-16T22:00:00.000Z',
+  startsOn: '2027-01-16',
+  endsOn: '2027-01-16',
   status: 'visible',
 };
 
@@ -18,16 +18,16 @@ describe('event schemas', () => {
     expect(parsed.descriptionDe).toBe(text);
   });
 
-  it('rejects an end that is not after the start', () => {
-    const result = eventInputSchema.safeParse({ ...valid, endsAt: valid.startsAt });
+  it('accepts a single day and rejects an end before the start', () => {
+    const result = eventInputSchema.safeParse({ ...valid, endsOn: '2027-01-15' });
     expect(result.error?.issues[0]).toMatchObject({
-      path: ['endsAt'],
+      path: ['endsOn'],
       message: 'validation.eventEnd',
     });
   });
 
-  it('accepts partial updates and rejects local times without zone', () => {
+  it('accepts partial updates and rejects dates with a time', () => {
     expect(eventUpdateSchema.parse({ status: 'hidden' })).toEqual({ status: 'hidden' });
-    expect(eventUpdateSchema.safeParse({ startsAt: '2027-01-16T18:00' }).success).toBe(false);
+    expect(eventUpdateSchema.safeParse({ startsOn: '2027-01-16T18:00' }).success).toBe(false);
   });
 });

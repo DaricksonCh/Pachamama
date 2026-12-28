@@ -4,8 +4,6 @@ import {
   EVENT_DESCRIPTION_MAX,
   eventInputSchema,
   isoDateSchema,
-  toRestaurantLocal,
-  toUtc,
 } from '@pachamama/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, type Resolver, useController, useForm, useWatch } from 'react-hook-form';
@@ -26,38 +24,31 @@ import { useUnsavedChanges } from '@/features/menu/use-unsaved-changes';
 import { ApiError } from '@/lib/api';
 import { useCreateEvent, useReplaceEventImage, useUpdateEvent } from './api';
 
-const { startsAt: _start, endsAt: _end, ...apiFields } = eventInputSchema.shape;
-
 const required = z.string().min(1, { error: 'validation.required' });
 const dateField = required.pipe(isoDateSchema);
-const timeField = required.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: 'validation.time' });
 
-/** Los campos de la API con las fechas como se escriben: día y hora del restaurante. */
+/** Los campos de la API y la imagen; una fecha vacía se avisa como obligatoria. */
 const makeSchema = (hasSavedImage: boolean) =>
   z
     .object({
-      ...apiFields,
-      startDate: dateField,
-      startTime: timeField,
-      endDate: dateField,
-      endTime: timeField,
+      ...eventInputSchema.shape,
+      startsOn: dateField,
+      endsOn: dateField,
       image: z
         .custom<File | null>()
         .refine((file) => hasSavedImage || file !== null, { error: 'validation.required' }),
     })
-    .refine((v) => `${v.endDate}T${v.endTime}` > `${v.startDate}T${v.startTime}`, {
+    .refine((v) => v.endsOn >= v.startsOn, {
       error: 'validation.eventEnd',
-      path: ['endTime'],
+      path: ['endsOn'],
     });
 
 type FormSchema = ReturnType<typeof makeSchema>;
 type FormOutput = z.output<FormSchema>;
 interface FormValues {
   image: File | null;
-  startDate: string;
-  startTime: string;
-  endDate: string;
-  endTime: string;
+  startsOn: string;
+  endsOn: string;
   titleDe: string;
   titleEs: string;
   titleEn: string;
@@ -70,10 +61,8 @@ interface FormValues {
 /** Orden de los campos en pantalla (resumen de errores y foco). */
 const FIELDS = [
   'image',
-  'startDate',
-  'startTime',
-  'endDate',
-  'endTime',
+  'startsOn',
+  'endsOn',
   'titleDe',
   'titleEs',
   'titleEn',
@@ -85,14 +74,10 @@ type FieldName = (typeof FIELDS)[number];
 const idOf = (field: FieldName) => `event-${field}`;
 
 function toDefaults(event?: AdminEvent): FormValues {
-  const start = event && toRestaurantLocal(new Date(event.startsAt));
-  const end = event && toRestaurantLocal(new Date(event.endsAt));
   return {
     image: null,
-    startDate: start?.date ?? '',
-    startTime: start?.time ?? '',
-    endDate: end?.date ?? '',
-    endTime: end?.time ?? '',
+    startsOn: event?.startsOn ?? '',
+    endsOn: event?.endsOn ?? '',
     titleDe: event?.titleDe ?? '',
     titleEs: event?.titleEs ?? '',
     titleEn: event?.titleEn ?? '',
@@ -153,13 +138,7 @@ export function EventForm({
     if (done) onSaved();
   }, [done, onSaved]);
 
-  const onSubmit = handleSubmit(async (values) => {
-    const { image, startDate, startTime, endDate, endTime, ...texts } = values;
-    const data = {
-      ...texts,
-      startsAt: toUtc(startDate, startTime).toISOString(),
-      endsAt: toUtc(endDate, endTime).toISOString(),
-    };
+  const onSubmit = handleSubmit(async ({ image, ...data }) => {
     try {
       if (event) {
         // La imagen primero: si se rechaza, no queda medio evento cambiado.
@@ -174,9 +153,7 @@ export function EventForm({
     } catch (err) {
       const imageError = imageErrorKey(err);
       if (imageError) setError('image', { message: imageError });
-      else if (
-        !applyServerErrors(err, FIELDS, setError, { startDate: 'startsAt', endDate: 'endsAt' })
-      ) {
+      else if (!applyServerErrors(err, FIELDS, setError)) {
         toast.error(t('admin.menu.errors.saveFailed'));
       }
       return;
@@ -208,18 +185,18 @@ export function EventForm({
     </Label>
   );
 
-  const whenField = (name: 'startDate' | 'startTime' | 'endDate' | 'endTime') => (
+  const dateInput = (name: 'startsOn' | 'endsOn') => (
     <div className="space-y-2">
       {label(name, true)}
       <Input
-        type={name.endsWith('Date') ? 'date' : 'time'}
+        type="date"
         {...a11y(name, { required: true })}
         {...register(name, {
           // Lo normal es que acabe el mismo día: se propone y se puede cambiar. Al salir del campo,
           // no al teclear: con el año a medias el valor ya es una fecha (0002-01-16).
           onBlur: () => {
-            if (name === 'startDate' && !getValues('endDate')) {
-              setValue('endDate', getValues('startDate'));
+            if (name === 'startsOn' && !getValues('endsOn')) {
+              setValue('endsOn', getValues('startsOn'));
             }
           },
         })}
@@ -288,10 +265,8 @@ export function EventForm({
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {whenField('startDate')}
-        {whenField('startTime')}
-        {whenField('endDate')}
-        {whenField('endTime')}
+        {dateInput('startsOn')}
+        {dateInput('endsOn')}
       </div>
 
       <p className="text-sm text-muted-foreground">{t('admin.events.form.textsHint')}</p>

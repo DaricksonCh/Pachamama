@@ -23,8 +23,8 @@ async function mockEvents(page: Page, texts: object = {}) {
             descriptionDe: 'Live-Musik und Pisco Sour.',
             descriptionEs: null,
             descriptionEn: null,
-            startsAt: '2099-01-16T18:00:00.000Z',
-            endsAt: '2099-01-16T22:00:00.000Z',
+            startsOn: '2099-01-16',
+            endsOn: '2099-01-16',
             image: {
               url: {
                 w400: '/uploads/events/a-400.webp',
@@ -53,6 +53,8 @@ test.describe('eventos en la web', () => {
     const dialog = page.getByRole('dialog', { name: 'Noche Criolla' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'Tisch reservieren' })).toBeInViewport();
+    // Aparece poco a poco: axe se pasa cuando ya se ve del todo.
+    await expect(dialog).toHaveCSS('opacity', '1');
     expect(await axeViolations(page)).toEqual([]);
 
     await dialog.getByRole('button', { name: 'Schließen' }).click();
@@ -114,8 +116,6 @@ test('panel: crear un evento solo con imagen y fechas, ponerle título y borrarl
   await page.goto('/admin/events/new');
   await page.getByLabel('Foto auswählen').setInputFiles(PHOTO);
   await page.getByLabel(/^Beginnt am/).fill('2099-03-01');
-  await page.getByLabel(/^Beginn \(Uhrzeit\)/).fill('19:00');
-  await page.getByLabel(/^Ende \(Uhrzeit\)/).fill('23:00');
   await page.getByLabel('Auf der Website sichtbar').click();
   expect(await axeViolations(page)).toEqual([]);
   const response = page.waitForResponse(
@@ -127,7 +127,7 @@ test('panel: crear un evento solo con imagen y fechas, ponerle título y borrarl
 
   const title = uniqueName('Fiesta');
   await page.goto(`/admin/events/${data.id}`);
-  await expect(page.getByLabel(/^Beginn \(Uhrzeit\)/)).toHaveValue('19:00');
+  await expect(page.getByLabel(/^Endet am/)).toHaveValue('2099-03-01');
   await page.getByLabel('Titel (Deutsch)').fill(title);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(row(page, title)).toContainText('Versteckt');

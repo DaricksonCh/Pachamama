@@ -84,9 +84,8 @@
       "untitled": "Event at Pachamama",
       "posterAlt": "Poster: {{title}}",
       "posterAltUntitled": "Event poster, {{date}}",
-      "hours": "{{from}} to {{to}}",
-      "from": "From {{day}}, {{time}}",
-      "until": "to {{day}}, {{time}}"
+      "from": "From {{day}}",
+      "until": "to {{day}}"
     },
     "shop": {
       "eyebrow": "Para llevar · Shop",

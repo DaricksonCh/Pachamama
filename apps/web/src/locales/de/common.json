@@ -613,10 +613,8 @@
       },
       "form": {
         "image": "Bild",
-        "startDate": "Beginnt am",
-        "startTime": "Beginn (Uhrzeit)",
-        "endDate": "Endet am",
-        "endTime": "Ende (Uhrzeit)",
+        "startsOn": "Beginnt am",
+        "endsOn": "Endet am",
         "textsHint": "Titel und Beschreibung sind optional. Steht Text auf dem Bild, schreibe ihn auch hier: So erreicht er Menschen, die das Bild nicht sehen. Fehlt eine Sprache, zeigt die Website eine andere.",
         "titleDe": "Titel (Deutsch)",
         "titleEs": "Titel (Spanisch)",
@@ -650,7 +648,7 @@
     "partyMin": "Bitte mindestens eine Person angeben.",
     "partyMax": "Zu viele Personen für eine Online-Reservierung.",
     "partySizeRange": "Personenzahl außerhalb des erlaubten Bereichs.",
-    "eventEnd": "Das Ende muss nach dem Beginn liegen.",
+    "eventEnd": "Das Ende darf nicht vor dem Beginn liegen.",
     "eventPast": "Dieses Datum ist schon vorbei."
   },
   "common": {

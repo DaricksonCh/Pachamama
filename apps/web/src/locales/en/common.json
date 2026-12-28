@@ -131,7 +131,7 @@
     "partyMin": "Please enter at least one guest.",
     "partyMax": "Too many guests for an online reservation.",
     "partySizeRange": "Number of guests outside the allowed range.",
-    "eventEnd": "The end must be after the start.",
+    "eventEnd": "The end cannot be before the start.",
     "eventPast": "That date has already passed."
   },
   "common": {
@@ -904,10 +904,8 @@
       },
       "form": {
         "image": "Image",
-        "startDate": "Starts on",
-        "startTime": "Start time",
-        "endDate": "Ends on",
-        "endTime": "End time",
+        "startsOn": "Starts on",
+        "endsOn": "Ends on",
         "textsHint": "Title and description are optional. If the image contains text, write it here too, so it reaches people who cannot see the image. If a language is missing, the website shows another one.",
         "titleDe": "Title (German)",
         "titleEs": "Title (Spanish)",

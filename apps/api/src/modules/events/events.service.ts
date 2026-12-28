@@ -1,11 +1,22 @@
 import { randomUUID } from 'node:crypto';
-import type { AdminEvent, EventInput, EventUpdate, PublicEvent } from '@pachamama/shared';
+import {
+  type AdminEvent,
+  type EventInput,
+  type EventUpdate,
+  type PublicEvent,
+  toRestaurantLocal,
+} from '@pachamama/shared';
 import sharp from 'sharp';
 import { AppError } from '../../lib/app-error';
 import { processImage } from '../../lib/images/image-processor';
 import type { ImageStorage } from '../../lib/images/image-storage';
 import { logger } from '../../lib/logger';
 import type { EventChanges, EventRow, EventsRepository } from './events.repository';
+
+/** Las columnas DATE viajan como medianoche UTC. */
+const toIso = (d: Date) => d.toISOString().slice(0, 10);
+const toDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+const today = () => toRestaurantLocal(new Date()).date;
 
 function toPublicEvent(row: EventRow): PublicEvent {
   const url = (width: number) => `/uploads/events/${row.imageKey}-${width}.webp`;
@@ -17,8 +28,8 @@ function toPublicEvent(row: EventRow): PublicEvent {
     descriptionDe: row.descriptionDe,
     descriptionEs: row.descriptionEs,
     descriptionEn: row.descriptionEn,
-    startsAt: row.startsAt.toISOString(),
-    endsAt: row.endsAt.toISOString(),
+    startsOn: toIso(row.startsOn),
+    endsOn: toIso(row.endsOn),
     image: {
       url: { w400: url(400), w800: url(800), w1600: url(1600) },
       width: row.imageWidth,
@@ -73,7 +84,7 @@ export function createEventsService(repo: EventsRepository, storage: ImageStorag
 
   return {
     async listPublic(): Promise<PublicEvent[]> {
-      return (await repo.listPublic(new Date())).map(toPublicEvent);
+      return (await repo.listPublic(toDate(today()))).map(toPublicEvent);
     },
 
     async list(): Promise<AdminEvent[]> {
@@ -85,9 +96,9 @@ export function createEventsService(repo: EventsRepository, storage: ImageStorag
     },
 
     async create(input: EventInput, image: Buffer): Promise<AdminEvent> {
-      if (Date.parse(input.endsAt) <= Date.now()) {
+      if (input.endsOn < today()) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Event already ended', {
-          endsAt: ['validation.eventPast'],
+          endsOn: ['validation.eventPast'],
         });
       }
       const id = await withStoredImage(image, (stored) =>
@@ -98,8 +109,8 @@ export function createEventsService(repo: EventsRepository, storage: ImageStorag
           descriptionDe: input.descriptionDe ?? null,
           descriptionEs: input.descriptionEs ?? null,
           descriptionEn: input.descriptionEn ?? null,
-          startsAt: new Date(input.startsAt),
-          endsAt: new Date(input.endsAt),
+          startsOn: toDate(input.startsOn),
+          endsOn: toDate(input.endsOn),
           status: input.status,
           ...stored,
         }),
@@ -109,20 +120,20 @@ export function createEventsService(repo: EventsRepository, storage: ImageStorag
 
     async update(id: number, patch: EventUpdate): Promise<AdminEvent> {
       const current = await requireEvent(id);
-      const { startsAt, endsAt, ...rest } = patch;
-      const start = startsAt ? new Date(startsAt) : current.startsAt;
-      const end = endsAt ? new Date(endsAt) : current.endsAt;
+      const { startsOn, endsOn, ...rest } = patch;
+      const start = startsOn ? toDate(startsOn) : current.startsOn;
+      const end = endsOn ? toDate(endsOn) : current.endsOn;
       // El schema solo compara las fechas que llegan: con una sola hay que mirar la guardada.
-      if (end <= start) {
-        throw new AppError(400, 'VALIDATION_ERROR', 'Event must end after it starts', {
-          endsAt: ['validation.eventEnd'],
+      if (end < start) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Event cannot end before it starts', {
+          endsOn: ['validation.eventEnd'],
         });
       }
       const changes: EventChanges = Object.fromEntries(
         Object.entries(rest).filter(([, value]) => value !== undefined),
       );
-      if (startsAt) changes.startsAt = start;
-      if (endsAt) changes.endsAt = end;
+      if (startsOn) changes.startsOn = start;
+      if (endsOn) changes.endsOn = end;
       await repo.update(id, changes);
       return toAdminEvent(await requireEvent(id));
     },

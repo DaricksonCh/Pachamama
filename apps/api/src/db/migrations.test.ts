@@ -188,7 +188,8 @@ describe('migraciones', () => {
       })
       .execute();
     try {
-      // Primero se deshace la de eventos (posterior) y después la del inglés.
+      // Primero se deshacen las dos de eventos (posteriores) y después la del inglés.
+      await migrateDownOne(db);
       await migrateDownOne(db);
       await migrateDownOne(db);
       const { rows } = await sql<{ lang: string }>`
@@ -208,15 +209,29 @@ describe('migraciones', () => {
 
   it('eventos: imagen y fechas obligatorias, textos opcionales', async () => {
     const e = await columns('events');
-    for (const name of ['image_key', 'image_width', 'image_height', 'starts_at', 'ends_at']) {
+    for (const name of ['image_key', 'image_width', 'image_height', 'starts_on', 'ends_on']) {
       expect(e[name]?.nullable).toBe('NO');
     }
     for (const lang of ['de', 'es', 'en']) {
       expect(e[`title_${lang}`]?.nullable).toBe('YES');
       expect(e[`description_${lang}`]?.nullable).toBe('YES');
     }
-    expect(e.starts_at?.type).toBe('datetime(3)');
+    expect(e.starts_on?.type).toBe('date');
     expect(e.status?.type).toBe("enum('visible','hidden')");
+  });
+
+  it('eventos: al pasar a días se conserva el día del restaurante', async () => {
+    await migrateDownOne(db);
+    try {
+      await sql`INSERT INTO events (starts_at, ends_at, image_key, image_width, image_height)
+        VALUES ('2027-07-10 22:30:00', '2027-07-11 21:00:00', UUID(), 1, 1)`.execute(db);
+    } finally {
+      await migrateToLatest(db);
+    }
+    const { rows } = await sql`SELECT CAST(starts_on AS CHAR) AS s, CAST(ends_on AS CHAR) AS e
+      FROM events WHERE image_width = 1`.execute(db);
+    await sql`DELETE FROM events WHERE image_width = 1`.execute(db);
+    expect(rows).toEqual([{ s: '2027-07-11', e: '2027-07-11' }]);
   });
 
   it('reservas: estados y tipos de columna', async () => {

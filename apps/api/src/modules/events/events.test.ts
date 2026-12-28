@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { toRestaurantLocal } from '@pachamama/shared';
 import sharp from 'sharp';
 import request from 'supertest';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -11,16 +12,18 @@ import { resetEventTables } from '../../test/db-helpers';
 
 const app = createApp();
 const ADMIN_URL = '/api/v1/admin/events';
-const DAY = 86_400_000;
-const at = (days: number, hours = 0) =>
-  new Date(Math.floor(Date.now() / DAY) * DAY + days * DAY + hours * 3_600_000).toISOString();
+const at = (days: number) => {
+  const d = new Date(`${toRestaurantLocal(new Date()).date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
 
 let adminCookie = '';
 let staffCookie = '';
 let poster: Buffer;
 
 type Fields = Record<string, string>;
-const dates = (days = 10): Fields => ({ startsAt: at(days, 18), endsAt: at(days, 22) });
+const dates = (days = 10): Fields => ({ startsOn: at(days), endsOn: at(days) });
 
 function create(fields: Fields, image: Buffer | null = poster, cookie = adminCookie) {
   let req = request(app).post(ADMIN_URL).set('Origin', ORIGIN).set('Cookie', cookie);
@@ -77,13 +80,13 @@ describe('POST /admin/events', () => {
   });
 
   it.each([
-    ['sin fecha de fin', { startsAt: at(3) }, 'validation.date'],
-    ['fin antes del inicio', { startsAt: at(3), endsAt: at(2) }, 'validation.eventEnd'],
-    ['ya terminado', { startsAt: at(-3), endsAt: at(-2) }, 'validation.eventPast'],
+    ['sin fecha de fin', { startsOn: at(3) }, 'validation.date'],
+    ['fin antes del inicio', { startsOn: at(3), endsOn: at(2) }, 'validation.eventEnd'],
+    ['ya terminado', { startsOn: at(-3), endsOn: at(-1) }, 'validation.eventPast'],
   ])('%s → 400', async (_name, fields, message) => {
     const res = await create(fields as Fields);
     expect(res.status).toBe(400);
-    expect(res.body.error.details.endsAt).toEqual([message]);
+    expect(res.body.error.details.endsOn).toEqual([message]);
   });
 });
 
@@ -115,10 +118,10 @@ describe('PATCH, imagen y DELETE', () => {
   it('cambia solo lo enviado y compara con la fecha guardada', async () => {
     const created = (await create({ ...dates(10), titleDe: 'Alt' })).body.data;
     const res = await patch(created.id, { titleDe: 'Neu' });
-    expect(res.body.data).toMatchObject({ titleDe: 'Neu', startsAt: created.startsAt });
-    const bad = await patch(created.id, { endsAt: at(9) });
+    expect(res.body.data).toMatchObject({ titleDe: 'Neu', startsOn: created.startsOn });
+    const bad = await patch(created.id, { endsOn: at(9) });
     expect(bad.status).toBe(400);
-    expect(bad.body.error.details.endsAt).toEqual(['validation.eventEnd']);
+    expect(bad.body.error.details.endsOn).toEqual(['validation.eventEnd']);
   });
 
   it('cambiar la imagen borra los archivos anteriores', async () => {
@@ -150,10 +153,10 @@ describe('GET /events (público)', () => {
   it('solo visibles y sin terminar, el más próximo primero y sin campos internos', async () => {
     await create({ ...dates(20), titleDe: 'Später' });
     await create({ ...dates(5), titleDe: 'Bald' });
-    await create({ startsAt: at(-1), endsAt: at(2), titleDe: 'Läuft' });
+    await create({ startsOn: at(-1), endsOn: at(0), titleDe: 'Läuft' });
     await create({ ...dates(3), titleDe: 'Versteckt', status: 'hidden' });
     const ended = (await create({ ...dates(4), titleDe: 'Vorbei' })).body.data;
-    await patch(ended.id, { startsAt: at(-4), endsAt: at(-3) });
+    await patch(ended.id, { startsOn: at(-4), endsOn: at(-1) });
 
     const events = await listPublic();
     expect(events.map((e: { titleDe: string }) => e.titleDe)).toEqual(['Läuft', 'Bald', 'Später']);

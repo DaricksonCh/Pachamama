@@ -191,9 +191,9 @@ export interface EventsTable {
   descriptionDe: string | null;
   descriptionEs: string | null;
   descriptionEn: string | null;
-  /** UTC. */
-  startsAt: Date;
-  endsAt: Date;
+  /** DATE, ambos días incluidos: llega como Date a medianoche UTC. */
+  startsOn: Date;
+  endsOn: Date;
   imageKey: string;
   /** Tamaño real de la imagen grande: la web reserva el hueco sin recortarla. */
   imageWidth: number;

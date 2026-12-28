@@ -16,7 +16,7 @@ export function isRealDate(value: string): boolean {
 
 /** YYYY-MM-DD that exists in the calendar (rejects 2027-02-31, 2027-13-01). */
 export const isoDateSchema = z
-  .string()
+  .string({ error: 'validation.date' })
   .regex(ISO_DATE, { error: 'validation.date' })
   .refine((v) => isRealDate(v), { error: 'validation.date' });
 

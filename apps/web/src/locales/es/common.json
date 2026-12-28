@@ -613,10 +613,8 @@
       },
       "form": {
         "image": "Imagen",
-        "startDate": "Empieza el día",
-        "startTime": "Hora de inicio",
-        "endDate": "Termina el día",
-        "endTime": "Hora de fin",
+        "startsOn": "Empieza el día",
+        "endsOn": "Termina el día",
         "textsHint": "El título y la descripción son opcionales. Si la imagen lleva texto, escríbelo también aquí: así llega a quien no puede verla. Si falta un idioma, la web muestra otro.",
         "titleDe": "Título (alemán)",
         "titleEs": "Título (español)",
@@ -650,7 +648,7 @@
     "partyMin": "Indica al menos una persona.",
     "partyMax": "Demasiadas personas para reservar en línea.",
     "partySizeRange": "Número de personas fuera del rango permitido.",
-    "eventEnd": "El final debe ser posterior al inicio.",
+    "eventEnd": "El final no puede ser anterior al inicio.",
     "eventPast": "Esa fecha ya ha pasado."
   },
   "common": {

@@ -34,7 +34,7 @@ describe('home events', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it('shows image, texts, restaurant time and the reserve button', async () => {
+  it('shows image, texts, day and the reserve button', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(respondWith([makeEvent()]));
     renderBlock();
     expect(await screen.findByRole('heading', { name: 'Noche Criolla' })).toBeVisible();
@@ -44,7 +44,6 @@ describe('home events', () => {
     );
     expect(screen.getByText('Musik und Pisco.')).toBeVisible();
     expect(screen.getByText('Samstag, 16. Januar 2027')).toBeVisible();
-    expect(screen.getByText('19:00 bis 23:00 Uhr')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Tisch reservieren' })).toHaveAttribute(
       'href',
       '/de/reservieren',

@@ -13,12 +13,16 @@ import {
 } from '@/components/ui/dialog';
 import { usePublicEvents } from '@/features/events/api';
 import { eventDescription, eventTitle } from '@/features/events/event-text';
-import { cn } from '@/lib/utils';
 import { ReserveButton } from '../reserve-button';
 import { useLang } from '../use-lang';
 import { arrival, isQuietPath } from './event-arrival';
 import { EventDate } from './event-date';
 import { EventPoster } from './event-poster';
+import { usePosterReady } from './poster-image';
+
+/** Poster as large as the screen allows, leaving room for the cord and the button. */
+const POSTER_HEIGHT = '(100dvh - 11rem)';
+const POSTER_SIZES = '(min-width: 64rem) 60rem, 95vw';
 
 /** True once the browser has finished loading the page (images of the first screen included). */
 function usePageLoaded() {
@@ -34,7 +38,7 @@ function usePageLoaded() {
 
 /**
  * The next event, shown once when the visitor arrives (ADR 0021). It waits for the page to
- * load, never opens over the reservation form or the legal pages, and gives up as soon as the
+ * load and for the poster to be ready, so it fades in complete. It never opens over the reservation form or the legal pages, and gives up as soon as the
  * visitor moves on or the first answer brings no event.
  */
 export function EventModal() {
@@ -48,6 +52,7 @@ export function EventModal() {
   const loaded = usePageLoaded();
   const { data, isFetched } = usePublicEvents(active);
   const event = data?.[0];
+  const ready = usePosterReady(active ? event : undefined, POSTER_SIZES);
 
   useEffect(() => {
     arrival.handled = true;
@@ -64,12 +69,11 @@ export function EventModal() {
   if (!event) return null;
   const title = eventTitle(event, lang);
   const description = eventDescription(event, lang);
-  const landscape = event.image.width > event.image.height;
 
   return (
-    <Dialog open={active && loaded} onOpenChange={setActive}>
+    <Dialog open={active && loaded && ready} onOpenChange={setActive}>
       <DialogPortal>
-        <DialogOverlay className="bg-tierra/80" />
+        <DialogOverlay className="bg-tierra/85 data-[state=closed]:animate-event-out data-[state=open]:animate-event-fade" />
         <DialogPrimitive.Content
           // Without a trigger Radix would drop the focus: give it back to where the visitor was.
           onOpenAutoFocus={() => {
@@ -80,46 +84,32 @@ export function EventModal() {
             const previous = focusBefore.current;
             if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
           }}
-          className={cn(
-            'fixed top-1/2 left-1/2 z-50 max-h-dvh w-full -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-4 outline-none',
-            landscape ? 'max-w-2xl' : 'max-w-md',
-          )}
+          className="fixed top-1/2 left-1/2 z-50 max-h-dvh w-full max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto px-4 py-3 outline-none data-[state=closed]:animate-event-out data-[state=open]:animate-event-fade data-[state=open]:motion-safe:animate-event-in"
         >
-          <DialogClose className="absolute top-4 right-4 z-10 inline-flex size-11 items-center justify-center rounded-full bg-tierra text-papel transition-colors hover:bg-selva focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maiz">
-            <X aria-hidden="true" className="size-5" />
-            <span className="sr-only">{t('common.close')}</span>
-          </DialogClose>
-          <div className="relative z-[1] origin-top px-5 text-maiz motion-safe:animate-poster-hang">
-            <EventPoster
-              event={event}
-              maxHeight="52dvh"
-              sizes={
-                landscape ? '(min-width: 42rem) 38rem, 90vw' : '(min-width: 28rem) 24rem, 85vw'
-              }
-              eager
-            />
-          </div>
-          <div className="-mt-6 flex flex-col items-center gap-3 bg-papel px-6 pt-10 pb-6 text-center text-tierra">
-            <DialogTitle
-              lang={title?.lang}
-              className={
-                title ? 'font-display text-2xl leading-tight font-medium text-selva' : 'sr-only'
-              }
-            >
-              {title?.text ?? t('landing.events.untitled')}
-            </DialogTitle>
-            {description ? (
-              <p
-                lang={description.lang}
-                className={cn('whitespace-pre-line', title && 'max-sm:order-last')}
-              >
-                {description.text}
-              </p>
-            ) : null}
-            <DialogDescription className="text-base leading-snug font-semibold text-tierra">
+          <EventPoster
+            event={event}
+            maxHeight={POSTER_HEIGHT}
+            sizes={POSTER_SIZES}
+            eager
+            className="text-maiz"
+          >
+            <DialogClose className="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full bg-tierra text-papel transition-colors hover:bg-selva focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maiz">
+              <X aria-hidden="true" className="size-5" />
+              <span className="sr-only">{t('common.close')}</span>
+            </DialogClose>
+          </EventPoster>
+          {/* Only the poster is on show: its texts stay for those who cannot see it. */}
+          <DialogTitle lang={title?.lang} className="sr-only">
+            {title?.text ?? t('landing.events.untitled')}
+          </DialogTitle>
+          <DialogDescription asChild>
+            <div className="sr-only">
               <EventDate event={event} />
-            </DialogDescription>
-            <ReserveButton tone="onLight" />
+              {description ? <span lang={description.lang}>{description.text}</span> : null}
+            </div>
+          </DialogDescription>
+          <div className="mt-5 flex justify-center">
+            <ReserveButton tone="onDark" />
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>

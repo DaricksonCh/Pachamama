@@ -8,11 +8,10 @@ import { createQueryClient } from '@/lib/query-client';
 import { routes } from '@/router';
 import { makeEvent } from '@/test/event-fixture';
 
-const HOUR = 3_600_000;
 const adminEvent = (extra: object = {}) => ({
   ...makeEvent(),
-  startsAt: new Date(Date.now() + 48 * HOUR).toISOString(),
-  endsAt: new Date(Date.now() + 52 * HOUR).toISOString(),
+  startsOn: '2099-01-16',
+  endsOn: '2099-01-16',
   status: 'visible',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
@@ -77,8 +76,8 @@ describe('events list', () => {
         adminEvent({
           id: 2,
           titleDe: null,
-          startsAt: '2026-01-16T18:00:00.000Z',
-          endsAt: '2026-01-16T22:00:00.000Z',
+          startsOn: '2026-01-16',
+          endsOn: '2026-01-16',
         }),
       ],
     });
@@ -121,11 +120,11 @@ describe('event form', () => {
       within(summary)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Imagen', 'Empieza el día', 'Hora de inicio', 'Termina el día', 'Hora de fin']);
+    ).toEqual(['Imagen', 'Empieza el día', 'Termina el día']);
     expect(writes).toEqual([]);
   });
 
-  it('creates an event without texts, in restaurant time, and returns to the list', async () => {
+  it('creates an event without texts and returns to the list', async () => {
     const { writes, router } = setup('/admin/events/new');
     await userEvent.upload(await screen.findByLabelText('Elegir foto'), file());
     // Al teclear, el navegador emite el año a medias.
@@ -134,8 +133,6 @@ describe('event form', () => {
     }
     fireEvent.blur(screen.getByLabelText(/^Empieza el día/));
     expect(screen.getByLabelText(/^Termina el día/)).toHaveValue('2099-07-10');
-    fill(/^Hora de inicio/, '19:15');
-    fill(/^Hora de fin/, '23:00');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await screen.findByRole('heading', { name: 'Eventos' });
     expect(router.state.location.pathname).toBe('/admin/events');
@@ -143,8 +140,8 @@ describe('event form', () => {
     expect(writes[0]).toMatchObject({ method: 'POST', path: '/api/v1/admin/events' });
     expect(writes[0]?.body).toEqual({
       image: expect.any(File) as File,
-      startsAt: '2099-07-10T17:15:00.000Z',
-      endsAt: '2099-07-10T21:00:00.000Z',
+      startsOn: '2099-07-10',
+      endsOn: '2099-07-10',
       status: 'visible',
     });
   });
@@ -159,7 +156,7 @@ describe('event form', () => {
     fill(/^Termina el día/, '2020-01-01');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(
-      (await screen.findAllByText(/El final debe ser posterior al inicio\./)).length,
+      (await screen.findAllByText(/El final no puede ser anterior al inicio\./)).length,
     ).toBeGreaterThan(0);
     expect(writes).toEqual([]);
   });
@@ -168,7 +165,7 @@ describe('event form', () => {
     setup('/admin/events/1', {
       write: () =>
         Response.json(
-          { error: { code: 'VALIDATION_ERROR', details: { endsAt: ['validation.eventPast'] } } },
+          { error: { code: 'VALIDATION_ERROR', details: { endsOn: ['validation.eventPast'] } } },
           { status: 400 },
         ),
     });
