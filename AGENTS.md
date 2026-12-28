@@ -8,7 +8,7 @@ Web del restaurante **Pachamama** (comida peruana, Bremen). Contenido público (
 
 1. **Reservas** de mesa.
 2. **Pedidos gastronómicos** (comida para recoger).
-3. **Compras en la tienda** (productos, con stock).
+3. **Tienda**: carrito en el navegador y pedido por WhatsApp, sin guardar pedidos (ADR 0022).
 
 Todo se paga **en el local** (sin pasarela de pagos). El personal gestiona todo desde un **panel admin propio** (`/admin`). Idiomas: **alemán (por defecto), español e inglés** (web y panel; ADR 0020) → aplica **DSGVO/RGPD**.
 

@@ -39,17 +39,17 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 
 ## Fases posteriores
 
-| #   | Fase                  | Contenido                                                                     | Estado                 |
-| --- | --------------------- | ----------------------------------------------------------------------------- | ---------------------- |
-| 4   | Horarios y cierres    | Horario semanal y cierres editables desde el panel                            | ✅ Hecha con la fase 7 |
-| 6   | Noticias y avisos     | Publicaciones y avisos destacados desde el panel                              | Pendiente              |
-| 6b  | Eventos               | Cartel con fecha desde el panel, modal al entrar y bloque en Inicio           | ✅ Hecha (ADR 0021)    |
-| 7   | Reservas              | Formulario con email y luego en BD, con gestión y confirmación desde el panel | ✅ Hecha (ADR 0012)    |
-| 8   | Pedidos gastronómicos | Pedido para recoger, franjas horarias, estados, emails                        | Pendiente              |
-| 9   | Tienda                | Productos, stock, compra para recoger                                         | Pendiente              |
-| 10  | Multimedia            | Galería de fotos y vídeos                                                     | Pendiente              |
-| 11  | Contenidos editables  | Historia y textos legales editables desde el panel                            | Pendiente              |
-| 12  | Producción madura     | Evaluar Docker, monitorización                                                | Pendiente              |
+| #   | Fase                  | Contenido                                                                         | Estado                 |
+| --- | --------------------- | --------------------------------------------------------------------------------- | ---------------------- |
+| 4   | Horarios y cierres    | Horario semanal y cierres editables desde el panel                                | ✅ Hecha con la fase 7 |
+| 6   | Noticias y avisos     | Publicaciones y avisos destacados desde el panel                                  | Pendiente              |
+| 6b  | Eventos               | Cartel con fecha desde el panel, modal al entrar y bloque en Inicio               | ✅ Hecha (ADR 0021)    |
+| 7   | Reservas              | Formulario con email y luego en BD, con gestión y confirmación desde el panel     | ✅ Hecha (ADR 0012)    |
+| 8   | Pedidos gastronómicos | Pedido para recoger, franjas horarias, estados, emails                            | Pendiente              |
+| 9   | Tienda                | Catálogo desde el panel, carrito en el navegador y pedido por WhatsApp (ADR 0022) | En curso: maquetas     |
+| 10  | Multimedia            | Galería de fotos y vídeos                                                         | Pendiente              |
+| 11  | Contenidos editables  | Historia y textos legales editables desde el panel                                | Pendiente              |
+| 12  | Producción madura     | Evaluar Docker, monitorización                                                    | Pendiente              |
 
 ## Información necesaria del restaurante (urgente)
 
