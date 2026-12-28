@@ -1,5 +1,6 @@
 export * from './health/health.schema';
 export * from './i18n/languages';
+export * from './i18n/localized-text';
 export * from './auth/auth.schema';
 export * from './menu/allergens';
 export * from './menu/menu.schema';

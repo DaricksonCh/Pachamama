@@ -16,8 +16,10 @@ export interface DishFilters {
 export type CategoryValues = {
   nameDe: string;
   nameEs: string;
+  nameEn: string | null;
   descriptionDe: string | null;
   descriptionEs: string | null;
+  descriptionEn: string | null;
   status: MenuStatus;
 };
 
@@ -25,8 +27,10 @@ export type DishValues = {
   categoryId: number;
   nameDe: string;
   nameEs: string;
+  nameEn: string | null;
   descriptionDe: string | null;
   descriptionEs: string | null;
+  descriptionEn: string | null;
   price: string;
   diet: 'vegan' | 'vegetarian' | null;
   allergens: string;
@@ -35,7 +39,10 @@ export type DishValues = {
   provisionalNote: string | null;
   imageAltDe: string | null;
   imageAltEs: string | null;
+  imageAltEn: string | null;
 };
+
+export type DishImageAlt = { altDe: string; altEs: string; altEn?: string | null };
 
 export type CategoryWithCount = CategoryRow & { dishCount: number };
 
@@ -155,7 +162,11 @@ export function createMenuRepository(db: Kysely<Database>) {
       if (filters.q) {
         const pattern = `%${escapeLike(filters.q)}%`;
         query = query.where((eb) =>
-          eb.or([eb('nameDe', 'like', pattern), eb('nameEs', 'like', pattern)]),
+          eb.or([
+            eb('nameDe', 'like', pattern),
+            eb('nameEs', 'like', pattern),
+            eb('nameEn', 'like', pattern),
+          ]),
         );
       }
       return query.orderBy('categoryId').orderBy('sortOrder').orderBy('id').execute();
@@ -166,7 +177,9 @@ export function createMenuRepository(db: Kysely<Database>) {
     },
 
     /** Alta al final del orden de su categoría. Devuelve el id. */
-    async insertDish(values: Omit<DishValues, 'imageAltDe' | 'imageAltEs'>): Promise<number> {
+    async insertDish(
+      values: Omit<DishValues, 'imageAltDe' | 'imageAltEs' | 'imageAltEn'>,
+    ): Promise<number> {
       return withDeadlockRetry(() =>
         db.transaction().execute(async (trx) => {
           const row = await trx
@@ -184,13 +197,14 @@ export function createMenuRepository(db: Kysely<Database>) {
       );
     },
 
-    async setDishImage(id: number, image: { key: string; altDe: string; altEs: string } | null) {
+    async setDishImage(id: number, image: ({ key: string } & DishImageAlt) | null) {
       await db
         .updateTable('dishes')
         .set({
           imageKey: image?.key ?? null,
           imageAltDe: image?.altDe ?? null,
           imageAltEs: image?.altEs ?? null,
+          imageAltEn: image?.altEn ?? null,
         })
         .where('id', '=', id)
         .execute();

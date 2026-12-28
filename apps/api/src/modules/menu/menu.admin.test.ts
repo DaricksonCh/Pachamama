@@ -67,6 +67,32 @@ describe('permisos', () => {
   });
 });
 
+describe('textos en inglés', () => {
+  it('son opcionales: sin ellos se guarda null', async () => {
+    const c = await makeCategory();
+    const d = await makeDish(c.id);
+    expect(c).toMatchObject({ nameEn: null, descriptionEn: null });
+    expect(d).toMatchObject({ nameEn: null, descriptionEn: null, imageAltEn: null });
+  });
+
+  it('se guardan, se recortan, se buscan y se pueden vaciar', async () => {
+    const c = await makeCategory({ nameEn: 'Starters', descriptionEn: 'To share' });
+    expect(c).toMatchObject({ nameEn: 'Starters', descriptionEn: 'To share' });
+    const d = await makeDish(c.id, { nameEn: ' Beef stew ', descriptionEn: 'With coriander' });
+    expect(d).toMatchObject({ nameEn: 'Beef stew', descriptionEn: 'With coriander' });
+    const found = await get('/dishes?q=beef');
+    expect(found.body.data.map((x: { id: number }) => x.id)).toEqual([d.id]);
+    const cleared = await send('patch', `/dishes/${d.id}`, { nameEn: '' });
+    expect(cleared.body.data.nameEn).toBeNull();
+  });
+
+  it('nombre en inglés demasiado largo → 400', async () => {
+    const c = await makeCategory();
+    const res = await send('post', '/dishes', dish(c.id, { nameEn: 'x'.repeat(121) }));
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('categorías', () => {
   it('se crean al final del orden y se pueden reordenar', async () => {
     const a = await makeCategory({ nameDe: 'A' });

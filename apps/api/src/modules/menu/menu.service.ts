@@ -19,6 +19,7 @@ import type { MenuEvents } from './menu-events';
 import type {
   CategoryWithCount,
   DishFilters,
+  DishImageAlt,
   DishRow,
   DishValues,
   MenuRepository,
@@ -40,8 +41,10 @@ function toAdminCategory(row: CategoryWithCount): AdminCategory {
     id: row.id,
     nameDe: row.nameDe,
     nameEs: row.nameEs,
+    nameEn: row.nameEn,
     descriptionDe: row.descriptionDe,
     descriptionEs: row.descriptionEs,
+    descriptionEn: row.descriptionEn,
     sortOrder: row.sortOrder,
     status: row.status,
     dishCount: row.dishCount,
@@ -56,14 +59,17 @@ function toAdminDish(row: DishRow): AdminDish {
     categoryId: row.categoryId,
     nameDe: row.nameDe,
     nameEs: row.nameEs,
+    nameEn: row.nameEn,
     descriptionDe: row.descriptionDe,
     descriptionEs: row.descriptionEs,
+    descriptionEn: row.descriptionEn,
     price: Number(row.price),
     diet: row.diet,
     allergens: parseAllergens(row.allergens),
     imageUrl: row.imageKey ? imageUrls(row.imageKey) : null,
     imageAltDe: row.imageAltDe,
     imageAltEs: row.imageAltEs,
+    imageAltEn: row.imageAltEn,
     sortOrder: row.sortOrder,
     status: row.status,
     isProvisional: row.isProvisional,
@@ -135,8 +141,10 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
       const id = await repo.insertCategory({
         nameDe: input.nameDe,
         nameEs: input.nameEs,
+        nameEn: input.nameEn ?? null,
         descriptionDe: input.descriptionDe ?? null,
         descriptionEs: input.descriptionEs ?? null,
+        descriptionEn: input.descriptionEn ?? null,
         status: input.status,
       });
       events.emitMenuChanged();
@@ -179,11 +187,18 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
 
     async createDish(input: DishInput): Promise<AdminDish> {
       await assertCategoryExists(input.categoryId);
-      const { imageAltDe: _de, imageAltEs: _es, ...values } = toDishValues(input) as DishValues;
+      const {
+        imageAltDe: _de,
+        imageAltEs: _es,
+        imageAltEn: _en,
+        ...values
+      } = toDishValues(input) as DishValues;
       const id = await repo.insertDish({
         ...values,
+        nameEn: values.nameEn ?? null,
         descriptionDe: values.descriptionDe ?? null,
         descriptionEs: values.descriptionEs ?? null,
+        descriptionEn: values.descriptionEn ?? null,
         provisionalNote: values.provisionalNote ?? null,
       });
       events.emitMenuChanged();
@@ -210,7 +225,9 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
         await assertCategoryExists(patch.categoryId);
       }
       if (
-        (patch.imageAltDe !== undefined || patch.imageAltEs !== undefined) &&
+        (patch.imageAltDe !== undefined ||
+          patch.imageAltEs !== undefined ||
+          patch.imageAltEn !== undefined) &&
         current.imageKey === null
       ) {
         throw new AppError(400, 'NO_IMAGE', 'Dish has no image', {
@@ -223,11 +240,7 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
     },
 
     /** Procesa y guarda la foto, actualiza la BD y borra la anterior. */
-    async setDishImage(
-      id: number,
-      buffer: Buffer,
-      alt: { altDe: string; altEs: string },
-    ): Promise<AdminDish> {
+    async setDishImage(id: number, buffer: Buffer, alt: DishImageAlt): Promise<AdminDish> {
       const current = await requireDish(id);
       const variants = await processDishImage(buffer);
       const key = randomUUID();
@@ -277,14 +290,18 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
             id: c.id,
             nameDe: c.nameDe,
             nameEs: c.nameEs,
+            nameEn: c.nameEn,
             descriptionDe: c.descriptionDe,
             descriptionEs: c.descriptionEs,
+            descriptionEn: c.descriptionEn,
             dishes: dishes.map((d) => ({
               id: d.id,
               nameDe: d.nameDe,
               nameEs: d.nameEs,
+              nameEn: d.nameEn,
               descriptionDe: d.descriptionDe,
               descriptionEs: d.descriptionEs,
+              descriptionEn: d.descriptionEn,
               price: Number(d.price),
               diet: d.diet,
               allergens: parseAllergens(d.allergens),
@@ -293,6 +310,7 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
                     url: imageUrls(d.imageKey),
                     altDe: d.imageAltDe ?? '',
                     altEs: d.imageAltEs ?? '',
+                    altEn: d.imageAltEn,
                   }
                 : null,
             })),

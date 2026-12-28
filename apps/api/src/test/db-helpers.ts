@@ -49,7 +49,7 @@ export async function resetReservationConfig() {
   const { rows } = await sql<{
     n: number;
   }>`SELECT COUNT(*) AS n FROM reservation_message_templates`.execute(db);
-  if (Number(rows[0]?.n) !== 8)
+  if (Number(rows[0]?.n) !== 12)
     throw new Error('Faltan plantillas de mensajes: recrea la BD de tests');
 }
 

@@ -12,6 +12,8 @@ describe('public routes', () => {
     expect(publicPath('events', 'es')).toBe('/es/eventos');
     expect(publicPath('shop', 'es')).toBe('/es/tienda');
     expect(publicPath('imprint', 'es')).toBe('/es/aviso-legal');
+    expect(publicPath('menu', 'en')).toBe('/en/menu');
+    expect(pageFromSlug('legal-notice', 'en')).toBe('imprint');
   });
 
   it.each(SUPPORTED_LANGUAGES)('has unique, URL-safe slugs in %s', (lang) => {

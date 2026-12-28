@@ -1,4 +1,9 @@
-import { RESTAURANT_INFO, RESTAURANT_TIME_ZONE, type Language } from '@pachamama/shared';
+import {
+  INTL_LOCALES,
+  RESTAURANT_INFO,
+  RESTAURANT_TIME_ZONE,
+  type Language,
+} from '@pachamama/shared';
 
 export type EmailKind = 'received' | 'confirmed' | 'rejected' | 'cancelled';
 
@@ -8,10 +13,10 @@ export interface BuiltEmail {
   html: string;
 }
 
-const LOCALES: Record<Language, string> = { de: 'de-DE', es: 'es-ES' };
 const LABELS: Record<Language, { date: string; time: string; party: string; address: string }> = {
   de: { date: 'Datum', time: 'Uhrzeit', party: 'Personen', address: 'Adresse' },
   es: { date: 'Fecha', time: 'Hora', party: 'Personas', address: 'Dirección' },
+  en: { date: 'Date', time: 'Time', party: 'Guests', address: 'Address' },
 };
 
 const BRAND_GREEN = '#2f4a2b';
@@ -28,7 +33,7 @@ export function escapeHtml(value: string): string {
 const toHtml = (value: string) => escapeHtml(value).replace(/\r?\n/g, '<br>');
 
 export function formatDateTime(startsAt: Date, lang: Language) {
-  const locale = LOCALES[lang];
+  const locale = INTL_LOCALES[lang];
   const date = new Intl.DateTimeFormat(locale, {
     timeZone: RESTAURANT_TIME_ZONE,
     weekday: 'short',

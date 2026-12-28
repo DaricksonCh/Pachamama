@@ -16,14 +16,17 @@ const image = (w400: string) => ({
   url: { w400, w800: w400.replace('-400', '-800'), w1600: w400.replace('-400', '-1600') },
   altDe: 'Foto',
   altEs: 'Foto',
+  altEn: null,
 });
 
 const dish = (id: number, img: Dish['image']): Dish => ({
   id,
   nameDe: `Gericht ${id}`,
   nameEs: `Plato ${id}`,
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   price: 10,
   diet: null,
   allergens: [],
@@ -51,8 +54,10 @@ describe('loadDishPhotos', () => {
           id: 1,
           nameDe: 'Vorspeisen',
           nameEs: 'Entrantes',
+          nameEn: null,
           descriptionDe: null,
           descriptionEs: null,
+          descriptionEn: null,
           dishes: [
             dish(1, image(`/uploads/dishes/${UUID_A}-400.webp`)),
             dish(2, image(`/uploads/dishes/${UUID_B}-400.webp`)),
@@ -76,8 +81,10 @@ describe('loadDishPhotos', () => {
           id: 1,
           nameDe: 'Dips',
           nameEs: 'Salsas',
+          nameEn: null,
           descriptionDe: null,
           descriptionEs: null,
+          descriptionEn: null,
           dishes: [
             dish(1, image(`/uploads/dishes/${UUID_C}-400.webp`)),
             dish(2, image('/uploads/dishes/../../secret-400.webp')),

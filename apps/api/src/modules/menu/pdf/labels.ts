@@ -64,12 +64,34 @@ export const pdfLabels: Record<Language, PdfLabels> = {
     page: 'Página',
     fileName: 'pachamama-carta-es.pdf',
   },
+  en: {
+    documentTitle: 'Pachamama – Menu',
+    menuTitle: 'Menu',
+    tagline: 'Homemade & traditional',
+    coverLine: 'Our family recipes, cooked in Bremen',
+    allergensShort: 'Allergens',
+    diet: { vegan: 'vegan', vegetarian: 'vegetarian' },
+    allergensTitle: 'Allergens',
+    dietTitle: 'Labels',
+    lmivNotice:
+      'Allergen information in accordance with Regulation (EU) No 1169/2011. ' +
+      'The letters next to the dishes refer to the allergens they contain. ' +
+      'We cannot rule out traces of other allergens. ' +
+      'If you have any questions about ingredients, our team will be happy to help.',
+    pricesNotice: 'All prices in euros, including VAT. Payment at the restaurant.',
+    addressTitle: 'Address',
+    hoursTitle: 'Opening hours',
+    emptyMenu: 'We are currently updating our menu.',
+    page: 'Page',
+    fileName: 'pachamama-menu-en.pdf',
+  },
 };
 
 /** Espacio no separable: el precio nunca se parte en dos líneas. */
 const NBSP = String.fromCharCode(0xa0);
 
-/** 13 → "13,00 €". */
-export function formatPrice(value: number): string {
+/** 13 → "13,00 €" (German and Spanish) or "€13.00" (English). */
+export function formatPrice(value: number, lang: Language): string {
+  if (lang === 'en') return `€${value.toFixed(2)}`;
   return `${value.toFixed(2).replace('.', ',')}${NBSP}€`;
 }

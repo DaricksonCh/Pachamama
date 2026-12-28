@@ -13,8 +13,10 @@ const dish = (
   id: 1,
   nameDe: 'Arroz',
   nameEs: 'Arroz',
+  nameEn: null,
   descriptionDe,
   descriptionEs,
+  descriptionEn: null,
   price: 3,
   diet: null,
   allergens: [],
@@ -25,8 +27,10 @@ const category = (dishes: Dish[]): Category => ({
   id: 1,
   nameDe: 'Beilagen',
   nameEs: 'Guarniciones',
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   dishes,
 });
 

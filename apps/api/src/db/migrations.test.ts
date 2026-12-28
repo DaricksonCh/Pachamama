@@ -1,7 +1,7 @@
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
 import { db } from './database';
-import { migrateDownAll, migrateToLatest } from './migrator';
+import { migrateDownAll, migrateDownOne, migrateToLatest } from './migrator';
 import { migrations } from './migrations';
 
 const AUTH_AND_MENU_TABLES = [
@@ -139,15 +139,68 @@ describe('migraciones', () => {
       .execute();
     expect(templates.map((t) => `${t.kind}:${t.lang}`).sort()).toEqual([
       'cancelled:de',
+      'cancelled:en',
       'cancelled:es',
       'confirmed:de',
+      'confirmed:en',
       'confirmed:es',
       'received:de',
+      'received:en',
       'received:es',
       'rejected:de',
+      'rejected:en',
       'rejected:es',
     ]);
     expect(templates.every((t) => t.subject.length > 0 && t.body.includes('{name}'))).toBe(true);
+  });
+
+  it('inglés: columnas opcionales con los mismos tipos que en español', async () => {
+    for (const [table, names] of [
+      ['menu_categories', ['name', 'description']],
+      ['dishes', ['name', 'description', 'image_alt']],
+      ['closures', ['reason']],
+    ] as const) {
+      const cols = await columns(table);
+      for (const name of names) {
+        expect(cols[`${name}_en`]?.type).toBe(cols[`${name}_es`]?.type);
+        expect(cols[`${name}_en`]?.nullable).toBe('YES');
+      }
+    }
+  });
+
+  it('inglés: deshacer la migración conserva las reservas en inglés (pasan a alemán)', async () => {
+    const publicId = '00000000-0000-4000-8000-0000000000e1';
+    await db
+      .insertInto('reservations')
+      .values({
+        publicId,
+        startsAt: new Date('2099-01-10T18:00:00Z'),
+        partySize: 2,
+        name: 'Test',
+        email: 'guest@example.test',
+        phone: '000',
+        comment: null,
+        lang: 'en',
+        decidedBy: null,
+        decidedAt: null,
+        anonymizedAt: null,
+      })
+      .execute();
+    try {
+      await migrateDownOne(db);
+      const { rows } = await sql<{ lang: string }>`
+        SELECT lang FROM reservations WHERE public_id = ${publicId}`.execute(db);
+      expect(rows).toEqual([{ lang: 'de' }]);
+      const templates = await db
+        .selectFrom('reservationMessageTemplates')
+        .select('lang')
+        .distinct()
+        .execute();
+      expect(templates.map((t) => t.lang).sort()).toEqual(['de', 'es']);
+    } finally {
+      await migrateToLatest(db);
+      await db.deleteFrom('reservations').where('publicId', '=', publicId).execute();
+    }
   });
 
   it('reservas: estados y tipos de columna', async () => {
@@ -155,7 +208,7 @@ describe('migraciones', () => {
     expect(r.status?.type).toBe(
       "enum('pending','confirmed','rejected','cancelled','completed','no_show')",
     );
-    expect(r.lang?.type).toBe("enum('de','es')");
+    expect(r.lang?.type).toBe("enum('de','es','en')");
     expect(r.starts_at?.type).toBe('datetime(3)');
     expect(r.public_id?.type).toBe('char(36)');
     expect(r.decided_by?.nullable).toBe('YES');

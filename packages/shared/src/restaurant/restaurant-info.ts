@@ -19,6 +19,7 @@ export const RESTAURANT_INFO = {
   openingHours: {
     de: 'Di–So 13:00–22:00 · Mo Ruhetag',
     es: 'Mar–Dom 13:00–22:00 · Lunes cerrado',
+    en: 'Tue–Sun 13:00–22:00 · Closed Mondays',
   },
   /** Phone and email confirmed by the restaurant (2026-11-23); while false, pages mark them as provisional. */
   contactConfirmed: true,

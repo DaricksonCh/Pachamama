@@ -79,6 +79,7 @@ export const closureSchema = z
     to: isoDateSchema,
     reasonDe: z.string().trim().max(200, TOO_LONG).optional(),
     reasonEs: z.string().trim().max(200, TOO_LONG).optional(),
+    reasonEn: z.string().trim().max(200, TOO_LONG).optional(),
   })
   .refine((c) => c.from <= c.to, { error: 'validation.range', path: ['to'] });
 export type Closure = z.infer<typeof closureSchema>;
