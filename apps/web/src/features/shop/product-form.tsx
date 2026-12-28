@@ -20,6 +20,7 @@ import { useMenuName } from '@/features/menu/use-menu-name';
 import { useUnsavedChanges } from '@/features/menu/use-unsaved-changes';
 import { useSaveProduct, useSetProductImage } from './admin-api';
 import {
+  changedFields,
   productDefaults,
   productFormSchema,
   type ProductFormOutput,
@@ -115,7 +116,11 @@ export function ProductForm({
     const { data, image, removeImage: remove } = toProductInput(values);
     let saved: AdminProduct;
     try {
-      saved = await save.mutateAsync({ id: product?.id, data });
+      const changes = product ? changedFields(product, data) : data;
+      saved =
+        product && Object.keys(changes).length === 0
+          ? product
+          : await save.mutateAsync({ id: product?.id, data: changes });
     } catch (err) {
       if (!applyServerErrors(err, FIELDS, setError)) {
         toast.error(t('admin.menu.errors.saveFailed'));

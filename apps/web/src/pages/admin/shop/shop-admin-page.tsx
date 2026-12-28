@@ -1,6 +1,6 @@
 import type { AdminProduct, AdminShopCategory, ProductUpdate } from '@pachamama/shared';
 import { ImageOff } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -63,6 +63,7 @@ function CategoryProducts({
   const reorder = useReorderList(useReorderShop('products'), products, nameOf, onStale);
 
   const change = async (product: AdminProduct, data: ProductUpdate, message: string) => {
+    if (save.isPending) return;
     try {
       await save.mutateAsync({ id: product.id, data });
       toast.success(t(message, { name: nameOf(product) }));
@@ -139,7 +140,8 @@ function CategoryProducts({
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={save.isPending}
+                      // Sin `disabled`: haría perder el foco del teclado al guardar.
+                      aria-disabled={save.isPending || undefined}
                       aria-label={t(
                         product.isAvailable
                           ? 'admin.shop.markSoldOutNamed'
@@ -159,7 +161,8 @@ function CategoryProducts({
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={save.isPending}
+                      // Sin `disabled`: haría perder el foco del teclado al guardar.
+                      aria-disabled={save.isPending || undefined}
                       aria-label={t(
                         visible ? 'admin.menu.dishes.hideNamed' : 'admin.menu.dishes.showNamed',
                         { name },
@@ -218,6 +221,12 @@ export function ShopAdminPage() {
   const nameOf = useMenuName();
   const nameLangOf = useMenuNameLang();
   const [toDelete, setToDelete] = useState<ToDelete | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<Element | null>(null);
+  const askDelete = (item: ToDelete) => {
+    opener.current = document.activeElement;
+    setToDelete(item);
+  };
   const reload = () => {
     void categories.refetch();
     void products.refetch();
@@ -299,7 +308,7 @@ export function ShopAdminPage() {
                     variant="outline"
                     size="sm"
                     aria-label={t('admin.events.deleteNamed', { name })}
-                    onClick={() => setToDelete({ kind: 'categories', id: category.id, name })}
+                    onClick={() => askDelete({ kind: 'categories', id: category.id, name })}
                   >
                     {t('admin.events.delete')}
                   </Button>
@@ -311,7 +320,7 @@ export function ShopAdminPage() {
             category={category}
             products={products.data.filter((p) => p.categoryId === category.id)}
             isAdmin={isAdmin}
-            onDelete={setToDelete}
+            onDelete={askDelete}
             onStale={reload}
           />
         </section>
@@ -322,7 +331,9 @@ export function ShopAdminPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">{t('admin.shop.title')}</h1>
+        <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-bold outline-none">
+          {t('admin.shop.title')}
+        </h1>
         {isAdmin ? (
           <Button asChild>
             <Link to="/admin/shop/categories/new">{t('admin.menu.categories.new')}</Link>
@@ -337,7 +348,15 @@ export function ShopAdminPage() {
         {reorder.announcement}
       </p>
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            // Al borrar, el botón que abrió el diálogo ya no existe.
+            event.preventDefault();
+            const button = opener.current;
+            if (button instanceof HTMLElement && button.isConnected) button.focus();
+            else heading.current?.focus();
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>
               {t('admin.events.deleteTitle', { name: toDelete?.name ?? '' })}

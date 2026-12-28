@@ -6,6 +6,7 @@ import { formatPrice } from '@/features/menu/price-format';
 import { usePublicShop } from '@/features/shop/public-api';
 import { Localized } from '../localized';
 import { useLang } from '../use-lang';
+import { ProductFacts } from '../shop/product-facts';
 import { useReveal } from '../use-reveal';
 import { CtaLink, eyebrowClass } from './cta-link';
 
@@ -65,6 +66,9 @@ function ProductCard({
         </h3>
         <p className="font-semibold tabular-nums">{formatPrice(lang, product.price)}</p>
       </div>
+      <div className="mt-2">
+        <ProductFacts product={product} lang={lang} />
+      </div>
     </article>
   );
 }
@@ -85,7 +89,9 @@ export function HomeShop() {
           <h2 id="shop-title" className="font-display text-4xl text-selva md:text-5xl">
             {t('landing.shop.title')}
           </h2>
-          <p className="mt-5 text-sm">{t('landing.shop.note')}</p>
+          <p className="mt-5 text-sm">
+            {t('landing.shop.note')} {t('shop.prices')}
+          </p>
         </div>
         <CtaLink to={publicPath('shop', lang)} className="text-selva">
           {t('landing.shop.link')}

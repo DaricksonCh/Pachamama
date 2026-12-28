@@ -19,7 +19,7 @@
     "pieces_one": "{{count}} unidad",
     "pieces_other": "{{count}} unidades",
     "contains": "Alérgenos: {{list}}",
-    "alcohol": "Contiene alcohol. A partir de 16 años.",
+    "alcohol": "Contiene alcohol. Vino y cerveza a partir de 16 años; destilados, de 18.",
     "cart": {
       "title": "Mi pedido",
       "summary": "{{count}} · {{total}}",
@@ -31,17 +31,19 @@
       "unknownProduct": "un producto anterior",
       "removeUnavailable": "Quitar del pedido",
       "total": "Total",
-      "alcohol": "Solo entregamos alcohol a partir de 16 años. Trae un documento de identidad.",
+      "alcohol": "Alcohol solo según la ley alemana: vino y cerveza a partir de 16 años; destilados, de 18. Trae un documento de identidad.",
       "order": "Pedir por WhatsApp",
       "newTab": "(se abre en una pestaña nueva)",
       "hint": "Se abre WhatsApp con la lista escrita; tú decides si la envías. El pedido vale cuando te lo confirmamos allí con la hora de recogida.",
-      "privacy": "Tu pedido se guarda solo en este navegador.",
+      "privacy": "Hasta que pulsas el botón, tu pedido se queda en este navegador. Después, la lista pasa a WhatsApp (Meta).",
       "privacyLink": "Más sobre privacidad",
       "clear": "Vaciar"
     },
     "message": {
       "greeting": "¡Hola, Pachamama! Quiero pedir para recoger:",
       "total": "Total orientativo: {{total}}"
-    }
+    },
+    "prices": "Precios con IVA incluido. Solo recogida, sin gastos de envío.",
+    "askAllergens": "¿Dudas sobre alérgenos? Pregúntanos."
   }
 }

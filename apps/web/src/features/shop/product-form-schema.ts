@@ -4,6 +4,7 @@ import {
   type ContentUnit,
   priceSchema,
   productInputSchema,
+  type ProductUpdate,
 } from '@pachamama/shared';
 import { z } from 'zod';
 
@@ -89,6 +90,19 @@ export function productDefaults(product?: AdminProduct, categoryId?: number): Pr
     image: null,
     removeImage: false,
   };
+}
+
+/**
+ * Solo lo que cambia respecto al producto cargado: así guardar otra cosa no deshace un «agotado»
+ * o un «oculto» que alguien marcó mientras el formulario estaba abierto.
+ */
+export function changedFields(product: AdminProduct, data: ProductUpdate): ProductUpdate {
+  return Object.fromEntries(
+    Object.entries(data).filter(
+      ([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(product[key as keyof AdminProduct]),
+    ),
+  );
 }
 
 /** Separa la foto y vuelve a juntar cantidad y unidad como las espera la API. */

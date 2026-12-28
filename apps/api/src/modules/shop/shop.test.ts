@@ -163,6 +163,8 @@ describe('orden y categorías', () => {
       'A',
     ]);
     expect((await call('put', '/products/order', { ids: [a.id, other.id] })).status).toBe(400);
+    // Lista antigua: falta un producto de la categoría.
+    expect((await call('put', '/products/order', { ids: [a.id] })).status).toBe(400);
   });
 
   it('una categoría con productos no se borra; vacía, sí', async () => {

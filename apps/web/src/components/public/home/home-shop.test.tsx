@@ -38,6 +38,9 @@ it('shows up to three available products, one per category first, and links to t
     'Alfajores',
     'Chicha',
   ]);
+  // Contents and price per litre next to every price (PAngV).
+  expect(screen.getAllByText(/750 ml \(16,67/)).toHaveLength(2);
+  expect(screen.getByText(/inkl. MwSt/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Zum Shop' })).toHaveAttribute('href', '/de/shop');
 });
 

@@ -46,6 +46,8 @@ export function useProduct(id: number | undefined) {
   return useQuery({
     queryKey: [...adminShopKey, 'products', id ?? 0],
     enabled: id !== undefined,
+    // El formulario espera al dato recién leído: el staff puede haberlo marcado agotado.
+    refetchOnMount: 'always',
     queryFn: async ({ signal }) =>
       (await apiGet(`${BASE}/products/${id}`, productResponse, { signal })).data,
   });

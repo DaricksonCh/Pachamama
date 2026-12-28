@@ -109,6 +109,7 @@ function PadPage({
 
         {lines.length > 0 ? (
           <div className="space-y-3 pt-5 text-sm leading-6">
+            <p>{t('shop.prices')}</p>
             {lines.some(({ product }) => product.containsAlcohol) ? (
               <p>{t('shop.cart.alcohol')}</p>
             ) : null}

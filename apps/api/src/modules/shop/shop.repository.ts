@@ -108,24 +108,27 @@ export function createShopRepository(db: Kysely<Database>) {
       await db.deleteFrom('shopProducts').where('id', '=', id).execute();
     },
 
-    /** Reasigna sort_order 1..n. Devuelve false si falta algún id o mezcla categorías. */
+    /** Reasigna sort_order 1..n. Devuelve false si la lista no es justo la de su categoría. */
     setOrder(table: 'shopCategories' | 'shopProducts', ids: number[]): Promise<boolean> {
       return db.transaction().execute(async (trx) => {
-        const found =
+        // La lista tiene que ser completa: si otra persona añadió algo, el orden ya no vale.
+        const [firstId] = ids;
+        if (firstId === undefined) return false;
+        const siblings =
           table === 'shopProducts'
             ? await trx
                 .selectFrom('shopProducts')
-                .select('categoryId as parent')
-                .where('id', 'in', ids)
+                .select('id')
+                .where('categoryId', '=', (eb) =>
+                  eb
+                    .selectFrom('shopProducts as first')
+                    .select('first.categoryId')
+                    .where('first.id', '=', firstId),
+                )
                 .execute()
-            : await trx
-                .selectFrom('shopCategories')
-                .select(sql<number>`0`.as('parent'))
-                .where('id', 'in', ids)
-                .execute();
-        if (found.length !== ids.length || new Set(found.map((r) => r.parent)).size > 1) {
-          return false;
-        }
+            : await trx.selectFrom('shopCategories').select('id').execute();
+        const expected = new Set(siblings.map((row) => row.id));
+        if (expected.size !== ids.length || !ids.every((id) => expected.has(id))) return false;
         for (const [index, id] of ids.entries()) {
           await trx
             .updateTable(table)

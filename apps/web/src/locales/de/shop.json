@@ -19,7 +19,7 @@
     "pieces_one": "{{count}} Stück",
     "pieces_other": "{{count}} Stück",
     "contains": "Allergene: {{list}}",
-    "alcohol": "Enthält Alkohol. Abgabe ab 16 Jahren.",
+    "alcohol": "Enthält Alkohol. Wein und Bier ab 16, Spirituosen ab 18 Jahren.",
     "cart": {
       "title": "Meine Bestellung",
       "summary": "{{count}} · {{total}}",
@@ -31,17 +31,19 @@
       "unknownProduct": "ein früheres Produkt",
       "removeUnavailable": "Aus der Bestellung nehmen",
       "total": "Summe",
-      "alcohol": "Alkohol geben wir nur an Personen ab 16 Jahren ab. Bring bitte einen Ausweis mit.",
+      "alcohol": "Alkohol nur nach Jugendschutzgesetz: Wein und Bier ab 16, Spirituosen ab 18 Jahren. Bring bitte einen Ausweis mit.",
       "order": "Per WhatsApp bestellen",
       "newTab": "(öffnet in einem neuen Tab)",
       "hint": "WhatsApp öffnet sich mit der fertigen Liste. Abschicken musst du sie selbst. Die Bestellung gilt erst, wenn wir sie dort mit der Abholzeit bestätigen.",
-      "privacy": "Deine Auswahl bleibt in diesem Browser.",
+      "privacy": "Bis du auf den Button tippst, bleibt deine Auswahl in diesem Browser. Danach geht die Liste an WhatsApp (Meta).",
       "privacyLink": "Mehr zum Datenschutz",
       "clear": "Alles entfernen"
     },
     "message": {
       "greeting": "Hallo Pachamama! Ich möchte zur Abholung bestellen:",
       "total": "Voraussichtliche Summe: {{total}}"
-    }
+    },
+    "prices": "Alle Preise inkl. MwSt. Nur Abholung, keine Versandkosten.",
+    "askAllergens": "Fragen zu Allergenen? Sprich uns an."
   }
 }

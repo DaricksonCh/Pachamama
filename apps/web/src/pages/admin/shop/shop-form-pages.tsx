@@ -87,7 +87,7 @@ export function ProductFormPage() {
         }}
       />
     );
-  } else if (categories.isPending || (!isNew && query.isPending)) body = loading;
+  } else if (categories.isPending || (!isNew && !query.isFetchedAfterMount)) body = loading;
   else {
     body = (
       <ProductForm

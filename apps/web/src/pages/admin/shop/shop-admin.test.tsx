@@ -85,6 +85,11 @@ describe('shop list', () => {
     await waitFor(() =>
       expect(writes[1]).toEqual({ method: 'DELETE', path: '/categories/2', body: undefined }),
     );
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    // The mocked list still has the category, so its button is back: the focus returns to it.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Borrar Dulces' })).toHaveFocus(),
+    );
   });
 
   it('staff can mark sold out and hide, nothing else', async () => {
@@ -146,6 +151,16 @@ describe('product form', () => {
         .map((a) => a.textContent),
     ).toEqual(['Categoría', 'Nombre (alemán)', 'Nombre (español)', 'Precio (€)', 'Contenido']);
     expect(writes).toEqual([]);
+  });
+
+  it('editing sends only what changed, so it cannot undo a "sold out" set meanwhile', async () => {
+    const { writes } = setup('/admin/shop/products/1');
+    await screen.findByLabelText(/^Precio/);
+    type(/^Precio/, '13');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() =>
+      expect(writes).toEqual([{ method: 'PATCH', path: '/products/1', body: { price: 13 } }]),
+    );
   });
 
   it('says that only the photo failed when the data was saved', async () => {

@@ -92,7 +92,7 @@ ADR 0022. No hay endpoint de pedidos: el carrito vive en el navegador y el pedid
 | GET          | `/admin/shop/products` · `/:id`                    | admin, staff | Todos, también ocultos                                                                                                       |
 | POST         | `/admin/shop/products`                             | admin        | `productInputSchema` → 201; categoría inexistente → 400 `INVALID_CATEGORY`                                                   |
 | PATCH        | `/admin/shop/products/:id`                         | admin, staff | Parcial. El staff solo `status` e `isAvailable`; otra cosa → 403                                                             |
-| PUT          | `/admin/shop/categories/order` · `/products/order` | admin        | `{ ids }` → 204; ids desconocidos o de varias categorías → 400 `INVALID_ORDER`                                               |
+| PUT          | `/admin/shop/categories/order` · `/products/order` | admin        | `{ ids }` → 204; lista incompleta, con ids desconocidos o de varias categorías → 400 `INVALID_ORDER`                         |
 | PUT · DELETE | `/admin/shop/products/:id/image`                   | admin        | Multipart `image`; sustituye o quita la foto y borra los archivos                                                            |
 | DELETE       | `/admin/shop/products/:id`                         | admin        | 204; borra también la foto                                                                                                   |
 

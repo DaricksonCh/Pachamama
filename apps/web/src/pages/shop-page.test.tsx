@@ -36,7 +36,7 @@ describe('ShopPage', () => {
     const wine = (await screen.findByRole('heading', { name: 'Unser Wein' })).closest('li')!;
     expect(wine).toHaveTextContent(/750 ml \(16,67\s€\/l\)/);
     expect(wine).toHaveTextContent('Allergene: Schwefeldioxid und Sulfite');
-    expect(wine).toHaveTextContent('ab 16 Jahren');
+    expect(wine).toHaveTextContent('Wein und Bier ab 16, Spirituosen ab 18 Jahren');
     expect(screen.getByText('6 Stück')).toBeVisible();
     expect(screen.getByText(/Noch ist nichts drin/)).toBeVisible();
     expect(screen.queryByRole('button', { name: /Meine Bestellung/ })).not.toBeInTheDocument();
@@ -56,6 +56,11 @@ describe('ShopPage', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(decodeURIComponent(link.getAttribute('href')!)).toContain('2 × Unser Wein');
     expect(within(cart).getByText(/Bring bitte einen Ausweis mit/)).toBeVisible();
+
+    expect(within(cart).getByText(/inkl. MwSt/)).toBeVisible();
+    // Changes made inside the sheet are still announced: the live region is not hidden with the page.
+    const live = screen.getByText(/2 Artikel in deiner Bestellung/);
+    expect(live.closest('[aria-hidden="true"]')).toBeNull();
 
     await userEvent.click(within(cart).getByRole('button', { name: 'Alles entfernen' }));
     expect(within(cart).getByText(/Noch ist nichts drin/)).toBeVisible();

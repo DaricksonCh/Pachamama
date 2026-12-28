@@ -132,6 +132,12 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 - **Productos, precios, cantidades y alérgenos:** los 9 son de muestra e inventados (`npm run db:seed:shop`), marcados como provisionales. Sustituirlos en `/admin/shop`; `check:publish` falla hasta entonces.
 - **Fotos:** son de stock (`docs/creditos-fotos.md`), no del producto real. Cambiarlas por las propias.
 - **Alimentos envasados (LMIV):** en venta a distancia hay que dar antes del pedido ingredientes, alérgenos, cantidad neta y operador responsable; en el vino, también grado alcohólico y origen. Decidir con el restaurante qué se vende y añadir lo que falte (hoy cabe en la descripción).
+- **IVA:** la web dice «Precios con IVA incluido»; si el restaurante es Kleinunternehmer (§ 19 UStG), cambiar `shop.prices`.
+- **Alérgenos sin marcar:** la web no distingue «no contiene» de «sin rellenar»; repasar cada producto antes de publicar.
+- **Destilados:** si se venden, conviene una edad mínima por producto (16 o 18) en vez del aviso general.
+- **Desistimiento (§§ 312c, 312g, 355 BGB; Art. 246a EGBGB):** si el pedido se cierra por WhatsApp puede ser un contrato a distancia con 14 días para desistir. El abogado debe decidir entre dar esa información o dejar el mensaje como reserva sin compromiso y cerrar la compra en el local; también si aplica el botón de desistimiento (§ 356a BGB).
+- **Envases:** confirmar si alguna botella lleva Pfand (hay que mostrarlo aparte del precio, § 7 PAngV) y el registro LUCID (VerpackG).
+- **Accesibilidad (BFSG):** confirmar que el restaurante es microempresa; si no, falta la declaración de accesibilidad.
 - **WhatsApp Business:** confirmar que +49 1521 4982818 lo usa, aceptar su contrato de encargo (DPA) y fijar cuándo se borran los chats.
 - **Privacidad:** el apartado «Shop und Bestellung per WhatsApp» es un borrador; falta la revisión legal, como en el resto de la página.
 - **Permisos de venta:** confirmar con el restaurante que puede vender vino y productos envasados para llevar.

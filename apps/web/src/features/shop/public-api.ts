@@ -11,6 +11,8 @@ const publicShopResponse = z.object({ data: publicShopSchema });
 export function usePublicShop() {
   return useQuery({
     queryKey: publicShopKey,
+    // A tab left open must not order with old prices or sold-out products.
+    refetchOnWindowFocus: true,
     queryFn: async ({ signal }) =>
       (await apiGet('/api/v1/shop', publicShopResponse, { signal })).data,
   });

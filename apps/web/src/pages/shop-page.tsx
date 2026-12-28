@@ -31,6 +31,9 @@ function ShopHeader() {
         {t('shop.heading')}
       </h1>
       <p className="mt-4 max-w-prose text-lg leading-relaxed">{t('shop.lead')}</p>
+      <p className="mt-3 max-w-prose text-sm">
+        {t('shop.prices')} {t('shop.askAllergens')}
+      </p>
     </header>
   );
 }
@@ -100,7 +103,8 @@ function ShopContent({ shop }: { shop: PublicShop }) {
         </div>
         <OrderPad order={order} lang={lang} />
       </div>
-      <p role="status" className="sr-only">
+      {/* aria-live also written out: Radix hides everything outside the open sheet except this. */}
+      <p role="status" aria-live="polite" className="sr-only">
         {order.count > 0
           ? t('shop.cart.status', { count: order.count, total: formatPrice(lang, order.total) })
           : null}
