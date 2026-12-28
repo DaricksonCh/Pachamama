@@ -33,7 +33,7 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | M2     | **Páginas públicas (de/es)**: Inicio, Carta (desde la BD), Historia (lorem), Contacto + mapa, Impressum, Datenschutz                  | 27–28.11 | ✅ Hecha  |
 | M4     | **Publicación**: servidor en la UE (Node + MySQL), dominio nuevo, HTTPS, copias de seguridad, SEO básico                              | 29.11    | Pendiente |
 
-**Después de publicar:** noticias, pedidos, tienda, multimedia y textos legales editables.
+**Después de publicar:** noticias, pedidos, multimedia y textos legales editables.
 
 **Datos provisionales:** horario, Impressum, historia (lorem) y alérgenos dudosos de la carta llevan datos genéricos marcados como provisionales. Un test bloquea la publicación mientras queden.
 
@@ -46,7 +46,7 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | 6b  | Eventos               | Cartel con fecha desde el panel, modal al entrar y bloque en Inicio               | ✅ Hecha (ADR 0021)    |
 | 7   | Reservas              | Formulario con email y luego en BD, con gestión y confirmación desde el panel     | ✅ Hecha (ADR 0012)    |
 | 8   | Pedidos gastronómicos | Pedido para recoger, franjas horarias, estados, emails                            | Pendiente              |
-| 9   | Tienda                | Catálogo desde el panel, carrito en el navegador y pedido por WhatsApp (ADR 0022) | En curso: maquetas     |
+| 9   | Tienda                | Catálogo desde el panel, carrito en el navegador y pedido por WhatsApp (ADR 0022) | ✅ Hecha (ADR 0022)    |
 | 10  | Multimedia            | Galería de fotos y vídeos                                                         | Pendiente              |
 | 11  | Contenidos editables  | Historia y textos legales editables desde el panel                                | Pendiente              |
 | 12  | Producción madura     | Evaluar Docker, monitorización                                                    | Pendiente              |
@@ -132,3 +132,4 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | 2026-12-28 | Limpieza: `AGENTS.md` reducido, `docs/design.md`, documentos obsoletos y código sin uso fuera.                                                                                                                             |
 | 2026-12-28 | Inglés como tercer idioma en web, reservas, correos, PDF, BD y panel (ADR 0020).                                                                                                                                           |
 | 2026-12-28 | Eventos desde el panel: modal al entrar y bloque en Inicio; fuera la página Events (ADR 0021).                                                                                                                             |
+| 2026-12-28 | Tienda «La libreta»: catálogo desde el panel, carrito en el navegador y pedido por WhatsApp (ADR 0022).                                                                                                                    |

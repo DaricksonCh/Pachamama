@@ -59,6 +59,7 @@ catálogo ──► carrito en el navegador ──► mensaje de WhatsApp ──
 
 - La web no guarda pedidos, contactos ni estados: no se aplican aquí las reglas comunes de solicitudes y correos.
 - El carrito guarda solo id y cantidad; precios y disponibilidad salen siempre de la API.
+- Lo agotado, oculto o borrado que siga en un carrito no entra en el total ni en el mensaje; se avisa y se puede quitar.
 - Sin stock numérico: el personal marca cada producto como disponible o agotado.
 - El total del mensaje es orientativo; el restaurante confirma, y se recoge y se paga en el local.
 
@@ -69,6 +70,7 @@ catálogo ──► carrito en el navegador ──► mensaje de WhatsApp ──
 | Horarios y cierres | Horario semanal + excepciones (festivos, vacaciones)                                                     |
 | Menú               | Categorías, platos, precios, alérgenos, imagen, disponible sí/no, textos de/es/en                        |
 | Eventos            | Imagen, inicio y fin obligatorios; título y descripción opcionales de/es/en. Visibles hasta que terminan |
+| Tienda             | Categorías y productos: precio, contenido, alérgenos, alcohol, foto, orden, visible y agotado            |
 | Noticias y avisos  | Publicación con fecha; avisos destacados (p. ej. "cerrado el lunes")                                     |
 | Multimedia         | Fotos y vídeos de la galería                                                                             |
 | Historia y legales | Textos de/es/en                                                                                          |

@@ -133,6 +133,7 @@ npm run db:check       # comprueba la BD local (versión, utf8mb4, mínimo privi
 npm run db:migrate     # aplica migraciones pendientes (db:migrate:down deshace una)
 npm run db:cleanup     # borra sesiones y verificaciones caducadas (DSGVO; cron diario en producción)
 npm run db:seed:menu -- [--photos <dir>]           # carta inicial si está vacía (--fill-en: solo añade el inglés que falte); reiniciar la API después
+npm run db:seed:shop           # productos de muestra (provisionales) si la tienda está vacía; fotos de material/fotos-tienda
 npm run admin:create -- --email <e> --name "<n>"   # crea un admin (pide la contraseña sin mostrarla)
 ```
 

@@ -2,7 +2,7 @@
 
 Base: `/api/v1` (negocio) y `/api/auth` (Better Auth). Respuestas de error siempre con el formato `{ "error": { "code", "message", "details?" } }`.
 
-**Límite de peticiones** (por IP, 429 `RATE_LIMITED`, cabeceras `RateLimit`/`RateLimit-Policy`): `/api/v1` 300/min; `PUT /api/v1/admin/menu/dishes/:id/image` 30 por 10 min; `GET /api/v1/menu/pdf` 30/min; `POST /api/v1/reservations` 5 por 10 min. Configurable por entorno (`RATE_LIMIT_*`, ver `.env.example`).
+**Límite de peticiones** (por IP, 429 `RATE_LIMITED`, cabeceras `RateLimit`/`RateLimit-Policy`): `/api/v1` 300/min; `PUT …/image` de platos, eventos y tienda 30 por 10 min cada uno; `GET /api/v1/menu/pdf` 30/min; `POST /api/v1/reservations` 5 por 10 min. Configurable por entorno (`RATE_LIMIT_*`, ver `.env.example`).
 
 ## Autenticación (`/api/auth`, Better Auth)
 
@@ -78,6 +78,23 @@ ADR 0021. `startsOn` y `endsOn` son días del restaurante (`YYYY-MM-DD`), ambos 
 | PATCH  | `/admin/events/:id`                   | admin        | JSON parcial (`eventUpdateSchema`)                                                                                                            |
 | PUT    | `/admin/events/:id/image`             | admin        | Multipart `image`: sustituye la imagen y borra la anterior                                                                                    |
 | DELETE | `/admin/events/:id`                   | admin        | 204; borra también los archivos                                                                                                               |
+
+## Tienda (`/api/v1/shop` y `/api/v1/admin/shop`)
+
+ADR 0022. No hay endpoint de pedidos: el carrito vive en el navegador y el pedido termina en WhatsApp. Respuestas `{ data }`.
+
+| Método       | Ruta                                               | Acceso       | Notas                                                                                                                        |
+| ------------ | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| GET          | `/shop`                                            | público      | Categorías visibles con sus productos visibles, también los agotados (`publicShopSchema`); sin las vacías ni campos internos |
+| GET          | `/admin/shop/categories` · `/:id`                  | admin, staff | Con `productCount`                                                                                                           |
+| POST · PATCH | `/admin/shop/categories` · `/:id`                  | admin        | `shopCategoryInputSchema`                                                                                                    |
+| DELETE       | `/admin/shop/categories/:id`                       | admin        | 204; con productos → 409 `CATEGORY_HAS_PRODUCTS`                                                                             |
+| GET          | `/admin/shop/products` · `/:id`                    | admin, staff | Todos, también ocultos                                                                                                       |
+| POST         | `/admin/shop/products`                             | admin        | `productInputSchema` → 201; categoría inexistente → 400 `INVALID_CATEGORY`                                                   |
+| PATCH        | `/admin/shop/products/:id`                         | admin, staff | Parcial. El staff solo `status` e `isAvailable`; otra cosa → 403                                                             |
+| PUT          | `/admin/shop/categories/order` · `/products/order` | admin        | `{ ids }` → 204; ids desconocidos o de varias categorías → 400 `INVALID_ORDER`                                               |
+| PUT · DELETE | `/admin/shop/products/:id/image`                   | admin        | Multipart `image`; sustituye o quita la foto y borra los archivos                                                            |
+| DELETE       | `/admin/shop/products/:id`                         | admin        | 204; borra también la foto                                                                                                   |
 
 ## Reservas — público (`/api/v1/reservations`)
 

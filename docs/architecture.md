@@ -46,7 +46,7 @@ Navegador ──► apps/web (React + Vite, SPA)
 
 ### Módulos
 
-**Hechos** (`apps/api/src/modules/`): `health`, `events`, `menu`, `reservations` (incluye horario, cierres y ajustes) y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders`, `shop` y `media`. La autenticación está en `apps/api/src/auth/`.
+**Hechos** (`apps/api/src/modules/`): `health`, `events`, `menu`, `reservations` (incluye horario, cierres y ajustes), `shop` y `staff` (usuario de la sesión y listado del personal). **Previstos** (ver roadmap): `news`, `food-orders` y `media`. La autenticación está en `apps/api/src/auth/`.
 
 | Módulo                      | Público                                       | Admin                                                                                                              |
 | --------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -56,7 +56,7 @@ Navegador ──► apps/web (React + Vite, SPA)
 | `news`                      | Ver noticias/avisos                           | CRUD                                                                                                               |
 | `reservations`              | Crear reserva                                 | Listar, confirmar, rechazar, cerrar                                                                                |
 | `food-orders`               | Crear pedido                                  | Listar y cambiar estado                                                                                            |
-| `shop`                      | Ver productos, comprar                        | CRUD productos, stock, pedidos                                                                                     |
+| `shop`                      | Ver el catálogo (el pedido sale por WhatsApp) | Categorías y productos con foto y orden (`admin`); el `staff` marca visible y agotado                              |
 | `media`                     | Ver galería                                   | Subir/borrar                                                                                                       |
 | `auth`                      | — (login)                                     | Better Auth                                                                                                        |
 | `staff`                     | —                                             | Alta/baja de usuarios y roles (solo `admin`)                                                                       |

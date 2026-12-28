@@ -23,3 +23,19 @@ Son fotos de platos de otros restaurantes: se usan como ambientación, **no** co
 | `stock-mercado-andino`    | Historia (galería)                   | Ernesto Rosas            | [32407761](https://www.pexels.com/photo/traditional-andean-market-foods-in-tuti-peru-32407761/)         |
 
 Se mantienen las fotos propias del restaurante con personas (cocinera, equipo) y las del local (comedor), que no se sustituyen por stock.
+
+## Fotos de la tienda (provisionales)
+
+Descargadas el 2026-12-28 a 1600 px en `material/fotos-tienda/` (fuera del repo) y cargadas con `npm run db:seed:shop`. Son ilustrativas: **no** muestran el producto que se vende y deben cambiarse en `/admin/shop` antes de publicar.
+
+| Archivo           | Producto              | Autor             | Original en Pexels                                                                                           |
+| ----------------- | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `vino`            | Nuestro vino          | Markus Spiske     | [121191](https://www.pexels.com/photo/table-wine-shadow-macro-121191/)                                       |
+| `chicha-morada`   | Chicha morada         | Laura Chouette    | [28283603](https://www.pexels.com/photo/a-glass-of-purple-drink-on-a-bed-28283603/)                          |
+| `maracuya`        | Sirope de maracuyá    | Michael Kucharski | [5854663](https://www.pexels.com/photo/photo-of-a-halved-passion-fruit-5854663/)                             |
+| `galletas-lucuma` | Casino lúcuma         | alleksana         | [6431596](https://www.pexels.com/photo/stack-of-cookie-sandwiches-on-a-plate-6431596/)                       |
+| `aji-amarillo`    | Ají amarillo en pasta | Allec Gomes       | [6346326](https://www.pexels.com/photo/chili-pepper-on-yellow-background-6346326/)                           |
+| `maiz-morado`     | Maíz morado           | Nano Erdozain     | [28490839](https://www.pexels.com/photo/close-up-of-fresh-purple-corn-on-cutting-board-28490839/)            |
+| `tres-leches`     | Tres leches           | Cristian Arteaga  | [37228442](https://www.pexels.com/photo/37228442/)                                                           |
+| `alfajores`       | Alfajores             | MPC Fotografia    | [5241512](https://www.pexels.com/photo/stacks-of-cookies-with-chocolate-filling-on-a-white-surface-5241512/) |
+| `manjar-blanco`   | Manjar blanco         | Angele J          | [128399](https://www.pexels.com/photo/shallow-photo-of-caramel-128399/)                                      |
