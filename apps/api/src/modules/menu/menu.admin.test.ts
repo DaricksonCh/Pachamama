@@ -171,7 +171,7 @@ describe('platos', () => {
     expect(res.body.data.sortOrder).toBe(1);
   });
 
-  it('listado: excluye archivados por defecto; filtros status, q, provisional, withoutImage', async () => {
+  it('listado: excluye archivados por defecto; filtros status, q, provisional, withoutImage, withoutAllergens, withoutEnglish', async () => {
     const c = await makeCategory();
     const causa = await makeDish(c.id, { nameDe: 'Causa Limeña', nameEs: 'Causa Limeña' });
     const arch = await makeDish(c.id, { nameDe: 'Alt', nameEs: 'Alt' });
@@ -190,7 +190,10 @@ describe('platos', () => {
     expect(ids(await get('/dishes?q=limena'))).toEqual([causa.id]);
     expect(ids(await get('/dishes?provisional=true'))).toEqual([prov.id]);
     expect(ids(await get('/dishes?withoutImage=true'))).toEqual([prov.id]);
-    expect(ids(await get(`/dishes?categoryId=${c.id}`))).toHaveLength(2);
+    const complete = await makeDish(c.id, { nameEn: 'Soup', allergens: ['A'] });
+    expect(ids(await get('/dishes?withoutAllergens=true'))).toEqual([causa.id, prov.id]);
+    expect(ids(await get('/dishes?withoutEnglish=true'))).toEqual([causa.id, prov.id]);
+    expect(ids(await get(`/dishes?categoryId=${c.id}`))).toEqual([causa.id, prov.id, complete.id]);
     const withImage = (await get(`/dishes/${causa.id}`)).body.data.imageUrl;
     expect(withImage.w400).toMatch(/^\/uploads\/dishes\/.+-400\.webp$/);
   });
@@ -264,27 +267,6 @@ describe('seguridad de entradas', () => {
     expect(q.body.data).toHaveLength(1);
     const rows = await db.selectFrom('dishes').select('id').execute();
     expect(rows).toHaveLength(1);
-  });
-});
-
-describe('resumen', () => {
-  it('cuenta visibles, ocultos, provisionales, sin foto y categorías', async () => {
-    const c = await makeCategory();
-    await makeDish(c.id);
-    await makeDish(c.id, { status: 'hidden' });
-    await makeDish(c.id, { isProvisional: true });
-    const arch = await makeDish(c.id);
-    await send('patch', `/dishes/${arch.id}`, { status: 'archived' });
-
-    const res = await get('/summary', staffCookie);
-    expect(res.status).toBe(200);
-    expect(res.body.data).toEqual({
-      visibleDishes: 2,
-      hiddenDishes: 1,
-      provisionalDishes: 1,
-      dishesWithoutImage: 3,
-      categories: 1,
-    });
   });
 });
 

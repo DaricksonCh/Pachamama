@@ -173,12 +173,3 @@ export const publicMenuSchema = z.object({
   ),
 });
 export type PublicMenu = z.infer<typeof publicMenuSchema>;
-
-export const menuSummarySchema = z.object({
-  visibleDishes: z.number().int(),
-  hiddenDishes: z.number().int(),
-  provisionalDishes: z.number().int(),
-  dishesWithoutImage: z.number().int(),
-  categories: z.number().int(),
-});
-export type MenuSummary = z.infer<typeof menuSummarySchema>;

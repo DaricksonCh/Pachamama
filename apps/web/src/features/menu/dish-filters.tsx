@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilterBar, SearchField, SelectField } from '@/components/admin/filter-bar';
 import type { DishFilters as Filters } from './api';
-import type { DishFilterKey } from './use-dish-filters';
+import { DISH_FLAGS, type DishFilterKey } from './use-dish-filters';
 import { useMenuName, useMenuNameLang } from './use-menu-name';
 
 const SEARCH_DELAY_MS = 300;
@@ -67,8 +67,8 @@ export function DishFilters({
         <option value="hidden">{t('admin.menu.status.hidden')}</option>
         <option value="archived">{t('admin.menu.status.archived')}</option>
       </SelectField>
-      <div className="flex flex-col justify-end gap-2">
-        {(['provisional', 'withoutImage'] as const).map((key) => (
+      <div className="grid content-end gap-x-4 gap-y-2 sm:grid-cols-2">
+        {DISH_FLAGS.map((key) => (
           <div key={key} className="flex items-center gap-2">
             <input
               type="checkbox"

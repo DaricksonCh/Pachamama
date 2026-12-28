@@ -137,20 +137,52 @@
     },
     "dashboard": {
       "welcome": "Hallo, {{name}}",
-      "intro": "Hier siehst du den Stand der Speisekarte auf einen Blick.",
-      "summaryLabel": "Übersicht der Speisekarte",
-      "visibleDishes": "Sichtbare Gerichte",
-      "hiddenDishes": "{{count}} versteckt",
-      "provisionalDishes": "Vorläufig",
-      "provisionalHint": "Prüfen",
-      "withoutImage": "Ohne Foto",
-      "withoutImageHint": "Foto ergänzen",
-      "categories": "Kategorien",
-      "quickLinks": "Schnellzugriffe",
+      "today": "Heute",
+      "allDone": "Alles erledigt",
+      "allDoneHint": "Keine offenen Reservierungen und keine Hinweise.",
       "newDish": "Neues Gericht",
-      "viewPdf": "PDF ansehen",
-      "errors": {
-        "loadFailed": "Die Übersicht konnte nicht geladen werden."
+      "newEvent": "Neues Event",
+      "addClosure": "Schließzeit eintragen",
+      "viewPdf": "Speisekarte als PDF",
+      "pending": {
+        "title_one": "{{count}} Reservierung wartet auf Antwort",
+        "title_other": "{{count}} Reservierungen warten auf Antwort",
+        "none": "Keine Reservierung wartet auf Antwort",
+        "seeAll": "Alle {{count}} offenen ansehen"
+      },
+      "issues": {
+        "emailFailed_one": "{{count}} E-Mail kam nicht beim Gast an",
+        "emailFailed_other": "{{count}} E-Mails kamen nicht beim Gast an",
+        "unclosed_one": "{{count}} vergangene Reservierung nicht abgeschlossen",
+        "unclosed_other": "{{count}} vergangene Reservierungen nicht abgeschlossen",
+        "unanswered_one": "{{count}} vergangene Anfrage ohne Antwort",
+        "unanswered_other": "{{count}} vergangene Anfragen ohne Antwort",
+        "more": "und {{count}} weitere"
+      },
+      "arrivals": {
+        "title": "Heute, ab jetzt",
+        "seeDay": "Tag ansehen",
+        "empty": "Heute wird niemand mehr erwartet.",
+        "peak": "Am vollsten: {{time}} Uhr mit {{booked}} von {{capacity}} Plätzen."
+      },
+      "week": {
+        "title": "Die nächsten 7 Tage",
+        "confirmed": "Bestätigt",
+        "pending": "Offen",
+        "event": "Event",
+        "closed": "Geschlossen"
+      },
+      "gaps": {
+        "title": "Auf der Website zu ergänzen",
+        "viewSite": "Website ansehen",
+        "none": "Speisekarte und Shop sind vollständig.",
+        "dishesWithoutAllergens": "Gerichte ohne Allergenangabe",
+        "provisionalDishes": "Vorläufige Gerichte",
+        "dishesWithoutImage": "Gerichte ohne Foto",
+        "dishesWithoutEnglish": "Gerichte ohne Englisch",
+        "provisionalProducts": "Vorläufige Produkte",
+        "productsWithoutImage": "Produkte ohne Foto",
+        "soldOutProducts": "Ausverkaufte Produkte"
       }
     },
     "retry": "Erneut versuchen",
@@ -246,7 +278,9 @@
           "status": "Status",
           "statusActive": "Sichtbar und versteckt",
           "provisional": "Nur vorläufige",
-          "withoutImage": "Nur ohne Foto"
+          "withoutImage": "Nur ohne Foto",
+          "withoutAllergens": "Nur ohne Allergene",
+          "withoutEnglish": "Nur ohne Englisch"
         },
         "form": {
           "category": "Kategorie",

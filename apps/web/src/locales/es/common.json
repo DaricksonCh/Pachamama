@@ -137,20 +137,52 @@
     },
     "dashboard": {
       "welcome": "Hola, {{name}}",
-      "intro": "Aquí ves el estado de la carta de un vistazo.",
-      "summaryLabel": "Resumen de la carta",
-      "visibleDishes": "Platos visibles",
-      "hiddenDishes": "{{count}} ocultos",
-      "provisionalDishes": "Provisionales",
-      "provisionalHint": "Revisar",
-      "withoutImage": "Sin foto",
-      "withoutImageHint": "Añadir foto",
-      "categories": "Categorías",
-      "quickLinks": "Accesos",
+      "today": "Hoy",
+      "allDone": "Todo al día",
+      "allDoneHint": "No hay reservas por responder ni avisos.",
       "newDish": "Nuevo plato",
-      "viewPdf": "Ver PDF",
-      "errors": {
-        "loadFailed": "No se pudo cargar el resumen."
+      "newEvent": "Nuevo evento",
+      "addClosure": "Añadir cierre",
+      "viewPdf": "Carta en PDF",
+      "pending": {
+        "title_one": "{{count}} reserva espera respuesta",
+        "title_other": "{{count}} reservas esperan respuesta",
+        "none": "No hay reservas por responder",
+        "seeAll": "Ver las {{count}} pendientes"
+      },
+      "issues": {
+        "emailFailed_one": "{{count}} correo no llegó al cliente",
+        "emailFailed_other": "{{count}} correos no llegaron al cliente",
+        "unclosed_one": "{{count}} reserva pasada sin cerrar",
+        "unclosed_other": "{{count}} reservas pasadas sin cerrar",
+        "unanswered_one": "{{count}} solicitud pasada sin responder",
+        "unanswered_other": "{{count}} solicitudes pasadas sin responder",
+        "more": "y {{count}} más"
+      },
+      "arrivals": {
+        "title": "Hoy, desde ahora",
+        "seeDay": "Ver el día",
+        "empty": "Hoy no se espera a nadie más.",
+        "peak": "Lo más lleno: {{time}}, con {{booked}} de {{capacity}} plazas."
+      },
+      "week": {
+        "title": "Próximos 7 días",
+        "confirmed": "Confirmadas",
+        "pending": "Pendientes",
+        "event": "Evento",
+        "closed": "Cerrado"
+      },
+      "gaps": {
+        "title": "Por completar en la web",
+        "viewSite": "Ver la web",
+        "none": "La carta y la tienda están completas.",
+        "dishesWithoutAllergens": "Platos sin alérgenos indicados",
+        "provisionalDishes": "Platos provisionales",
+        "dishesWithoutImage": "Platos sin foto",
+        "dishesWithoutEnglish": "Platos sin inglés",
+        "provisionalProducts": "Productos provisionales",
+        "productsWithoutImage": "Productos sin foto",
+        "soldOutProducts": "Productos agotados"
       }
     },
     "retry": "Reintentar",
@@ -246,7 +278,9 @@
           "status": "Estado",
           "statusActive": "Visibles y ocultos",
           "provisional": "Solo provisionales",
-          "withoutImage": "Solo sin foto"
+          "withoutImage": "Solo sin foto",
+          "withoutAllergens": "Solo sin alérgenos",
+          "withoutEnglish": "Solo sin inglés"
         },
         "form": {
           "category": "Categoría",

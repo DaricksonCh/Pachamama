@@ -435,20 +435,52 @@
     },
     "dashboard": {
       "welcome": "Hello, {{name}}",
-      "intro": "Here is the state of the menu at a glance.",
-      "summaryLabel": "Menu summary",
-      "visibleDishes": "Visible dishes",
-      "hiddenDishes": "{{count}} hidden",
-      "provisionalDishes": "Provisional",
-      "provisionalHint": "Review",
-      "withoutImage": "Without photo",
-      "withoutImageHint": "Add photo",
-      "categories": "Categories",
-      "quickLinks": "Shortcuts",
+      "today": "Today",
+      "allDone": "All done",
+      "allDoneHint": "No reservations to answer and no alerts.",
       "newDish": "New dish",
-      "viewPdf": "View PDF",
-      "errors": {
-        "loadFailed": "The summary could not be loaded."
+      "newEvent": "New event",
+      "addClosure": "Add closure",
+      "viewPdf": "Menu as PDF",
+      "pending": {
+        "title_one": "{{count}} reservation is waiting for an answer",
+        "title_other": "{{count}} reservations are waiting for an answer",
+        "none": "No reservations to answer",
+        "seeAll": "See all {{count}} pending"
+      },
+      "issues": {
+        "emailFailed_one": "{{count}} email did not reach the guest",
+        "emailFailed_other": "{{count}} emails did not reach the guest",
+        "unclosed_one": "{{count}} past reservation not closed",
+        "unclosed_other": "{{count}} past reservations not closed",
+        "unanswered_one": "{{count}} past request without an answer",
+        "unanswered_other": "{{count}} past requests without an answer",
+        "more": "and {{count}} more"
+      },
+      "arrivals": {
+        "title": "Today, from now on",
+        "seeDay": "See the day",
+        "empty": "Nobody else is expected today.",
+        "peak": "Busiest: {{time}}, with {{booked}} of {{capacity}} seats."
+      },
+      "week": {
+        "title": "Next 7 days",
+        "confirmed": "Confirmed",
+        "pending": "Pending",
+        "event": "Event",
+        "closed": "Closed"
+      },
+      "gaps": {
+        "title": "To complete on the website",
+        "viewSite": "View website",
+        "none": "The menu and the shop are complete.",
+        "dishesWithoutAllergens": "Dishes without allergens listed",
+        "provisionalDishes": "Provisional dishes",
+        "dishesWithoutImage": "Dishes without a photo",
+        "dishesWithoutEnglish": "Dishes without English",
+        "provisionalProducts": "Provisional products",
+        "productsWithoutImage": "Products without a photo",
+        "soldOutProducts": "Sold-out products"
       }
     },
     "retry": "Try again",
@@ -544,7 +576,9 @@
           "status": "Status",
           "statusActive": "Visible and hidden",
           "provisional": "Provisional only",
-          "withoutImage": "Without photo only"
+          "withoutImage": "Without photo only",
+          "withoutAllergens": "Without allergens only",
+          "withoutEnglish": "Without English only"
         },
         "form": {
           "category": "Category",

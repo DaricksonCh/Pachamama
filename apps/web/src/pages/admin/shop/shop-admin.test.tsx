@@ -87,6 +87,25 @@ afterEach(async () => {
 });
 
 describe('shop list', () => {
+  it('takes the state filter from the URL, sends it to the API and keeps it there', async () => {
+    const { router } = setup('/admin/shop?state=provisional');
+    const select = await screen.findByLabelText('Estado');
+    expect(select).toHaveValue('provisional');
+    const requested = (state: string) =>
+      vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes(`state=${state}`));
+    await waitFor(() => expect(requested('provisional')).toBe(true));
+    await userEvent.selectOptions(select, 'withoutImage');
+    expect(router.state.location.search).toBe('?state=withoutImage');
+    await waitFor(() => expect(requested('withoutImage')).toBe(true));
+    await userEvent.selectOptions(select, '');
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('ignores an unknown state in the URL', async () => {
+    setup('/admin/shop?state=nope');
+    expect(await screen.findByLabelText('Estado')).toHaveValue('');
+  });
+
   it('reorders inside a category and only offers to delete an empty one', async () => {
     const { writes } = setup('/admin/shop');
     await userEvent.click(await screen.findByRole('button', { name: 'Bajar Nuestro vino' }));

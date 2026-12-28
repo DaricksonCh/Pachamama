@@ -7,7 +7,6 @@ import {
   type CategoryUpdate,
   type DishInput,
   type DishUpdate,
-  type MenuSummary,
   type PageQuery,
   type PublicMenu,
 } from '@pachamama/shared';
@@ -127,10 +126,6 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
   }
 
   return {
-    async summary(): Promise<MenuSummary> {
-      return repo.summary();
-    },
-
     async listCategories(
       filters: CategoryFilters = {},
       page?: PageQuery,

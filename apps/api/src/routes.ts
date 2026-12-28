@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { adminEventsRouter, publicEventsRouter } from './modules/events/events.routes';
+import { adminDashboardRouter } from './modules/dashboard/dashboard.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { adminUsersRouter, meRouter } from './modules/staff/staff.routes';
 import { adminMenuRouter } from './modules/menu/menu.routes';
@@ -21,6 +22,7 @@ apiV1Router.use('/shop', publicShopRouter);
 apiV1Router.use('/reservations', publicReservationsRouter);
 apiV1Router.use('/opening-hours', publicHoursRouter);
 apiV1Router.use('/admin/users', adminUsersRouter);
+apiV1Router.use('/admin/dashboard', adminDashboardRouter);
 apiV1Router.use('/admin/menu', adminMenuRouter);
 apiV1Router.use('/admin/events', adminEventsRouter);
 apiV1Router.use('/admin/shop', adminShopRouter);
