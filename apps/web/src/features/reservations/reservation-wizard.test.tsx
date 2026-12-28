@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openingHoursKey } from '@/features/opening-hours/api';
 import i18n from '@/i18n';
 import { ReservationWizard } from './reservation-wizard';
 
@@ -20,6 +21,11 @@ const SLOTS = [
   { time: '19:00', startsAt: '2026-11-25T18:00:00.000Z', available: true },
   { time: '19:30', startsAt: '2026-11-25T18:30:00.000Z', available: true },
 ];
+/** Open on Sundays, the weekday of the simulated date (2026-11-22, 11:00 in Bremen). */
+const OPENING_HOURS = {
+  hours: [{ weekday: 0, opens: '13:00', closes: '22:00' }],
+  closures: [] as { from: string; to: string }[],
+};
 const CREATED = {
   data: {
     publicId: 'abc123',
@@ -45,6 +51,7 @@ function mockApi(respond?: (call: Call) => Response | undefined) {
     const custom = respond?.(call);
     if (custom) return custom;
     if (call.method === 'POST') return Response.json(CREATED, { status: 201 });
+    if (call.path === '/api/v1/opening-hours') return Response.json({ data: OPENING_HOURS });
     if (call.search.has('month')) {
       const days =
         call.search.get('month') === '2026-11' ? ['2026-11-25', '2026-11-26'] : ['2026-12-03'];
@@ -176,6 +183,54 @@ describe('ReservationWizard', () => {
     renderWizard();
     await reachDate();
     expect(screen.getByText(/mismo día/i)).toBeVisible();
+  });
+
+  it('explains that today is full when same-day is online but today has no slots', async () => {
+    mockApi((call) =>
+      call.search.has('month')
+        ? Response.json({
+            data: { days: ['2026-11-25'], ...SETTINGS, sameDayOnline: true },
+          })
+        : undefined,
+    );
+    renderWizard();
+    await reachDate();
+    expect(await screen.findByText(/Para hoy ya no se puede reservar en línea/)).toBeVisible();
+    expect(screen.queryByText(/mismo día/i)).toBeNull();
+  });
+
+  it.each([
+    ['a rest day', { hours: [{ weekday: 2, opens: '13:00', closes: '22:00' }], closures: [] }],
+    ['a closure', { ...OPENING_HOURS, closures: [{ from: '2026-11-20', to: '2026-11-23' }] }],
+    ['after closing', { hours: [{ weekday: 0, opens: '08:00', closes: '10:30' }], closures: [] }],
+  ])('does not suggest calling about today on %s', async (_case, openingHours) => {
+    mockApi((call) => {
+      if (call.path === '/api/v1/opening-hours') return Response.json({ data: openingHours });
+      return call.search.has('month')
+        ? Response.json({
+            data: { days: ['2026-11-25'], ...SETTINGS, sameDayOnline: true },
+          })
+        : undefined;
+    });
+    const client = renderWizard();
+    await reachDate();
+    expect(await day(25)).toBeEnabled();
+    await waitFor(() => expect(client.getQueryData(openingHoursKey)).toEqual(openingHours));
+    expect(screen.queryByText(/Para hoy ya no se puede reservar/)).toBeNull();
+  });
+
+  it('does not show the today-full note when today is still bookable', async () => {
+    mockApi((call) =>
+      call.search.has('month')
+        ? Response.json({
+            data: { days: ['2026-11-22', '2026-11-25'], ...SETTINGS, sameDayOnline: true },
+          })
+        : undefined,
+    );
+    renderWizard();
+    await reachDate();
+    expect(await day(22)).toBeEnabled();
+    expect(screen.queryByText(/Para hoy ya no se puede reservar/)).toBeNull();
   });
 
   it('groups slots by lunch and dinner and marks full ones as unavailable', async () => {
