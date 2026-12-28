@@ -9,3 +9,4 @@ export * from './restaurant/restaurant-info';
 export * from './site/public-routes';
 export * from './shop/shop.schema';
 export * from './reservations';
+export * from './pagination';

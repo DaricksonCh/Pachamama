@@ -4,7 +4,9 @@ import {
   type AdminShopCategory,
   ALLERGEN_CODES,
   type AllergenCode,
+  type PageQuery,
   type ProductInput,
+  type ProductListQuery,
   type ProductUpdate,
   type PublicProduct,
   type PublicShop,
@@ -12,6 +14,7 @@ import {
   type ShopCategoryUpdate,
 } from '@pachamama/shared';
 import { AppError } from '../../lib/app-error';
+import { mapPage } from '../../lib/fetch-page';
 import { processImage } from '../../lib/images/image-processor';
 import type { ImageStorage } from '../../lib/images/image-storage';
 import { logger } from '../../lib/logger';
@@ -124,7 +127,7 @@ export function createShopService(repo: ShopRepository, storage: ImageStorage) {
   return {
     /** Categorías visibles con algún producto visible; los agotados también salen. */
     async publicShop(): Promise<PublicShop> {
-      const [categories, products] = await Promise.all([
+      const [categories, { data: products }] = await Promise.all([
         repo.listCategories(),
         repo.listProducts(),
       ]);
@@ -172,8 +175,8 @@ export function createShopService(repo: ShopRepository, storage: ImageStorage) {
 
     reorderCategories: (ids: number[]) => reorder('shopCategories', ids),
 
-    async listProducts() {
-      return (await repo.listProducts()).map(toAdminProduct);
+    async listProducts(filters: ProductListQuery = {}, page?: PageQuery) {
+      return mapPage(await repo.listProducts(filters, page), toAdminProduct);
     },
 
     async getProduct(id: number) {

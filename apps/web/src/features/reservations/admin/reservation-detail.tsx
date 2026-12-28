@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { CustomerPhone } from './customer-phone';
 import {
   type AdminReservationDetail,
   type EmailStatus,
@@ -168,9 +169,7 @@ function Loaded({ reservation }: { reservation: AdminReservationDetail }) {
         <dd>{reservation.partySize}</dd>
         <dt className="font-medium">{t('admin.reservations.detail.phone')}</dt>
         <dd>
-          <a className="underline" href={`tel:${reservation.phone.replace(/\s+/g, '')}`}>
-            {reservation.phone}
-          </a>
+          <CustomerPhone name={reservation.name} phone={reservation.phone} />
         </dd>
         <dt className="font-medium">{t('admin.reservations.detail.email')}</dt>
         <dd>

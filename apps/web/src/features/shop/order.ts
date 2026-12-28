@@ -3,10 +3,10 @@ import {
   localizedText,
   type PublicProduct,
   type PublicShop,
-  RESTAURANT_INFO,
 } from '@pachamama/shared';
 import type { TFunction } from 'i18next';
 import { formatPrice } from '@/features/menu/price-format';
+import { whatsappUrl } from '@/lib/whatsapp-url';
 import type { CartItem } from './cart';
 
 export interface OrderLine {
@@ -59,6 +59,5 @@ export function whatsappOrderUrl(order: Order, lang: Language, t: TFunction): st
     '',
     t('shop.message.total', { total: formatPrice(lang, order.total) }),
   ].join('\n');
-  const phone = RESTAURANT_INFO.phone.e164.replace('+', '');
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  return whatsappUrl(text);
 }

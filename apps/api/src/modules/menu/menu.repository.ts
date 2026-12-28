@@ -1,5 +1,8 @@
+import type { PageQuery } from '@pachamama/shared';
 import { sql, type Kysely, type Selectable } from 'kysely';
 import { withDeadlockRetry } from '../../db/retry-deadlock';
+import { fetchPage, mapPage, type Page } from '../../lib/fetch-page';
+import { contains } from '../../lib/like';
 import type { Database, DishesTable, MenuCategoriesTable, MenuStatus } from '../../db/types';
 
 export type CategoryRow = Selectable<MenuCategoriesTable>;
@@ -11,6 +14,11 @@ export interface DishFilters {
   q?: string;
   provisional?: boolean;
   withoutImage?: boolean;
+}
+
+export interface CategoryFilters {
+  status?: MenuStatus;
+  q?: string;
 }
 
 export type CategoryValues = {
@@ -54,11 +62,6 @@ export type MenuSummaryRow = {
   categories: number;
 };
 
-/** Escapa % _ \ para usar texto del usuario dentro de un LIKE como texto literal. */
-export function escapeLike(text: string) {
-  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
-
 /** Acceso a datos de la carta. Solo SQL; las reglas de negocio viven en el service. */
 export function createMenuRepository(db: Kysely<Database>) {
   const categoriesWithCount = () =>
@@ -79,14 +82,23 @@ export function createMenuRepository(db: Kysely<Database>) {
   });
 
   return {
-    async listCategories(status?: MenuStatus): Promise<CategoryWithCount[]> {
+    async listCategories(
+      { status, q }: CategoryFilters = {},
+      page?: PageQuery,
+    ): Promise<Page<CategoryWithCount>> {
       let query = categoriesWithCount();
       if (status) query = query.where('menuCategories.status', '=', status);
-      const rows = await query
-        .orderBy('menuCategories.sortOrder')
-        .orderBy('menuCategories.id')
-        .execute();
-      return rows.map(withCount);
+      if (q) {
+        query = query.where((eb) =>
+          eb.or([
+            eb('menuCategories.nameDe', 'like', contains(q)),
+            eb('menuCategories.nameEs', 'like', contains(q)),
+            eb('menuCategories.nameEn', 'like', contains(q)),
+          ]),
+        );
+      }
+      query = query.orderBy('menuCategories.sortOrder').orderBy('menuCategories.id');
+      return mapPage(await fetchPage(query, page), withCount);
     },
 
     async getCategory(id: number): Promise<CategoryWithCount | undefined> {
@@ -149,7 +161,7 @@ export function createMenuRepository(db: Kysely<Database>) {
       });
     },
 
-    async listDishes(filters: DishFilters = {}): Promise<DishRow[]> {
+    async listDishes(filters: DishFilters = {}, page?: PageQuery): Promise<Page<DishRow>> {
       let query = db.selectFrom('dishes').selectAll();
       query = filters.status
         ? query.where('status', '=', filters.status)
@@ -160,7 +172,7 @@ export function createMenuRepository(db: Kysely<Database>) {
       if (filters.provisional) query = query.where('isProvisional', '=', true);
       if (filters.withoutImage) query = query.where('imageKey', 'is', null);
       if (filters.q) {
-        const pattern = `%${escapeLike(filters.q)}%`;
+        const pattern = contains(filters.q);
         query = query.where((eb) =>
           eb.or([
             eb('nameDe', 'like', pattern),
@@ -169,7 +181,7 @@ export function createMenuRepository(db: Kysely<Database>) {
           ]),
         );
       }
-      return query.orderBy('categoryId').orderBy('sortOrder').orderBy('id').execute();
+      return fetchPage(query.orderBy('categoryId').orderBy('sortOrder').orderBy('id'), page);
     },
 
     getDish(id: number): Promise<DishRow | undefined> {

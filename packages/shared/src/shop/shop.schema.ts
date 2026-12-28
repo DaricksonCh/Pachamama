@@ -118,3 +118,12 @@ export function basePrice(
   const unit = content.unit === 'g' || content.unit === 'kg' ? 'kg' : 'l';
   return { price: Math.round((price / amount) * 100) / 100, unit };
 }
+
+/** Query of GET /admin/shop/products. */
+export const productListQuerySchema = z.object({
+  categoryId: z.coerce.number().int().positive().optional(),
+  state: z.enum([...SHOP_STATUSES, 'soldOut']).optional(),
+  q: z.string().trim().max(120).optional(),
+});
+export type ProductListQuery = z.infer<typeof productListQuerySchema>;
+export type ProductListState = NonNullable<ProductListQuery['state']>;

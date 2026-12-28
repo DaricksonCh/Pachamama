@@ -5,7 +5,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
 import { createQueryClient } from '@/lib/query-client';
+import { matchesText } from '@/lib/search-text';
 import { routes } from '@/router';
+import { pageResponse } from '@/test/page-response';
 
 const cat = (id: number, nameEs: string, dishCount: number, status = 'visible') => ({
   id,
@@ -60,7 +62,12 @@ function setup(options: Options = {}) {
     }
     if (url.pathname === '/api/v1/admin/menu/categories') {
       const archivedOnly = url.searchParams.get('status') === 'archived';
-      return Response.json({ data: archivedOnly ? archived : active });
+      const q = url.searchParams.get('q') ?? '';
+      const rows = archivedOnly ? archived : active;
+      return pageResponse(
+        url,
+        rows.filter((c) => matchesText(q, c.nameEs)),
+      );
     }
     return new Response(null, { status: 404 });
   });
@@ -120,7 +127,7 @@ describe('CategoriesPage', () => {
       if (url.pathname === '/api/v1/me') return Response.json({ data: { ...USER, role: 'admin' } });
       return fail
         ? new Response(null, { status: 500 })
-        : Response.json({ data: [cat(1, 'Entrantes', 0)] });
+        : pageResponse(url, [cat(1, 'Entrantes', 0)]);
     });
     renderPage();
 
@@ -174,6 +181,30 @@ describe('CategoriesPage', () => {
       ]),
     );
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('loads one page at a time and only reorders the full list', async () => {
+    setup({ active: Array.from({ length: 11 }, (_, i) => cat(i + 1, `Cat ${i + 1}`, 0)) });
+
+    expect(await screen.findByText('Cat 10')).toBeInTheDocument();
+    expect(screen.queryByText('Cat 11')).not.toBeInTheDocument();
+    expect(screen.getByText(/Para cambiar el orden/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Subir|Bajar)/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar todos (11)' }));
+    expect(await screen.findByRole('button', { name: 'Subir Cat 11' })).toBeEnabled();
+    expect(screen.queryByText(/Para cambiar el orden/)).not.toBeInTheDocument();
+  });
+
+  it('searches without accents and hides the reorder buttons meanwhile', async () => {
+    setup({ active: [cat(1, 'Entrantes', 3), cat(2, 'Menú', 0)] });
+
+    await screen.findByText('Entrantes');
+    await userEvent.type(screen.getByLabelText('Buscar'), 'menu');
+    await waitFor(() => expect(screen.queryByText('Entrantes')).not.toBeInTheDocument());
+    expect(screen.getByText('Menú')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Subir|Bajar/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(await screen.findByRole('button', { name: 'Bajar Entrantes' })).toBeEnabled();
   });
 
   it('lists archived categories and restores one as hidden', async () => {

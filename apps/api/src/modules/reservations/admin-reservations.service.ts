@@ -6,6 +6,7 @@ import {
   renderTemplate,
   toUtc,
   type MessageTemplateKind,
+  type PageQuery,
   type ReservationListQuery,
   type ReservationStatus,
   type ReservationStatusChange,
@@ -92,14 +93,18 @@ export function createAdminReservationsService(repo: ReservationsRepository, mai
   }
 
   return {
-    async list({ from, to = lastListDay(from), status }: ReservationListQuery) {
-      const rows = await repo.listByStartRange(
+    async list({ from, to = lastListDay(from), status }: ReservationListQuery, page: PageQuery) {
+      const { data: rows, total } = await repo.listByStartRange(
         toUtc(from, '00:00'),
         toUtc(addDays(to, 1), '00:00'),
         status,
+        page,
       );
       const failed = await repo.idsWithFailedLastEmail(rows.map((r) => r.id));
-      return rows.map((r) => ({ ...present(r), lastEmailFailed: failed.has(r.id) }));
+      return {
+        data: rows.map((r) => ({ ...present(r), lastEmailFailed: failed.has(r.id) })),
+        total,
+      };
     },
 
     async pendingCount() {

@@ -20,7 +20,7 @@ describe('seedShop', () => {
       products: total,
       photos: 0,
     });
-    const products = await service.listProducts();
+    const { data: products } = await service.listProducts();
     expect(products).toHaveLength(total);
     for (const product of products) {
       expect(product.isProvisional).toBe(true);
@@ -30,6 +30,6 @@ describe('seedShop', () => {
     expect(basePrice(wine.price, wine.content)).toEqual({ price: 16.67, unit: 'l' });
 
     expect((await seedShop(service, { warn })).created).toBe(false);
-    expect(await service.listProducts()).toHaveLength(total);
+    expect((await service.listProducts()).data).toHaveLength(total);
   });
 });

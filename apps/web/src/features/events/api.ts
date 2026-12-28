@@ -1,12 +1,15 @@
 import {
+  type AdminEventListQuery,
   adminEventSchema,
   type EventInput,
   type EventUpdate,
   publicEventsSchema,
 } from '@pachamama/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiGet, apiSend } from '@/lib/api';
+import { type PageValue, pageParams } from '@/components/admin/pager';
+import { apiGet, apiSend, pageOf } from '@/lib/api';
+import { queryString } from '@/lib/query-string';
 
 const ADMIN = '/api/v1/admin/events';
 
@@ -14,7 +17,7 @@ export const publicEventsKey = ['public', 'events'] as const;
 export const adminEventsKey = ['admin', 'events'] as const;
 
 const publicResponse = z.object({ data: publicEventsSchema });
-const listResponse = z.object({ data: z.array(adminEventSchema) });
+const listResponse = pageOf(adminEventSchema);
 const eventResponse = z.object({ data: adminEventSchema });
 
 /** Visible events that have not ended, the closest first (shared by the modal and the home). */
@@ -27,10 +30,15 @@ export function usePublicEvents(enabled = true) {
   });
 }
 
-export function useAdminEvents() {
+/** Una página del listado de eventos. */
+export function useAdminEvents(filters: AdminEventListQuery, page: PageValue) {
   return useQuery({
-    queryKey: adminEventsKey,
-    queryFn: async ({ signal }) => (await apiGet(ADMIN, listResponse, { signal })).data,
+    queryKey: [...adminEventsKey, 'list', filters, page],
+    placeholderData: keepPreviousData,
+    queryFn: ({ signal }) =>
+      apiGet(`${ADMIN}${queryString({ ...filters, ...pageParams(page) })}`, listResponse, {
+        signal,
+      }),
   });
 }
 

@@ -7,16 +7,18 @@ import {
   type CategoryUpdate,
   type DishInput,
   type DishUpdate,
-  type MenuStatus,
   type MenuSummary,
+  type PageQuery,
   type PublicMenu,
 } from '@pachamama/shared';
 import { AppError } from '../../lib/app-error';
+import { mapPage, type Page } from '../../lib/fetch-page';
 import { logger } from '../../lib/logger';
 import type { ImageStorage } from '../../lib/images/image-storage';
 import { processImage } from '../../lib/images/image-processor';
 import type { MenuEvents } from './menu-events';
 import type {
+  CategoryFilters,
   CategoryWithCount,
   DishFilters,
   DishImageAlt,
@@ -129,8 +131,11 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
       return repo.summary();
     },
 
-    async listCategories(status?: MenuStatus): Promise<AdminCategory[]> {
-      return (await repo.listCategories(status)).map(toAdminCategory);
+    async listCategories(
+      filters: CategoryFilters = {},
+      page?: PageQuery,
+    ): Promise<Page<AdminCategory>> {
+      return mapPage(await repo.listCategories(filters, page), toAdminCategory);
     },
 
     async getCategory(id: number): Promise<AdminCategory> {
@@ -177,8 +182,8 @@ export function createMenuService(repo: MenuRepository, events: MenuEvents, stor
       events.emitMenuChanged();
     },
 
-    async listDishes(filters: DishFilters): Promise<AdminDish[]> {
-      return (await repo.listDishes(filters)).map(toAdminDish);
+    async listDishes(filters: DishFilters = {}, page?: PageQuery): Promise<Page<AdminDish>> {
+      return mapPage(await repo.listDishes(filters, page), toAdminDish);
     },
 
     async getDish(id: number): Promise<AdminDish> {

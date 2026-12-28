@@ -10,9 +10,16 @@ import {
 } from '@pachamama/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiGet, apiSend } from '@/lib/api';
+import { type PageValue, pageParams } from '@/components/admin/pager';
+import { apiGet, apiSend, pageOf } from '@/lib/api';
+import { queryString } from '@/lib/query-string';
 
 const BASE = '/api/v1/admin/menu';
+
+export interface CategoryFilters {
+  status?: MenuStatus;
+  q?: string;
+}
 
 export interface DishFilters {
   categoryId?: number;
@@ -27,24 +34,19 @@ export const menuKeys = {
   all: ['admin', 'menu'] as const,
   summary: () => [...menuKeys.all, 'summary'] as const,
   categories: (status?: MenuStatus) => [...menuKeys.all, 'categories', { status }] as const,
+  categoryPage: (filters: CategoryFilters, page: PageValue) =>
+    [...menuKeys.all, 'categories', filters, page] as const,
   category: (id: number) => [...menuKeys.all, 'category', id] as const,
-  dishes: (filters: DishFilters) => [...menuKeys.all, 'dishes', filters] as const,
+  dishes: (filters: DishFilters, page: PageValue) =>
+    [...menuKeys.all, 'dishes', filters, page] as const,
   dish: (id: number) => [...menuKeys.all, 'dish', id] as const,
 };
-
-function queryString(params: Record<string, string | number | boolean | undefined>) {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') search.set(key, String(value));
-  }
-  const text = search.toString();
-  return text ? `?${text}` : '';
-}
 
 const summaryResponse = z.object({ data: menuSummarySchema });
 const categoriesResponse = z.object({ data: z.array(adminCategorySchema) });
 const categoryResponse = z.object({ data: adminCategorySchema });
-const dishesResponse = z.object({ data: z.array(adminDishSchema) });
+const categoryPageResponse = pageOf(adminCategorySchema);
+const dishesResponse = pageOf(adminDishSchema);
 const dishResponse = z.object({ data: adminDishSchema });
 
 export function useMenuSummary() {
@@ -55,12 +57,31 @@ export function useMenuSummary() {
   });
 }
 
+/** Todas las categorías, para los desplegables. */
 export function useCategories(status?: MenuStatus) {
   return useQuery({
     queryKey: menuKeys.categories(status),
     queryFn: async ({ signal }) =>
       (await apiGet(`${BASE}/categories${queryString({ status })}`, categoriesResponse, { signal }))
         .data,
+  });
+}
+
+/** Una página del listado de categorías. */
+export function useCategoryPage(filters: CategoryFilters, page: PageValue) {
+  return useQuery<z.infer<typeof categoryPageResponse>>({
+    queryKey: menuKeys.categoryPage(filters, page),
+    // Entre activas y archivadas no: las acciones de cada fila son distintas.
+    placeholderData: (previous, query) =>
+      (query?.queryKey[3] as CategoryFilters | undefined)?.status === filters.status
+        ? previous
+        : undefined,
+    queryFn: ({ signal }) =>
+      apiGet(
+        `${BASE}/categories${queryString({ ...filters, ...pageParams(page) })}`,
+        categoryPageResponse,
+        { signal },
+      ),
   });
 }
 
@@ -73,13 +94,15 @@ export function useCategory(id: number | undefined) {
   });
 }
 
-export function useDishes(filters: DishFilters) {
+/** Una página del listado de platos. */
+export function useDishes(filters: DishFilters, page: PageValue) {
   return useQuery({
-    queryKey: menuKeys.dishes(filters),
+    queryKey: menuKeys.dishes(filters, page),
     placeholderData: keepPreviousData,
-    queryFn: async ({ signal }) =>
-      (await apiGet(`${BASE}/dishes${queryString({ ...filters })}`, dishesResponse, { signal }))
-        .data,
+    queryFn: ({ signal }) =>
+      apiGet(`${BASE}/dishes${queryString({ ...filters, ...pageParams(page) })}`, dishesResponse, {
+        signal,
+      }),
   });
 }
 

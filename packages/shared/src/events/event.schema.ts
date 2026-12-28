@@ -76,3 +76,11 @@ export const adminEventSchema = publicEventSchema.extend({
   updatedAt: z.string(),
 });
 export type AdminEvent = z.infer<typeof adminEventSchema>;
+
+/** Query of GET /admin/events. "ended" is about the dates, whatever the stored status. */
+export const adminEventListQuerySchema = z.object({
+  state: z.enum([...EVENT_STATUSES, 'ended']).optional(),
+  q: z.string().trim().max(120).optional(),
+});
+export type AdminEventListQuery = z.infer<typeof adminEventListQuerySchema>;
+export type AdminEventState = NonNullable<AdminEventListQuery['state']>;

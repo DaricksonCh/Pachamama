@@ -205,3 +205,26 @@ describe('permisos', () => {
     expect((await call('patch', `/categories/${categoryId}`, {}, asStaff())).status).toBe(403);
   });
 });
+
+describe('GET /admin/shop/products', () => {
+  it('pagina dentro de una categoría y filtra por estado y nombre', async () => {
+    const drinks = await category();
+    const sweets = await category('Süßes');
+    const wine = await product(drinks);
+    await product(drinks, { nameDe: 'Bier', nameEs: 'Cerveza', isAvailable: false });
+    await product(sweets, { nameDe: 'Alfajor', nameEs: 'Alfajor', status: 'hidden' });
+    const list = async (query: string) =>
+      (await call('get', `/products?${query}`)).body as {
+        data: { id: number; nameDe: string }[];
+        total: number;
+      };
+
+    const page = await list(`categoryId=${drinks}&page=1&limit=1`);
+    expect(page.data.map((p) => p.id)).toEqual([wine.id]);
+    expect(page.total).toBe(2);
+    expect((await list('state=soldOut')).data.map((p) => p.nameDe)).toEqual(['Bier']);
+    expect((await list('state=hidden')).data.map((p) => p.nameDe)).toEqual(['Alfajor']);
+    expect((await list('q=cerv')).data.map((p) => p.nameDe)).toEqual(['Bier']);
+    expect((await list('')).total).toBe(3);
+  });
+});

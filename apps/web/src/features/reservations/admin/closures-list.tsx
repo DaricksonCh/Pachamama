@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { z } from 'zod';
+import { type Column, DataTable } from '@/components/admin/data-table';
 import { useLang } from '@/components/public/use-lang';
 import {
   AlertDialog,
@@ -161,6 +162,37 @@ export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
     to: formatDay(c.to, lang),
   });
 
+  const columns: Column<StoredClosure>[] = [
+    {
+      key: 'period',
+      header: t('admin.reservationSettings.closures.columns.period'),
+      className: 'font-medium',
+      cell: (closure) => t('admin.reservationSettings.closures.period', range(closure)),
+    },
+    {
+      key: 'reason',
+      header: t('admin.reservationSettings.closures.columns.reason'),
+      className: 'whitespace-normal',
+      lang: (closure) => reasonOf(closure).lang,
+      cell: (closure) => reasonOf(closure).text,
+    },
+    {
+      key: 'actions',
+      header: t('admin.reservations.columns.actions'),
+      cell: (closure) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
+          onClick={() => setTarget(closure)}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      ),
+    },
+  ];
+
   const confirmDelete = async () => {
     if (!target) return;
     try {
@@ -184,36 +216,13 @@ export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
             {t('admin.reservationSettings.closures.intro')}
           </p>
         </div>
-        {closures.length === 0 ? (
-          <p className="text-muted-foreground">{t('admin.reservationSettings.closures.empty')}</p>
-        ) : (
-          <ul className="max-w-2xl divide-y rounded-md border">
-            {closures.map((closure) => {
-              const reason = reasonOf(closure);
-              return (
-                <li key={closure.id} className="flex items-center justify-between gap-3 p-3">
-                  <div>
-                    <p className="font-medium">
-                      {t('admin.reservationSettings.closures.period', range(closure))}
-                    </p>
-                    <p className="text-sm text-muted-foreground" lang={reason.lang}>
-                      {reason.text}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
-                    onClick={() => setTarget(closure)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <DataTable
+          caption={t('admin.reservationSettings.closures.title')}
+          columns={columns}
+          rows={closures}
+          rowKey={(closure) => closure.id}
+          emptyText={t('admin.reservationSettings.closures.empty')}
+        />
       </div>
 
       <ClosureForm />

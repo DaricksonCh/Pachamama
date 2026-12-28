@@ -107,6 +107,7 @@
   },
   "social": {
     "instagram": "Pachamama auf Instagram",
+    "whatsapp": "Per WhatsApp schreiben",
     "newTab": "(öffnet in neuem Tab)"
   },
   "admin": {
@@ -245,8 +246,7 @@
           "status": "Status",
           "statusActive": "Sichtbar und versteckt",
           "provisional": "Nur vorläufige",
-          "withoutImage": "Nur ohne Foto",
-          "reset": "Filter zurücksetzen"
+          "withoutImage": "Nur ohne Foto"
         },
         "form": {
           "category": "Kategorie",
@@ -353,16 +353,12 @@
         "week": "7 Tage"
       },
       "filters": "Reservierungen filtern",
-      "search": "Suche",
       "searchHint": "Name, Telefon oder E-Mail",
-      "reset": "Filter zurücksetzen",
       "count_one": "{{count}} Reservierung",
       "count_other": "{{count}} Reservierungen",
-      "showMore": "Mehr anzeigen",
       "empty": "In diesem Zeitraum gibt es keine Reservierungen.",
       "emptyFiltered": "Keine Reservierung entspricht den Filtern.",
       "statusFilter": "Status",
-      "allStatuses": "Alle Status",
       "emailFailed": "E-Mail konnte nicht gesendet werden",
       "open": "Ansehen",
       "openNamed": "Reservierung von {{name}} ansehen",
@@ -515,7 +511,8 @@
         "legendBar": "Auslastung des vollsten Zeitfensters",
         "confirmNamed": "Reservierung von {{name}} bestätigen",
         "rejectNamed": "Reservierung von {{name}} ablehnen"
-      }
+      },
+      "whatsappNamed": "{{name}} per WhatsApp schreiben"
     },
     "reservationSettings": {
       "title": "Reservierungseinstellungen",
@@ -579,7 +576,11 @@
         "reasonEs": "Grund (Spanisch, optional)",
         "reasonEn": "Grund (Englisch, optional)",
         "add": "Schließzeit hinzufügen",
-        "added": "Schließzeit hinzugefügt."
+        "added": "Schließzeit hinzugefügt.",
+        "columns": {
+          "period": "Zeitraum",
+          "reason": "Grund"
+        }
       },
       "settings": {
         "title": "Reservierungsregeln",
@@ -704,6 +705,22 @@
         "alcohol": "Enthält Alkohol (Hinweis auf der Website: ab 16 Jahren)",
         "available": "Verfügbar (aus: ausverkauft)"
       }
+    },
+    "table": {
+      "filters": "Liste filtern",
+      "search": "Suche",
+      "allStatuses": "Alle Status",
+      "reset": "Filter zurücksetzen",
+      "count_one": "{{count}} Eintrag",
+      "count_other": "{{count}} Einträge",
+      "emptyFiltered": "Kein Eintrag entspricht den Filtern.",
+      "pagesOf": "Seiten: {{name}}",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "page": "Seite {{page}} von {{pages}}",
+      "showAll": "Alle anzeigen ({{count}})",
+      "showPages": "Seitenweise anzeigen",
+      "reorderHint": "Um die Reihenfolge zu ändern, zeige zuerst alle Einträge an."
     }
   },
   "validation": {
@@ -904,7 +921,7 @@
         "p1": "Zweck: Wenn Sie online einen Tisch anfragen, verarbeiten wir Ihre Angaben ausschließlich, um die Reservierung zu bearbeiten, zu bestätigen und durchzuführen.",
         "p2": "Daten: Name, E-Mail-Adresse, Telefonnummer, optional eine Anmerkung, Datum und Uhrzeit, Personenzahl sowie die Sprache Ihrer Anfrage. Außerdem protokollieren wir, wann die Anfrage eingegangen ist und wie sie bearbeitet wurde (Status, gesendete E-Mails). Bitte tragen Sie in die Anmerkung nur das Nötigste ein (zum Beispiel Allergien). Gesundheitsbezogene Angaben, die Sie dort freiwillig machen, nutzen wir ausschließlich, um Ihren Besuch vorzubereiten.",
         "p3": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen und Durchführung der Reservierung). Die Angaben (außer der Anmerkung) sind für die Bearbeitung der Reservierung erforderlich; ohne sie ist keine Reservierung möglich.",
-        "p4": "Empfänger: Die Angaben sehen nur die Mitarbeitenden des Restaurants im Verwaltungsbereich. Die E-Mails an Sie (Eingangsbestätigung und Antwort) werden über einen SMTP-Anbieter versendet. Anbieter: {{smtp}}. Mit ihm wird ein Auftragsverarbeitungsvertrag geschlossen. Es werden keine Widgets oder Dienste von Drittanbietern eingebunden.",
+        "p4": "Empfänger: Die Angaben sehen nur die Mitarbeitenden des Restaurants im Verwaltungsbereich. Die E-Mails an Sie (Eingangsbestätigung und Antwort) werden über einen SMTP-Anbieter versendet. Anbieter: {{smtp}}. Mit ihm wird ein Auftragsverarbeitungsvertrag geschlossen. Wenn wir Ihnen zu Ihrer Reservierung per WhatsApp schreiben, erhält WhatsApp Ireland Limited (Meta-Konzern) Ihre Telefonnummer und den Inhalt der Nachrichten; dabei können Daten auch in die USA übermittelt werden. Wenn Sie das nicht möchten, sagen Sie es uns, zum Beispiel in der Anmerkung. Es werden keine Widgets oder Dienste von Drittanbietern eingebunden.",
         "p5": "Speicherdauer: Spätestens 90 Tage nach dem Reservierungsdatum anonymisieren wir Name, E-Mail-Adresse, Telefonnummer und Anmerkung in der Datenbank unwiderruflich. Kopien in den Benachrichtigungs-E-Mails im Postfach des Restaurants und beim E-Mail-Anbieter löschen wir nach der dort festgelegten Aufbewahrungsfrist: {{mailbox}}.",
         "p6": "Spam-Schutz: Wir verwenden ein verstecktes Formularfeld und eine Begrenzung der Anfragen pro Zeitraum. Dafür werden keine Cookies und kein Tracking eingesetzt; die IP-Adresse wird nur kurzzeitig im Arbeitsspeicher für die Begrenzung genutzt.",
         "rightsLink": "Ihre Rechte (Auskunft, Löschung u. a.)"
@@ -912,8 +929,8 @@
       "shop": {
         "title": "Shop und Bestellung per WhatsApp",
         "p1": "Wenn Sie im Shop Produkte auswählen, speichert Ihr Browser die Auswahl in seinem lokalen Speicher (localStorage, Eintrag „pachamama.cart“): nur die Nummern der Produkte, die Mengen und den Zeitpunkt der letzten Änderung. Der Eintrag entsteht erst, wenn Sie das erste Produkt hinzufügen, und wird nicht an unseren Server übertragen. Er wird gelöscht, wenn Sie die Auswahl leeren, und nach 30 Tagen ohne Änderung nicht mehr verwendet und beim nächsten Besuch des Shops entfernt. Die Speicherung ist für den von Ihnen gewünschten Warenkorb unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); eine Einwilligung ist dafür nicht nötig.",
-        "p2": "Mit „Per WhatsApp bestellen“ verlassen Sie unsere Website: Es öffnet sich WhatsApp, und der Text mit Ihrer Auswahl wird dabei an WhatsApp übergeben. Anbieter in der EU ist WhatsApp Ireland Limited, Merrion Road, Dublin 4, Irland, ein Unternehmen des Meta-Konzerns. WhatsApp verarbeitet dabei unter anderem Ihre IP-Adresse, Ihre Telefonnummer und Nutzungsdaten in eigener Verantwortung; dabei können Daten auch in die USA übermittelt werden. Es gilt die Datenschutzerklärung von WhatsApp. Uns erreicht Ihre Bestellung erst, wenn Sie die Nachricht absenden.",
-        "p3": "Wir verarbeiten dann Ihre Telefonnummer, Ihren Profilnamen und den Inhalt der Nachrichten, um Ihre Bestellung zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen den Chat, sobald er dafür nicht mehr erforderlich ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Wenn Sie WhatsApp nicht nutzen möchten, können Sie auch telefonisch, per E-Mail oder direkt im Restaurant bestellen."
+        "p2": "Mit „Per WhatsApp bestellen“ verlassen Sie unsere Website: Es öffnet sich WhatsApp, und der Text mit Ihrer Auswahl wird dabei an WhatsApp übergeben. Anbieter in der EU ist WhatsApp Ireland Limited, Merrion Road, Dublin 4, Irland, ein Unternehmen des Meta-Konzerns. WhatsApp verarbeitet dabei unter anderem Ihre IP-Adresse, Ihre Telefonnummer und Nutzungsdaten in eigener Verantwortung; dabei können Daten auch in die USA übermittelt werden. Es gilt die Datenschutzerklärung von WhatsApp. Uns erreicht Ihre Bestellung erst, wenn Sie die Nachricht absenden. Auch das WhatsApp-Symbol neben unserer Telefonnummer führt zu WhatsApp; dabei übergeben wir keinen Text.",
+        "p3": "Wir verarbeiten dann Ihre Telefonnummer, Ihren Profilnamen und den Inhalt der Nachrichten, um Ihre Bestellung oder Anfrage zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen den Chat, sobald er dafür nicht mehr erforderlich ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Wenn Sie WhatsApp nicht nutzen möchten, können Sie auch telefonisch, per E-Mail oder direkt im Restaurant bestellen."
       },
       "rights": {
         "title": "Ihre Rechte",

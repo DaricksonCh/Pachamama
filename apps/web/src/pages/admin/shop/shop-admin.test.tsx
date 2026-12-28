@@ -6,7 +6,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
 import { createQueryClient } from '@/lib/query-client';
+import { matchesText } from '@/lib/search-text';
 import { routes } from '@/router';
+import { pageResponse } from '@/test/page-response';
 import { alfajores, makeProduct } from '@/test/shop-fixture';
 
 const admin = (product: ReturnType<typeof makeProduct>, categoryId = 1): AdminProduct => ({
@@ -24,12 +26,17 @@ const category = (id: number, nameEs: string, productCount: number) => ({
   productCount,
 });
 
-function setup(path: string, role: 'admin' | 'staff' = 'admin', failImage = false) {
+function setup(
+  path: string,
+  role: 'admin' | 'staff' = 'admin',
+  failImage = false,
+  products = [admin(makeProduct()), admin(alfajores)],
+) {
   const writes: { method: string; path: string; body: unknown }[] = [];
-  const products = [admin(makeProduct()), admin(alfajores)];
   const categories = [category(1, 'Bebidas', 2), category(2, 'Dulces', 0)];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-    const { pathname } = new URL(String(input), 'http://localhost');
+    const url = new URL(String(input), 'http://localhost');
+    const { pathname } = url;
     if (pathname === '/api/v1/me') {
       return Response.json({ data: { id: 'u', name: 'U', email: 'u@x.test', role } });
     }
@@ -43,7 +50,16 @@ function setup(path: string, role: 'admin' | 'staff' = 'admin', failImage = fals
       }
       return Response.json({ data: products[0] });
     }
-    if (pathname.endsWith('/shop/products')) return Response.json({ data: products });
+    if (pathname.endsWith('/shop/products')) {
+      const q = url.searchParams.get('q') ?? '';
+      return pageResponse(
+        url,
+        products.filter(
+          (p) =>
+            String(p.categoryId) === url.searchParams.get('categoryId') && matchesText(q, p.nameEs),
+        ),
+      );
+    }
     if (pathname.endsWith('/shop/categories')) return Response.json({ data: categories });
     if (pathname.endsWith('/shop/products/1')) return Response.json({ data: products[0] });
     return new Response(null, { status: 404 });
@@ -90,6 +106,31 @@ describe('shop list', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Borrar Dulces' })).toHaveFocus(),
     );
+  });
+
+  it('filters products and hides reordering and the categories without matches', async () => {
+    setup('/admin/shop');
+    await screen.findByRole('heading', { name: 'Dulces' });
+    await userEvent.type(screen.getByLabelText('Buscar'), 'VINO');
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Dulces' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('link', { name: 'Editar Nuestro vino' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Subir|Bajar/ })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Buscar'), 'x');
+    expect(await screen.findByText('Nada coincide con los filtros.')).toBeInTheDocument();
+  });
+
+  it('loads each category page by page and only reorders it in full', async () => {
+    const products = Array.from({ length: 11 }, (_, i) =>
+      admin({ ...makeProduct(), id: i + 1, nameEs: `Vino ${i + 1}` }),
+    );
+    setup('/admin/shop', 'admin', false, products);
+    expect(await screen.findByText('Vino 10')).toBeInTheDocument();
+    expect(screen.queryByText('Vino 11')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bajar Vino 1' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar todos (11)' }));
+    expect(await screen.findByRole('button', { name: 'Subir Vino 11' })).toBeEnabled();
   });
 
   it('staff can mark sold out and hide, nothing else', async () => {

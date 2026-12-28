@@ -107,6 +107,7 @@
   },
   "social": {
     "instagram": "Pachamama en Instagram",
+    "whatsapp": "Escribir por WhatsApp",
     "newTab": "(se abre en una pestaña nueva)"
   },
   "admin": {
@@ -245,8 +246,7 @@
           "status": "Estado",
           "statusActive": "Visibles y ocultos",
           "provisional": "Solo provisionales",
-          "withoutImage": "Solo sin foto",
-          "reset": "Quitar filtros"
+          "withoutImage": "Solo sin foto"
         },
         "form": {
           "category": "Categoría",
@@ -353,16 +353,12 @@
         "week": "7 días"
       },
       "filters": "Filtrar reservas",
-      "search": "Buscar",
       "searchHint": "Nombre, teléfono o correo",
-      "reset": "Quitar filtros",
       "count_one": "{{count}} reserva",
       "count_other": "{{count}} reservas",
-      "showMore": "Mostrar más",
       "empty": "No hay reservas en este periodo.",
       "emptyFiltered": "Ninguna reserva coincide con los filtros.",
       "statusFilter": "Estado",
-      "allStatuses": "Todos los estados",
       "emailFailed": "Error al enviar el correo",
       "open": "Ver",
       "openNamed": "Ver reserva de {{name}}",
@@ -515,7 +511,8 @@
         "legendBar": "Ocupación de la franja más llena",
         "confirmNamed": "Confirmar la reserva de {{name}}",
         "rejectNamed": "Rechazar la reserva de {{name}}"
-      }
+      },
+      "whatsappNamed": "Escribir a {{name}} por WhatsApp"
     },
     "reservationSettings": {
       "title": "Ajustes de reservas",
@@ -579,7 +576,11 @@
         "reasonEs": "Motivo (español, opcional)",
         "reasonEn": "Motivo (inglés, opcional)",
         "add": "Añadir cierre",
-        "added": "Cierre añadido."
+        "added": "Cierre añadido.",
+        "columns": {
+          "period": "Periodo",
+          "reason": "Motivo"
+        }
       },
       "settings": {
         "title": "Reglas de reserva",
@@ -704,6 +705,22 @@
         "alcohol": "Contiene alcohol (la web avisa: a partir de 16 años)",
         "available": "Disponible (apagado: agotado)"
       }
+    },
+    "table": {
+      "filters": "Filtrar la lista",
+      "search": "Buscar",
+      "allStatuses": "Todos los estados",
+      "reset": "Quitar filtros",
+      "count_one": "{{count}} resultado",
+      "count_other": "{{count}} resultados",
+      "emptyFiltered": "Nada coincide con los filtros.",
+      "pagesOf": "Páginas: {{name}}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {{page}} de {{pages}}",
+      "showAll": "Mostrar todos ({{count}})",
+      "showPages": "Mostrar por páginas",
+      "reorderHint": "Para cambiar el orden, muestra primero todos."
     }
   },
   "validation": {
@@ -904,7 +921,7 @@
         "p1": "Finalidad: cuando solicita una mesa en línea, tratamos sus datos únicamente para gestionar, confirmar y llevar a cabo la reserva.",
         "p2": "Datos: nombre, correo electrónico, teléfono, opcionalmente un comentario, fecha y hora, número de personas e idioma de la solicitud. Además registramos cuándo llegó la solicitud y cómo se gestionó (estado, correos enviados). En el comentario escriba solo lo necesario (por ejemplo, alergias). Los datos de salud que decida compartir allí los usamos únicamente para preparar su visita.",
         "p3": "Base jurídica: art. 6, apdo. 1, letra b RGPD (medidas precontractuales y ejecución de la reserva). Los datos (salvo el comentario) son necesarios para tramitar la reserva; sin ellos no es posible reservar.",
-        "p4": "Destinatarios: solo el personal del restaurante ve los datos, en el área de gestión. Los correos que recibe (acuse de recibo y respuesta) se envían a través de un proveedor SMTP. Proveedor: {{smtp}}. Con él se celebrará un contrato de encargo de tratamiento. No se incorporan widgets ni servicios de terceros.",
+        "p4": "Destinatarios: solo el personal del restaurante ve los datos, en el área de gestión. Los correos que recibe (acuse de recibo y respuesta) se envían a través de un proveedor SMTP. Proveedor: {{smtp}}. Con él se celebrará un contrato de encargo de tratamiento. Si le escribimos por WhatsApp sobre su reserva, WhatsApp Ireland Limited (grupo Meta) recibe su número de teléfono y el contenido de los mensajes; también puede transmitir datos a EE. UU. Si no lo desea, díganoslo, por ejemplo en el comentario. No se incorporan widgets ni servicios de terceros.",
         "p5": "Plazo de conservación: como máximo 90 días después de la fecha de la reserva anonimizamos de forma irreversible en la base de datos el nombre, el correo, el teléfono y el comentario. Las copias en los correos de aviso del buzón del restaurante y en el proveedor de correo se eliminan según el plazo de conservación del buzón: {{mailbox}}.",
         "p6": "Protección contra spam: usamos un campo de formulario oculto y un límite de solicitudes por período. No se usan cookies ni seguimiento; la dirección IP solo se usa brevemente en la memoria para aplicar el límite.",
         "rightsLink": "Sus derechos (acceso, supresión, etc.)"
@@ -912,8 +929,8 @@
       "shop": {
         "title": "Tienda y pedido por WhatsApp",
         "p1": "Cuando elige productos en la tienda, su navegador guarda la selección en su almacenamiento local (localStorage, entrada «pachamama.cart»): solo los números de los productos, las cantidades y el momento del último cambio. La entrada se crea al añadir el primer producto y no se envía a nuestro servidor. Se borra cuando vacía la selección y, tras 30 días sin cambios, deja de usarse y se elimina en la siguiente visita a la tienda. Guardarla es imprescindible para el carrito que usted solicita (§ 25 apdo. 2 n.º 2 TDDDG), por lo que no hace falta su consentimiento.",
-        "p2": "Con «Pedir por WhatsApp» sale de nuestra web: se abre WhatsApp y se le entrega el texto con su selección. El proveedor en la UE es WhatsApp Ireland Limited, Merrion Road, Dublín 4, Irlanda, una empresa del grupo Meta. WhatsApp trata bajo su propia responsabilidad, entre otros, su dirección IP, su número de teléfono y datos de uso; también puede transmitir datos a EE. UU. Se aplica la política de privacidad de WhatsApp. Su pedido solo nos llega cuando envía el mensaje.",
-        "p3": "Entonces tratamos su número de teléfono, su nombre de perfil y el contenido de los mensajes para atender el pedido (art. 6, apdo. 1, letra b RGPD). Borramos el chat cuando ya no es necesario para ello y no lo impide ninguna obligación legal de conservación. Si no quiere usar WhatsApp, también puede pedir por teléfono, por correo electrónico o directamente en el restaurante."
+        "p2": "Con «Pedir por WhatsApp» sale de nuestra web: se abre WhatsApp y se le entrega el texto con su selección. El proveedor en la UE es WhatsApp Ireland Limited, Merrion Road, Dublín 4, Irlanda, una empresa del grupo Meta. WhatsApp trata bajo su propia responsabilidad, entre otros, su dirección IP, su número de teléfono y datos de uso; también puede transmitir datos a EE. UU. Se aplica la política de privacidad de WhatsApp. Su pedido solo nos llega cuando envía el mensaje. El icono de WhatsApp junto a nuestro teléfono también lleva a WhatsApp; en ese caso no le entregamos ningún texto.",
+        "p3": "Entonces tratamos su número de teléfono, su nombre de perfil y el contenido de los mensajes para atender el pedido o la consulta (art. 6, apdo. 1, letra b RGPD). Borramos el chat cuando ya no es necesario para ello y no lo impide ninguna obligación legal de conservación. Si no quiere usar WhatsApp, también puede pedir por teléfono, por correo electrónico o directamente en el restaurante."
       },
       "rights": {
         "title": "Sus derechos",

@@ -3,10 +3,12 @@ import {
   DECISION_STATUSES,
   type Language,
   type MessageTemplateKind,
+  type PageQuery,
   type ReservationStatus,
 } from '@pachamama/shared';
 import { sql, type Kysely, type Transaction } from 'kysely';
 import type { Database } from '../../db/types';
+import { fetchPage } from '../../lib/fetch-page';
 
 export type NewReservation = {
   publicId: string;
@@ -156,14 +158,14 @@ export function createReservationsRepository(db: Kysely<Database>) {
       return new Map(rows.map((r) => [r.startsAt.toISOString(), Number(r.seats)]));
     },
 
-    async listByStartRange(from: Date, to: Date, status?: ReservationStatus) {
+    async listByStartRange(from: Date, to: Date, status?: ReservationStatus, page?: PageQuery) {
       let q = db
         .selectFrom('reservations')
         .selectAll()
         .where('startsAt', '>=', from)
         .where('startsAt', '<', to);
       if (status) q = q.where('status', '=', status);
-      return q.orderBy('startsAt').orderBy('id').execute();
+      return fetchPage(q.orderBy('startsAt').orderBy('id'), page);
     },
 
     /** Ids (of the given reservations) whose latest recorded email attempt failed. */

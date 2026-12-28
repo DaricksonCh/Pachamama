@@ -76,7 +76,11 @@ test.describe('páginas públicas: Geschichte/Historia y Kontakt/Contacto', () =
     await expect(block.getByTestId('opening-status')).toHaveText(
       /Jetzt geöffnet|Heute ab|Gerade geschlossen|Geschlossen bis/,
     );
-    await expect(block.getByText('Montag', { exact: true })).toBeVisible();
+    await expect(block.getByTestId('contact-hours')).toContainText('Di–So');
+    await expect(block.getByRole('link', { name: /^Per WhatsApp schreiben/ })).toHaveAttribute(
+      'href',
+      'https://wa.me/4915214982818',
+    );
     await expect(block.getByTestId('quipu')).toBeVisible();
     await expect(block.getByRole('link', { name: /\+49 1521 4982818/ })).toHaveAttribute(
       'href',

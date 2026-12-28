@@ -2,7 +2,6 @@ import {
   RESTAURANT_INFO,
   openingStatus,
   toRestaurantLocal,
-  weekSchedule,
   weekdayOfDate,
   type PublicOpeningHours,
 } from '@pachamama/shared';
@@ -11,6 +10,8 @@ import { useOpeningHours } from '@/features/opening-hours/api';
 import { useNow } from '@/features/opening-hours/use-now';
 import { formatDayMonth, weekdayNames } from '@/features/opening-hours/weekday-names';
 import { cn } from '@/lib/utils';
+import { OpeningHoursList } from '../opening-hours-list';
+import { PhoneLink } from '../phone-link';
 import { useLang } from '../use-lang';
 import { useReveal } from '../use-reveal';
 import { Quipu } from './quipu';
@@ -46,7 +47,7 @@ function StatusLine({ data, now }: { data: PublicOpeningHours; now: Date }) {
 
 /**
  * Contact block 2: when we cook. The opening hours the staff keep in the panel, as a live status,
- * a plain list and a quipu; phone and email underneath. If the API fails, the fixed text is shown.
+ * the footer's grouped list and a quipu; phone and email underneath. If the API fails, the fixed text is shown.
  */
 export function ContactHours() {
   const { t } = useTranslation();
@@ -54,9 +55,8 @@ export function ContactHours() {
   const now = useNow();
   const { data, isPending, isError } = useOpeningHours();
   const quipuRef = useReveal<HTMLDivElement>();
-  const { phone, email, openingHours } = RESTAURANT_INFO;
+  const { email, openingHours } = RESTAURANT_INFO;
   const today = weekdayOfDate(toRestaurantLocal(now).date);
-  const longNames = weekdayNames(lang, 'long');
   const shortNames = weekdayNames(lang, 'short');
 
   return (
@@ -83,20 +83,12 @@ export function ContactHours() {
             {isError && <p className="mt-6 text-lg">{openingHours[lang]}</p>}
             {isPending && <p className="mt-6 text-papel/80">{t('contact.hoursBlock.loading')}</p>}
             {data && (
-              <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 tabular-nums">
-                {weekSchedule(data.hours).map((day) => (
-                  <div key={day.weekday} className="contents">
-                    <dt className={cn(day.weekday === today && 'font-semibold text-maiz')}>
-                      {longNames[day.weekday]}
-                    </dt>
-                    <dd className={cn(day.weekday === today && 'font-semibold text-maiz')}>
-                      {day.ranges.length === 0
-                        ? t('contact.hoursBlock.rest')
-                        : day.ranges.map((r) => `${r.opens}–${r.closes}`).join(', ')}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <OpeningHoursList
+                hours={data.hours}
+                today={today}
+                className="mt-6 gap-x-6 gap-y-1"
+                testId="contact-hours"
+              />
             )}
           </div>
 
@@ -114,13 +106,11 @@ export function ContactHours() {
         </div>
 
         <div className="mt-14 flex flex-wrap justify-center gap-x-14 gap-y-4 border-t border-papel/20 pt-10">
-          <a
-            href={`tel:${phone.e164}`}
+          <PhoneLink
+            label={t('contact.phone')}
             className="font-display text-2xl underline decoration-maiz decoration-2 underline-offset-8 hover:text-maiz focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maiz sm:text-3xl"
-          >
-            <span className="sr-only">{t('contact.phone')}: </span>
-            {phone.display}
-          </a>
+            iconClassName="size-7"
+          />
           <a
             href={`mailto:${email}`}
             className="max-w-full min-w-0 text-center font-display text-lg [overflow-wrap:anywhere] underline decoration-maiz decoration-2 underline-offset-8 hover:text-maiz focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maiz sm:text-3xl"

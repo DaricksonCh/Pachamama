@@ -107,6 +107,7 @@
   },
   "social": {
     "instagram": "Pachamama on Instagram",
+    "whatsapp": "Message us on WhatsApp",
     "newTab": "(opens in a new tab)"
   },
   "validation": {
@@ -307,7 +308,7 @@
         "p1": "Purpose: when you request a table online, we process your details solely to handle, confirm and carry out the reservation.",
         "p2": "Data: name, email address, phone number, optionally a comment, date and time, number of guests and the language of your request. We also record when the request was received and how it was handled (status, emails sent). Please enter only what is necessary in the comment (for example allergies). We use any health-related information you voluntarily provide there solely to prepare your visit.",
         "p3": "The legal basis is Art. 6(1)(b) GDPR (pre-contractual measures and performance of the reservation). The details (except the comment) are required to process the reservation; without them, a reservation is not possible.",
-        "p4": "Recipients: only the restaurant’s staff see the details, in the administration area. The emails to you (acknowledgement of receipt and reply) are sent via an SMTP provider. Provider: {{smtp}}. A data processing agreement will be concluded with this provider. No third-party widgets or services are embedded.",
+        "p4": "Recipients: only the restaurant’s staff see the details, in the administration area. The emails to you (acknowledgement of receipt and reply) are sent via an SMTP provider. Provider: {{smtp}}. A data processing agreement will be concluded with this provider. If we message you on WhatsApp about your reservation, WhatsApp Ireland Limited (Meta group) receives your phone number and the content of the messages; data may also be transferred to the USA. If you do not want this, let us know, for example in the comment. No third-party widgets or services are embedded.",
         "p5": "Retention period: no later than 90 days after the reservation date, we irreversibly anonymise the name, email address, phone number and comment in the database. Copies in the notification emails in the restaurant’s mailbox and at the email provider are deleted after the retention period defined there: {{mailbox}}.",
         "p6": "Spam protection: we use a hidden form field and a limit on the number of requests per period. No cookies or tracking are used for this; the IP address is only used briefly in memory to apply the limit.",
         "rightsLink": "Your rights (access, erasure, etc.)"
@@ -315,8 +316,8 @@
       "shop": {
         "title": "Shop and ordering over WhatsApp",
         "p1": "When you choose products in the shop, your browser saves the selection in its local storage (localStorage, entry “pachamama.cart”): only the product numbers, the quantities and the time of the last change. The entry is created when you add the first product and is not sent to our server. It is deleted when you empty the selection; after 30 days without changes it is no longer used and is removed on the next visit to the shop. Storing it is strictly necessary for the cart you ask for (§ 25 (2) no. 2 TDDDG), so your consent is not required.",
-        "p2": "With “Order over WhatsApp” you leave our website: WhatsApp opens and receives the text with your selection. The provider in the EU is WhatsApp Ireland Limited, Merrion Road, Dublin 4, Ireland, a company of the Meta group. WhatsApp processes, among other things, your IP address, your phone number and usage data under its own responsibility; data may also be transferred to the USA. WhatsApp’s privacy policy applies. Your order only reaches us once you send the message.",
-        "p3": "We then process your phone number, your profile name and the content of the messages to handle your order (Art. 6(1)(b) GDPR). We delete the chat as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so. If you do not want to use WhatsApp, you can also order by phone, by email or directly at the restaurant."
+        "p2": "With “Order over WhatsApp” you leave our website: WhatsApp opens and receives the text with your selection. The provider in the EU is WhatsApp Ireland Limited, Merrion Road, Dublin 4, Ireland, a company of the Meta group. WhatsApp processes, among other things, your IP address, your phone number and usage data under its own responsibility; data may also be transferred to the USA. WhatsApp’s privacy policy applies. Your order only reaches us once you send the message. The WhatsApp icon next to our phone number also leads to WhatsApp; in that case we pass on no text.",
+        "p3": "We then process your phone number, your profile name and the content of the messages to handle your order or enquiry (Art. 6(1)(b) GDPR). We delete the chat as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so. If you do not want to use WhatsApp, you can also order by phone, by email or directly at the restaurant."
       },
       "rights": {
         "title": "Your rights",
@@ -543,8 +544,7 @@
           "status": "Status",
           "statusActive": "Visible and hidden",
           "provisional": "Provisional only",
-          "withoutImage": "Without photo only",
-          "reset": "Clear filters"
+          "withoutImage": "Without photo only"
         },
         "form": {
           "category": "Category",
@@ -651,16 +651,12 @@
         "week": "7 days"
       },
       "filters": "Filter reservations",
-      "search": "Search",
       "searchHint": "Name, phone or email",
-      "reset": "Clear filters",
       "count_one": "{{count}} reservation",
       "count_other": "{{count}} reservations",
-      "showMore": "Show more",
       "empty": "There are no reservations in this period.",
       "emptyFiltered": "No reservation matches the filters.",
       "statusFilter": "Status",
-      "allStatuses": "All statuses",
       "emailFailed": "Email could not be sent",
       "open": "View",
       "openNamed": "View reservation of {{name}}",
@@ -813,7 +809,8 @@
         "legendBar": "Occupancy of the busiest slot",
         "confirmNamed": "Confirm the reservation of {{name}}",
         "rejectNamed": "Reject the reservation of {{name}}"
-      }
+      },
+      "whatsappNamed": "Message {{name}} on WhatsApp"
     },
     "reservationSettings": {
       "title": "Reservation settings",
@@ -877,7 +874,11 @@
         "reasonEs": "Reason (Spanish, optional)",
         "reasonEn": "Reason (English, optional)",
         "add": "Add closure",
-        "added": "Closure added."
+        "added": "Closure added.",
+        "columns": {
+          "period": "Period",
+          "reason": "Reason"
+        }
       },
       "settings": {
         "title": "Reservation rules",
@@ -1002,6 +1003,22 @@
         "alcohol": "Contains alcohol (the website says: from age 16)",
         "available": "Available (off: sold out)"
       }
+    },
+    "table": {
+      "filters": "Filter the list",
+      "search": "Search",
+      "allStatuses": "All statuses",
+      "reset": "Clear filters",
+      "count_one": "{{count}} result",
+      "count_other": "{{count}} results",
+      "emptyFiltered": "Nothing matches the filters.",
+      "pagesOf": "Pages: {{name}}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}",
+      "showAll": "Show all ({{count}})",
+      "showPages": "Show in pages",
+      "reorderHint": "To change the order, show all entries first."
     }
   }
 }
