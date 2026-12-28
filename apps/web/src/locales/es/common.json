@@ -37,7 +37,6 @@
     "open": "Abrir menú",
     "menu": "Carta",
     "story": "Historia",
-    "events": "Eventos",
     "shop": "Tienda",
     "contact": "Contacto",
     "imprint": "Aviso legal",
@@ -170,7 +169,9 @@
       "reservations": "Reservas",
       "pending_one": "{{count}} pendiente",
       "pending_other": "{{count}} pendientes",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "events": "Eventos",
+      "website": "Página web"
     },
     "menu": {
       "categories": {
@@ -584,6 +585,47 @@
         "saveNamed": "Guardar texto {{kind}} ({{lang}})",
         "saved": "Texto guardado."
       }
+    },
+    "events": {
+      "title": "Eventos",
+      "intro": "El próximo evento visible se muestra en una ventana al abrir la web; todos los que vienen aparecen en Inicio. Al terminar desaparecen solos.",
+      "new": "Nuevo evento",
+      "edit": "Editar evento",
+      "backToList": "Volver a eventos",
+      "notFound": "El evento no existe.",
+      "empty": "Todavía no hay eventos.",
+      "saved": "Evento guardado.",
+      "nowVisible": "«{{name}}» ahora es visible.",
+      "nowHidden": "«{{name}}» ahora está oculto.",
+      "untitled": "Evento del {{date}}",
+      "until": "hasta {{end}}",
+      "ended": "Terminado",
+      "delete": "Borrar",
+      "deleteNamed": "Borrar {{name}}",
+      "deleteTitle": "¿Borrar «{{name}}»?",
+      "deleteDescription": "El evento y su imagen se borrarán para siempre. Para quitarlo solo un tiempo, puedes ocultarlo.",
+      "deleted": "Evento borrado.",
+      "deleteFailed": "No se pudo borrar el evento.",
+      "columns": {
+        "event": "Evento",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "form": {
+        "image": "Imagen",
+        "startDate": "Empieza el día",
+        "startTime": "Hora de inicio",
+        "endDate": "Termina el día",
+        "endTime": "Hora de fin",
+        "textsHint": "El título y la descripción son opcionales. Si la imagen lleva texto, escríbelo también aquí: así llega a quien no puede verla. Si falta un idioma, la web muestra otro.",
+        "titleDe": "Título (alemán)",
+        "titleEs": "Título (español)",
+        "titleEn": "Título (inglés)",
+        "descriptionDe": "Descripción (alemán)",
+        "descriptionEs": "Descripción (español)",
+        "descriptionEn": "Descripción (inglés)",
+        "visible": "Visible en la web"
+      }
     }
   },
   "validation": {
@@ -607,7 +649,9 @@
     "int": "Introduce un número entero.",
     "partyMin": "Indica al menos una persona.",
     "partyMax": "Demasiadas personas para reservar en línea.",
-    "partySizeRange": "Número de personas fuera del rango permitido."
+    "partySizeRange": "Número de personas fuera del rango permitido.",
+    "eventEnd": "El final debe ser posterior al inicio.",
+    "eventPast": "Esa fecha ya ha pasado."
   },
   "common": {
     "close": "Cerrar"

@@ -15,13 +15,7 @@ import { InstagramLink } from './instagram-link';
 import { ReserveButton } from './reserve-button';
 import { useLang } from './use-lang';
 
-const NAV_PAGES = [
-  'menu',
-  'story',
-  'events',
-  'shop',
-  'contact',
-] as const satisfies readonly PublicPage[];
+const NAV_PAGES = ['menu', 'story', 'shop', 'contact'] as const satisfies readonly PublicPage[];
 
 const navLinkClass =
   'inline-flex min-h-11 items-center rounded-sm px-1 underline-offset-8 decoration-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:text-aji-deep aria-[current=page]:underline aria-[current=page]:decoration-aji-deep';

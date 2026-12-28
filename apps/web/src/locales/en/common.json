@@ -37,7 +37,6 @@
     "open": "Open menu",
     "menu": "Menu",
     "story": "Our story",
-    "events": "Events",
     "shop": "Shop",
     "contact": "Contact",
     "imprint": "Legal notice",
@@ -131,7 +130,9 @@
     "int": "Please enter a whole number.",
     "partyMin": "Please enter at least one guest.",
     "partyMax": "Too many guests for an online reservation.",
-    "partySizeRange": "Number of guests outside the allowed range."
+    "partySizeRange": "Number of guests outside the allowed range.",
+    "eventEnd": "The end must be after the start.",
+    "eventPast": "That date has already passed."
   },
   "common": {
     "close": "Close"
@@ -459,7 +460,9 @@
       "reservations": "Reservations",
       "pending_one": "{{count}} pending",
       "pending_other": "{{count}} pending",
-      "settings": "Settings"
+      "settings": "Settings",
+      "events": "Events",
+      "website": "Website"
     },
     "menu": {
       "categories": {
@@ -872,6 +875,47 @@
         "save": "Save text",
         "saveNamed": "Save text {{kind}} ({{lang}})",
         "saved": "Text saved."
+      }
+    },
+    "events": {
+      "title": "Events",
+      "intro": "The next visible event opens in a window when someone enters the website; all coming events are on the home page. They disappear by themselves once they end.",
+      "new": "New event",
+      "edit": "Edit event",
+      "backToList": "Back to events",
+      "notFound": "This event does not exist.",
+      "empty": "No events yet.",
+      "saved": "Event saved.",
+      "nowVisible": "“{{name}}” is now visible.",
+      "nowHidden": "“{{name}}” is now hidden.",
+      "untitled": "Event on {{date}}",
+      "until": "until {{end}}",
+      "ended": "Ended",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteDescription": "The event and its image will be deleted for good. To take it down for a while, hide it instead.",
+      "deleted": "Event deleted.",
+      "deleteFailed": "The event could not be deleted.",
+      "columns": {
+        "event": "Event",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "form": {
+        "image": "Image",
+        "startDate": "Starts on",
+        "startTime": "Start time",
+        "endDate": "Ends on",
+        "endTime": "End time",
+        "textsHint": "Title and description are optional. If the image contains text, write it here too, so it reaches people who cannot see the image. If a language is missing, the website shows another one.",
+        "titleDe": "Title (German)",
+        "titleEs": "Title (Spanish)",
+        "titleEn": "Title (English)",
+        "descriptionDe": "Description (German)",
+        "descriptionEs": "Description (Spanish)",
+        "descriptionEn": "Description (English)",
+        "visible": "Visible on the website"
       }
     }
   }

@@ -2,7 +2,6 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '@/i18n';
-import { HomeEvents } from './home-events';
 import { HomeFamily } from './home-family';
 import { HomeHero } from './home-hero';
 import { HomeRibbon } from './home-ribbon';
@@ -52,15 +51,6 @@ describe('home blocks copied from Figma', () => {
       screen.getByRole('heading', { level: 2, name: 'Jeder bringt etwas mit.' }),
     ).toBeVisible();
     expect(screen.getByText(/NAMEN · ROLLEN · BEITRÄGE/)).toBeVisible();
-  });
-
-  it('events: link to the events page in each language', async () => {
-    const { unmount } = renderAt(<HomeEvents />);
-    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/de/events');
-    unmount();
-    await i18n.changeLanguage('es');
-    renderAt(<HomeEvents />, '/es');
-    expect(screen.getByRole('link', { name: 'Eventos' })).toHaveAttribute('href', '/es/eventos');
   });
 
   it('shop: three preview products linking to the shop page', async () => {

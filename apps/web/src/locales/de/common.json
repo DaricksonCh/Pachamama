@@ -37,7 +37,6 @@
     "open": "Menü öffnen",
     "menu": "Speisekarte",
     "story": "Geschichte",
-    "events": "Events",
     "shop": "Shop",
     "contact": "Kontakt",
     "imprint": "Impressum",
@@ -170,7 +169,9 @@
       "reservations": "Reservierungen",
       "pending_one": "{{count}} offen",
       "pending_other": "{{count}} offen",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "events": "Events",
+      "website": "Website"
     },
     "menu": {
       "categories": {
@@ -584,6 +585,47 @@
         "saveNamed": "Text {{kind}} ({{lang}}) speichern",
         "saved": "Text gespeichert."
       }
+    },
+    "events": {
+      "title": "Events",
+      "intro": "Das nächste sichtbare Event erscheint als Fenster beim Öffnen der Website; alle kommenden stehen auf der Startseite. Nach dem Ende verschwinden sie von selbst.",
+      "new": "Neues Event",
+      "edit": "Event bearbeiten",
+      "backToList": "Zurück zu den Events",
+      "notFound": "Dieses Event gibt es nicht.",
+      "empty": "Noch keine Events.",
+      "saved": "Event gespeichert.",
+      "nowVisible": "„{{name}}“ ist jetzt sichtbar.",
+      "nowHidden": "„{{name}}“ ist jetzt versteckt.",
+      "untitled": "Event am {{date}}",
+      "until": "bis {{end}}",
+      "ended": "Beendet",
+      "delete": "Löschen",
+      "deleteNamed": "{{name}} löschen",
+      "deleteTitle": "„{{name}}“ löschen?",
+      "deleteDescription": "Das Event und sein Bild werden endgültig gelöscht. Zum vorübergehenden Entfernen kannst du es verstecken.",
+      "deleted": "Event gelöscht.",
+      "deleteFailed": "Das Event konnte nicht gelöscht werden.",
+      "columns": {
+        "event": "Event",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "form": {
+        "image": "Bild",
+        "startDate": "Beginnt am",
+        "startTime": "Beginn (Uhrzeit)",
+        "endDate": "Endet am",
+        "endTime": "Ende (Uhrzeit)",
+        "textsHint": "Titel und Beschreibung sind optional. Steht Text auf dem Bild, schreibe ihn auch hier: So erreicht er Menschen, die das Bild nicht sehen. Fehlt eine Sprache, zeigt die Website eine andere.",
+        "titleDe": "Titel (Deutsch)",
+        "titleEs": "Titel (Spanisch)",
+        "titleEn": "Titel (Englisch)",
+        "descriptionDe": "Beschreibung (Deutsch)",
+        "descriptionEs": "Beschreibung (Spanisch)",
+        "descriptionEn": "Beschreibung (Englisch)",
+        "visible": "Auf der Website sichtbar"
+      }
     }
   },
   "validation": {
@@ -607,7 +649,9 @@
     "int": "Bitte eine ganze Zahl eingeben.",
     "partyMin": "Bitte mindestens eine Person angeben.",
     "partyMax": "Zu viele Personen für eine Online-Reservierung.",
-    "partySizeRange": "Personenzahl außerhalb des erlaubten Bereichs."
+    "partySizeRange": "Personenzahl außerhalb des erlaubten Bereichs.",
+    "eventEnd": "Das Ende muss nach dem Beginn liegen.",
+    "eventPast": "Dieses Datum ist schon vorbei."
   },
   "common": {
     "close": "Schließen"

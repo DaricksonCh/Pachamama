@@ -3,14 +3,6 @@
     "lazy": {
       "loading": "Cargando la página…"
     },
-    "events": {
-      "title": "Eventos",
-      "description": "Eventos en Pachamama, Bremen: pronto anunciaremos nuevas fechas.",
-      "eyebrow": "CELEBRAR JUNTOS",
-      "lead": "Aquí irán nuestros eventos.",
-      "soonTitle": "Pronto anunciaremos nuevas fechas.",
-      "soonText": "Estamos preparando el programa. Mientras tanto, te esperamos en el restaurante."
-    },
     "shop": {
       "title": "Tienda",
       "description": "La tienda de Pachamama en Bremen: los productos llegan pronto.",

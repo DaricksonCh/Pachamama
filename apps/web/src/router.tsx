@@ -13,6 +13,8 @@ import { PublicPageRoute } from '@/pages/public-page-route';
 const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, key: K) =>
   lazy(() => load().then((m) => ({ default: m[key] })));
 const AdminLayout = named(() => import('@/layouts/admin-layout'), 'AdminLayout');
+const EventFormPage = named(() => import('@/pages/admin/events/event-form-page'), 'EventFormPage');
+const EventsPage = named(() => import('@/pages/admin/events/events-page'), 'EventsPage');
 const LoginPage = named(() => import('@/pages/admin/login-page'), 'LoginPage');
 const DashboardPage = named(() => import('@/pages/admin/dashboard-page'), 'DashboardPage');
 const CategoriesPage = named(() => import('@/pages/admin/menu/categories-page'), 'CategoriesPage');
@@ -54,6 +56,9 @@ const pageRoutes: RouteObject[] = [
       { path: 'menu/dishes', element: withSuspense(<DishesPage />) },
       { path: 'menu/dishes/new', element: withSuspense(<DishFormPage />) },
       { path: 'menu/dishes/:id', element: withSuspense(<DishFormPage />) },
+      { path: 'events', element: withSuspense(<EventsPage />) },
+      { path: 'events/new', element: withSuspense(<EventFormPage />) },
+      { path: 'events/:id', element: withSuspense(<EventFormPage />) },
       { path: 'reservations', element: withSuspense(<ReservationsPage />) },
       // Antes de `:id`, para que "settings" no se tome como un id.
       { path: 'reservations/settings', element: withSuspense(<ReservationSettingsPage />) },

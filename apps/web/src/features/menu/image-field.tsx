@@ -37,11 +37,14 @@ function useFilePreview(file: File | null) {
 }
 
 /**
- * Foto del plato: elegir/cambiar/quitar con vista previa. Los textos alternativos llegan como
+ * Foto de un plato o evento: elegir/cambiar/quitar con vista previa. Los textos alternativos llegan como
  * `children` (solo se muestran mientras hay foto). `currentUrl`: foto guardada (si la hay).
+ * Sin `onRemove` la foto es obligatoria: se puede cambiar, pero no quitar.
  */
 export function ImageField({
   id,
+  legend,
+  uncropped = false,
   currentUrl,
   file,
   removed,
@@ -53,6 +56,10 @@ export function ImageField({
   children,
 }: {
   id: string;
+  /** Por defecto, "Foto". */
+  legend?: string;
+  /** Muestra la imagen entera (carteles) en vez de recortada a 4:3. */
+  uncropped?: boolean;
   currentUrl: string | null;
   file: File | null;
   removed: boolean;
@@ -61,8 +68,8 @@ export function ImageField({
   error?: string;
   /** Devuelve si el archivo se acepta (si no, el formulario ya muestra el error). */
   onSelect: (file: File) => boolean;
-  onRemove: () => void;
-  onKeep: () => void;
+  onRemove?: () => void;
+  onKeep?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -73,13 +80,16 @@ export function ImageField({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium">{t('admin.menu.dishes.form.photo')}</legend>
+      <legend className="text-sm font-medium">{legend ?? t('admin.menu.dishes.form.photo')}</legend>
       <div className="flex flex-wrap items-start gap-4">
         {preview ? (
           <img
             src={preview}
             alt={t('admin.menu.dishes.form.preview')}
-            className="aspect-[4/3] w-40 rounded-md border object-cover"
+            className={cn(
+              'w-40 rounded-md border',
+              uncropped ? 'max-h-60 object-contain' : 'aspect-[4/3] object-cover',
+            )}
           />
         ) : (
           <div className="flex aspect-[4/3] w-40 flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm text-muted-foreground">
@@ -117,7 +127,7 @@ export function ImageField({
                     : 'admin.menu.dishes.form.choosePhoto',
                 )}
               </label>
-              {preview ? (
+              {preview && onRemove ? (
                 <Button
                   type="button"
                   variant="outline"

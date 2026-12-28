@@ -5,7 +5,6 @@ import { PageSkeleton } from '@/components/public/page-skeleton';
 
 // Each page is its own chunk (ADR 0018): a visitor only downloads the page they open.
 const ContactPage = lazy(() => import('./contact-page').then((m) => ({ default: m.ContactPage })));
-const EventsPage = lazy(() => import('./events-page').then((m) => ({ default: m.EventsPage })));
 const ImprintPage = lazy(() => import('./imprint-page').then((m) => ({ default: m.ImprintPage })));
 const MenuPage = lazy(() => import('./menu-page').then((m) => ({ default: m.MenuPage })));
 const PrivacyPage = lazy(() => import('./privacy-page').then((m) => ({ default: m.PrivacyPage })));
@@ -23,7 +22,6 @@ const PAGES: Partial<Record<PublicPage, ComponentType>> = {
   imprint: ImprintPage,
   privacy: PrivacyPage,
   reservations: ReservationsPage,
-  events: EventsPage,
   shop: ShopPage,
 };
 

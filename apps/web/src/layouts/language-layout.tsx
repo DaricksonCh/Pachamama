@@ -2,6 +2,7 @@ import { DEFAULT_LANGUAGE, isSupportedLanguage } from '@pachamama/shared';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useParams } from 'react-router';
+import { EventModal } from '@/components/public/events/event-modal';
 import { SiteFooter } from '@/components/public/site-footer';
 import { SiteHeader } from '@/components/public/site-header';
 
@@ -31,6 +32,7 @@ export function LanguageLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <EventModal />
     </div>
   );
 }
