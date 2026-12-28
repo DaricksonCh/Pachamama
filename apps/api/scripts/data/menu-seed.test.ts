@@ -5,7 +5,7 @@ import { categoryInputSchema, dishInputSchema } from '@pachamama/shared';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../../src/db/database';
-import { createDiskImageStorage } from '../../src/modules/menu/images/image-storage';
+import { createDiskImageStorage } from '../../src/lib/images/image-storage';
 import { createMenuEvents } from '../../src/modules/menu/menu-events';
 import { createMenuRepository } from '../../src/modules/menu/menu.repository';
 import { createMenuService } from '../../src/modules/menu/menu.service';
@@ -20,7 +20,7 @@ function makeService() {
   return createMenuService(
     createMenuRepository(db),
     createMenuEvents(),
-    createDiskImageStorage(uploads),
+    createDiskImageStorage(uploads, 'dishes'),
   );
 }
 

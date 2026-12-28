@@ -1,0 +1,145 @@
+import { randomUUID } from 'node:crypto';
+import type { AdminEvent, EventInput, EventUpdate, PublicEvent } from '@pachamama/shared';
+import sharp from 'sharp';
+import { AppError } from '../../lib/app-error';
+import { processImage } from '../../lib/images/image-processor';
+import type { ImageStorage } from '../../lib/images/image-storage';
+import { logger } from '../../lib/logger';
+import type { EventChanges, EventRow, EventsRepository } from './events.repository';
+
+function toPublicEvent(row: EventRow): PublicEvent {
+  const url = (width: number) => `/uploads/events/${row.imageKey}-${width}.webp`;
+  return {
+    id: row.id,
+    titleDe: row.titleDe,
+    titleEs: row.titleEs,
+    titleEn: row.titleEn,
+    descriptionDe: row.descriptionDe,
+    descriptionEs: row.descriptionEs,
+    descriptionEn: row.descriptionEn,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    image: {
+      url: { w400: url(400), w800: url(800), w1600: url(1600) },
+      width: row.imageWidth,
+      height: row.imageHeight,
+    },
+  };
+}
+
+function toAdminEvent(row: EventRow): AdminEvent {
+  return {
+    ...toPublicEvent(row),
+    status: row.status,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export function createEventsService(repo: EventsRepository, storage: ImageStorage) {
+  async function requireEvent(id: number) {
+    const row = await repo.get(id);
+    if (!row) throw new AppError(404, 'NOT_FOUND', 'Event not found');
+    return row;
+  }
+
+  /** Borrado de archivos best-effort: un fallo aquí solo deja un archivo huérfano. */
+  async function removeQuietly(key: string) {
+    try {
+      await storage.remove(key);
+    } catch (err) {
+      logger.warn({ err, key }, 'Could not remove event image files');
+    }
+  }
+
+  /** Guarda la imagen y después ejecuta `write`; si la BD falla, no deja archivos huérfanos. */
+  async function withStoredImage<T>(
+    buffer: Buffer,
+    write: (image: { imageKey: string; imageWidth: number; imageHeight: number }) => Promise<T>,
+  ): Promise<T> {
+    const variants = await processImage(buffer);
+    const largest = variants.at(-1);
+    if (!largest) throw new Error('No image variants generated');
+    const { width, height } = await sharp(largest.data).metadata();
+    const imageKey = randomUUID();
+    await storage.save(imageKey, variants);
+    try {
+      return await write({ imageKey, imageWidth: width, imageHeight: height });
+    } catch (err) {
+      await removeQuietly(imageKey);
+      throw err;
+    }
+  }
+
+  return {
+    async listPublic(): Promise<PublicEvent[]> {
+      return (await repo.listPublic(new Date())).map(toPublicEvent);
+    },
+
+    async list(): Promise<AdminEvent[]> {
+      return (await repo.list()).map(toAdminEvent);
+    },
+
+    async get(id: number): Promise<AdminEvent> {
+      return toAdminEvent(await requireEvent(id));
+    },
+
+    async create(input: EventInput, image: Buffer): Promise<AdminEvent> {
+      if (Date.parse(input.endsAt) <= Date.now()) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Event already ended', {
+          endsAt: ['validation.eventPast'],
+        });
+      }
+      const id = await withStoredImage(image, (stored) =>
+        repo.insert({
+          titleDe: input.titleDe ?? null,
+          titleEs: input.titleEs ?? null,
+          titleEn: input.titleEn ?? null,
+          descriptionDe: input.descriptionDe ?? null,
+          descriptionEs: input.descriptionEs ?? null,
+          descriptionEn: input.descriptionEn ?? null,
+          startsAt: new Date(input.startsAt),
+          endsAt: new Date(input.endsAt),
+          status: input.status,
+          ...stored,
+        }),
+      );
+      return toAdminEvent(await requireEvent(id));
+    },
+
+    async update(id: number, patch: EventUpdate): Promise<AdminEvent> {
+      const current = await requireEvent(id);
+      const { startsAt, endsAt, ...rest } = patch;
+      const start = startsAt ? new Date(startsAt) : current.startsAt;
+      const end = endsAt ? new Date(endsAt) : current.endsAt;
+      // El schema solo compara las fechas que llegan: con una sola hay que mirar la guardada.
+      if (end <= start) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Event must end after it starts', {
+          endsAt: ['validation.eventEnd'],
+        });
+      }
+      const changes: EventChanges = Object.fromEntries(
+        Object.entries(rest).filter(([, value]) => value !== undefined),
+      );
+      if (startsAt) changes.startsAt = start;
+      if (endsAt) changes.endsAt = end;
+      await repo.update(id, changes);
+      return toAdminEvent(await requireEvent(id));
+    },
+
+    async replaceImage(id: number, image: Buffer): Promise<AdminEvent> {
+      const current = await requireEvent(id);
+      await withStoredImage(image, (stored) => repo.update(id, stored));
+      await removeQuietly(current.imageKey);
+      return toAdminEvent(await requireEvent(id));
+    },
+
+    async remove(id: number): Promise<void> {
+      const current = await requireEvent(id);
+      await repo.remove(id);
+      await removeQuietly(current.imageKey);
+    },
+  };
+}
+
+export type EventsService = ReturnType<typeof createEventsService>;

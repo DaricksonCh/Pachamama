@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { env } from '../src/config/env';
 import { db } from '../src/db/database';
-import { createDiskImageStorage } from '../src/modules/menu/images/image-storage';
+import { createDiskImageStorage } from '../src/lib/images/image-storage';
 import { createMenuEvents } from '../src/modules/menu/menu-events';
 import { createMenuRepository } from '../src/modules/menu/menu.repository';
 import { createMenuService, type MenuService } from '../src/modules/menu/menu.service';
@@ -55,7 +55,7 @@ try {
   const service = createMenuService(
     createMenuRepository(db),
     createMenuEvents(),
-    createDiskImageStorage(env.UPLOADS_DIR),
+    createDiskImageStorage(env.UPLOADS_DIR, 'dishes'),
   );
   if (values['fill-en']) {
     const { updated, unmatched } = await fillEnglishMenu(service, { warn });

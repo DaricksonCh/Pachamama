@@ -8,6 +8,7 @@ const AUTH_AND_MENU_TABLES = [
   'accounts',
   'closures',
   'dishes',
+  'events',
   'menu_categories',
   'opening_hours',
   'reservation_events',
@@ -187,6 +188,8 @@ describe('migraciones', () => {
       })
       .execute();
     try {
+      // Primero se deshace la de eventos (posterior) y después la del inglés.
+      await migrateDownOne(db);
       await migrateDownOne(db);
       const { rows } = await sql<{ lang: string }>`
         SELECT lang FROM reservations WHERE public_id = ${publicId}`.execute(db);
@@ -201,6 +204,19 @@ describe('migraciones', () => {
       await migrateToLatest(db);
       await db.deleteFrom('reservations').where('publicId', '=', publicId).execute();
     }
+  });
+
+  it('eventos: imagen y fechas obligatorias, textos opcionales', async () => {
+    const e = await columns('events');
+    for (const name of ['image_key', 'image_width', 'image_height', 'starts_at', 'ends_at']) {
+      expect(e[name]?.nullable).toBe('NO');
+    }
+    for (const lang of ['de', 'es', 'en']) {
+      expect(e[`title_${lang}`]?.nullable).toBe('YES');
+      expect(e[`description_${lang}`]?.nullable).toBe('YES');
+    }
+    expect(e.starts_at?.type).toBe('datetime(3)');
+    expect(e.status?.type).toBe("enum('visible','hidden')");
   });
 
   it('reservas: estados y tipos de columna', async () => {

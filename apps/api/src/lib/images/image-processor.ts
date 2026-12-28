@@ -1,5 +1,5 @@
 import sharp, { type Metadata } from 'sharp';
-import { AppError } from '../../../lib/app-error';
+import { AppError } from '../app-error';
 
 export const IMAGE_WIDTHS = [400, 800, 1600] as const;
 /** Tope de píxeles de entrada (anti "decompression bomb"): 40 MP. */
@@ -18,7 +18,7 @@ const isPixelLimit = (err: unknown) => err instanceof Error && /pixel limit/i.te
  * - `rotate()` aplica la orientación EXIF y, al no usar `withMetadata`, el resultado no conserva EXIF/GPS.
  * - Los anchos se generan de uno en uno para no multiplicar la memoria de la decodificación.
  */
-export async function processDishImage(input: Buffer): Promise<{ width: number; data: Buffer }[]> {
+export async function processImage(input: Buffer): Promise<{ width: number; data: Buffer }[]> {
   const options = { limitInputPixels: MAX_INPUT_PIXELS };
   let meta: Metadata;
   try {

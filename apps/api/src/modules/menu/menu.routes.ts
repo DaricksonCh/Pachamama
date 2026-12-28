@@ -4,8 +4,8 @@ import { db } from '../../db/database';
 import { imageUploadLimiter } from '../../middlewares/rate-limit';
 import { requireAuth, requireRole } from '../../middlewares/require-auth';
 import { createMenuController } from './menu.controller';
-import { createDiskImageStorage } from './images/image-storage';
-import { imageUpload } from './images/upload';
+import { createDiskImageStorage } from '../../lib/images/image-storage';
+import { imageUpload } from '../../lib/images/upload';
 import { menuEvents } from './menu-events';
 import { createMenuRepository } from './menu.repository';
 import { createMenuService } from './menu.service';
@@ -13,7 +13,7 @@ import { createMenuService } from './menu.service';
 export const menuService = createMenuService(
   createMenuRepository(db),
   menuEvents,
-  createDiskImageStorage(env.UPLOADS_DIR),
+  createDiskImageStorage(env.UPLOADS_DIR, 'dishes'),
 );
 const c = createMenuController(menuService);
 
@@ -42,7 +42,7 @@ adminMenuRouter.put(
   '/dishes/:id/image',
   imageUploadLimiter(env.RATE_LIMIT_IMAGE_PER_10MIN),
   adminOnly,
-  imageUpload,
+  imageUpload(),
   c.setDishImage,
 );
 adminMenuRouter.delete('/dishes/:id/image', adminOnly, c.removeDishImage);

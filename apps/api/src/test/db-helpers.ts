@@ -24,6 +24,12 @@ export async function resetMenuTables() {
   await db.deleteFrom('menuCategories').execute();
 }
 
+/** Vacía los eventos. Solo BD de tests. */
+export async function resetEventTables() {
+  await assertConnectedToTestDatabase();
+  await db.deleteFrom('events').execute();
+}
+
 /** Vacía reservas e historial (no las tablas de configuración sembradas). Solo BD de tests. */
 export async function resetReservationTables() {
   await assertConnectedToTestDatabase();

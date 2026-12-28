@@ -11,8 +11,13 @@ const { auth } = await import('../src/auth/auth');
 const { createStaffUser } = await import('../src/auth/create-staff-user');
 const { db } = await import('../src/db/database');
 const { migrateToLatest } = await import('../src/db/migrator');
-const { resetAuthTables, resetMenuTables, resetReservationConfig, resetReservationTables } =
-  await import('../src/test/db-helpers');
+const {
+  resetAuthTables,
+  resetEventTables,
+  resetMenuTables,
+  resetReservationConfig,
+  resetReservationTables,
+} = await import('../src/test/db-helpers');
 
 const users = [
   { prefix: 'E2E_ADMIN', role: 'admin' as const },
@@ -23,6 +28,7 @@ try {
   await migrateToLatest(db);
   await resetAuthTables();
   await resetMenuTables();
+  await resetEventTables();
   await resetReservationTables();
   await resetReservationConfig();
   for (const { prefix, role } of users) {
