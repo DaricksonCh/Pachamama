@@ -2,7 +2,7 @@
 
 Datos que **faltan o son provisionales**. Aquí se van anotando a medida que aparecen; cuando el restaurante confirme un dato, se cambia en la web (o en el panel `/admin`) y se marca como hecho.
 
-Regla: **no se publica** la web con datos marcados como provisionales sin que el usuario lo apruebe. `npm run check:publish` lo comprueba (datos del restaurante y legales, teléfono/email de relleno, lorem ipsum, platos provisionales visibles y fotos que faltan en disco) y debe estar en verde antes de publicar (M4).
+Regla: **no se publica** la web con datos marcados como provisionales sin que el usuario lo apruebe. `npm run check:publish` lo comprueba (datos del restaurante y legales, teléfono/email de relleno, lorem ipsum, platos y productos de la tienda provisionales visibles y fotos que faltan en disco) y debe estar en verde antes de publicar (M4).
 
 Leyenda: ⏳ pendiente · ✅ confirmado
 
@@ -124,9 +124,23 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 
 - Cabecera estrecha en ventanas de unos 1024 px (visto el 2026-12-28): el nombre se sale de su recuadro, toca «Speisekarte» y aparece desplazamiento horizontal. Subir el punto de corte del menú o reducir los espacios.
 - Fotos provisionales de platos y productos en la Inicio: sustituir por las reales.
-- Precios de la tienda (bloque de Inicio y página Shop): provisionales.
 - Nombres de la familia en la Inicio: confirmar con el restaurante.
 - Separación comida/bebida en la carta: hoy por palabras clave; lo robusto sería una columna `kind` en la BD.
+
+## Tienda (ADR 0022) — antes de publicar
+
+- **Productos, precios, cantidades y alérgenos:** los 9 son de muestra e inventados (`npm run db:seed:shop`), marcados como provisionales. Sustituirlos en `/admin/shop`; `check:publish` falla hasta entonces.
+- **Fotos:** son de stock (`docs/creditos-fotos.md`), no del producto real. Cambiarlas por las propias.
+- **Alimentos envasados (LMIV):** en venta a distancia hay que dar antes del pedido ingredientes, alérgenos, cantidad neta y operador responsable; en el vino, también grado alcohólico y origen. Decidir con el restaurante qué se vende y añadir lo que falte (hoy cabe en la descripción).
+- **IVA:** la web dice «Precios con IVA incluido»; si el restaurante es Kleinunternehmer (§ 19 UStG), cambiar `shop.prices`.
+- **Alérgenos sin marcar:** la web no distingue «no contiene» de «sin rellenar»; repasar cada producto antes de publicar.
+- **Destilados:** si se venden, conviene una edad mínima por producto (16 o 18) en vez del aviso general.
+- **Desistimiento (§§ 312c, 312g, 355 BGB; Art. 246a EGBGB):** si el pedido se cierra por WhatsApp puede ser un contrato a distancia con 14 días para desistir. El abogado debe decidir entre dar esa información o dejar el mensaje como reserva sin compromiso y cerrar la compra en el local; también si aplica el botón de desistimiento (§ 356a BGB).
+- **Envases:** confirmar si alguna botella lleva Pfand (hay que mostrarlo aparte del precio, § 7 PAngV) y el registro LUCID (VerpackG).
+- **Accesibilidad (BFSG):** confirmar que el restaurante es microempresa; si no, falta la declaración de accesibilidad.
+- **WhatsApp Business:** confirmar que +49 1521 4982818 lo usa, aceptar su contrato de encargo (DPA) y fijar cuándo se borran los chats.
+- **Privacidad:** el apartado «Shop und Bestellung per WhatsApp» es un borrador; falta la revisión legal, como en el resto de la página.
+- **Permisos de venta:** confirmar con el restaurante que puede vender vino y productos envasados para llevar.
 
 ## Publicación (M4): hosting y correo (propuesto el 2026-12-10)
 
@@ -147,3 +161,4 @@ Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
 - Falta un test de `--fill-en` con fotos (rellenar el texto alternativo inglés y no pisar uno ya escrito).
 - `migrations.test.ts` deshace siempre la última migración: con la siguiente dejará de probar la vuelta atrás de la de inglés.
 - Entre 1024 y 1279 px Instagram solo está en el pie, para que la cabecera quepa en una línea.
+- A 320 px de ancho el pie de página se sale unos 4 px (WCAG 1.4.10, en toda la web).

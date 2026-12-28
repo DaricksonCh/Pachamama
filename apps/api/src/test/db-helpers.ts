@@ -30,6 +30,13 @@ export async function resetEventTables() {
   await db.deleteFrom('events').execute();
 }
 
+/** Vacía la tienda (productos primero por la FK RESTRICT). Solo BD de tests. */
+export async function resetShopTables() {
+  await assertConnectedToTestDatabase();
+  await db.deleteFrom('shopProducts').execute();
+  await db.deleteFrom('shopCategories').execute();
+}
+
 /** Vacía reservas e historial (no las tablas de configuración sembradas). Solo BD de tests. */
 export async function resetReservationTables() {
   await assertConnectedToTestDatabase();

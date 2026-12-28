@@ -7,4 +7,5 @@ export * from './menu/allergens';
 export * from './menu/menu.schema';
 export * from './restaurant/restaurant-info';
 export * from './site/public-routes';
+export * from './shop/shop.schema';
 export * from './reservations';

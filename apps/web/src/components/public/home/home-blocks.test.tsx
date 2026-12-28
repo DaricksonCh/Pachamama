@@ -1,11 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '@/i18n';
 import { HomeFamily } from './home-family';
 import { HomeHero } from './home-hero';
 import { HomeRibbon } from './home-ribbon';
-import { HomeShop } from './home-shop';
 
 function renderAt(ui: React.ReactElement, path = '/de') {
   return render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
@@ -51,24 +50,5 @@ describe('home blocks copied from Figma', () => {
       screen.getByRole('heading', { level: 2, name: 'Jeder bringt etwas mit.' }),
     ).toBeVisible();
     expect(screen.getByText(/NAMEN · ROLLEN · BEITRÄGE/)).toBeVisible();
-  });
-
-  it('shop: three preview products linking to the shop page', async () => {
-    renderAt(<HomeShop />);
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Unser Wein',
-      'Casino lúcuma',
-      'Tres leches',
-    ]);
-    const first = screen.getByTestId('shop-product-wine');
-    expect(within(first).getByRole('link', { name: 'Details' })).toHaveAttribute(
-      'href',
-      '/de/shop',
-    );
-    expect(within(first).getByText('Preis folgt')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Zum Shop' })).toHaveAttribute('href', '/de/shop');
-    for (const img of document.querySelectorAll('img')) {
-      expect(img).toHaveAttribute('loading', 'lazy');
-    }
   });
 });

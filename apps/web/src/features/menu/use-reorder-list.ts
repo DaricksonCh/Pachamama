@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { useReorder } from './api';
 
 /**
  * Subir/bajar un elemento de una lista ordenada: envía el orden nuevo, anuncia la posición
@@ -9,13 +8,14 @@ import { useReorder } from './api';
  * Si la API rechaza el orden (lista desfasada), avisa y llama a `onStale` para recargar.
  */
 export function useReorderList<T extends { id: number }>(
-  kind: 'categories' | 'dishes',
+  reorder: { mutateAsync: (ids: number[]) => Promise<unknown>; isPending: boolean },
   items: readonly T[] | undefined,
   nameOf: (item: T) => string,
   onStale: () => void,
+  /** El mismo `scope` que sus `ReorderButtons`. */
+  scope = 'item',
 ) {
   const { t } = useTranslation();
-  const reorder = useReorder(kind);
   const [announcement, setAnnouncement] = useState('');
   // El foco se restaura tras pintar la lista nueva: `moves` fuerza ese efecto en cada reordenado.
   const pendingFocus = useRef<{ id: number; direction: 'up' | 'down' } | null>(null);
@@ -57,11 +57,11 @@ export function useReorderList<T extends { id: number }>(
     pendingFocus.current = null;
     const find = (direction: string) =>
       document.querySelector<HTMLButtonElement>(
-        `[data-reorder="${target.id}-${direction}"]:not(:disabled)`,
+        `[data-reorder="${scope}-${target.id}-${direction}"]:not(:disabled)`,
       );
     const opposite = target.direction === 'up' ? 'down' : 'up';
     (find(target.direction) ?? find(opposite))?.focus();
-  }, [moves, reorder.isPending, items]);
+  }, [moves, reorder.isPending, items, scope]);
 
   return { move, announcement, isPending: reorder.isPending };
 }

@@ -171,7 +171,8 @@
       "pending_other": "{{count}} pendientes",
       "settings": "Ajustes",
       "events": "Eventos",
-      "website": "Página web"
+      "website": "Página web",
+      "shop": "Tienda"
     },
     "menu": {
       "categories": {
@@ -624,6 +625,39 @@
         "descriptionEn": "Descripción (inglés)",
         "visible": "Visible en la web"
       }
+    },
+    "shop": {
+      "title": "Tienda",
+      "intro": "Los productos que se pueden pedir por WhatsApp desde la web. «Agotado» los deja a la vista sin poder añadirlos; «Ocultar» los quita de la web.",
+      "newProduct": "Nuevo producto",
+      "editProduct": "Editar producto",
+      "addProduct": "Añadir producto",
+      "addProductTo": "Añadir producto a {{name}}",
+      "backToList": "Volver a la tienda",
+      "notFound": "El producto no existe.",
+      "empty": "Todavía no hay categorías. Crea la primera para añadir productos.",
+      "emptyCategory": "Sin productos: esta categoría no sale en la web.",
+      "productSaved": "Producto guardado.",
+      "savedWithoutImage": "Producto guardado, pero la foto no se pudo cambiar. Edítalo para volver a intentarlo.",
+      "soldOut": "Agotado",
+      "available": "Disponible",
+      "markSoldOutNamed": "Marcar {{name}} como agotado",
+      "markAvailableNamed": "Marcar {{name}} como disponible",
+      "nowSoldOut": "«{{name}}» está agotado.",
+      "nowAvailable": "«{{name}}» vuelve a estar disponible.",
+      "deleted": "«{{name}}» se ha borrado.",
+      "deleteFailed": "No se pudo borrar.",
+      "deleteCategoryText": "La categoría se borrará para siempre.",
+      "deleteProductText": "El producto y su foto se borrarán para siempre. Para quitarlo solo un tiempo, puedes ocultarlo.",
+      "form": {
+        "visible": "Visible en la tienda",
+        "content": "Contenido",
+        "contentHint": "Opcional, p. ej. 750 ml. Con peso o volumen, la web calcula el precio por kilo o litro.",
+        "unit": "Unidad",
+        "pieces": "unidades",
+        "alcohol": "Contiene alcohol (la web avisa: a partir de 16 años)",
+        "available": "Disponible (apagado: agotado)"
+      }
     }
   },
   "validation": {
@@ -649,7 +683,8 @@
     "partyMax": "Demasiadas personas para reservar en línea.",
     "partySizeRange": "Número de personas fuera del rango permitido.",
     "eventEnd": "El final no puede ser anterior al inicio.",
-    "eventPast": "Esa fecha ya ha pasado."
+    "eventPast": "Esa fecha ya ha pasado.",
+    "content": "Introduce una cantidad válida, p. ej. 750 o 0,75."
   },
   "common": {
     "close": "Cerrar"
@@ -789,7 +824,7 @@
       "overview": {
         "title": "Resumen",
         "p1": "Esta web informa sobre el restaurante: carta, horario, historia y datos de contacto. Tratamos la menor cantidad posible de datos personales.",
-        "p2": "Para reservar mesa hay un formulario (ver más abajo). No hay cuentas de cliente."
+        "p2": "Para reservar mesa hay un formulario, y en la tienda puede elegir productos y pedirlos por WhatsApp (ver más abajo). No hay cuentas de cliente."
       },
       "controller": {
         "title": "Responsable del tratamiento",
@@ -827,6 +862,12 @@
         "p5": "Plazo de conservación: como máximo 90 días después de la fecha de la reserva anonimizamos de forma irreversible en la base de datos el nombre, el correo, el teléfono y el comentario. Las copias en los correos de aviso del buzón del restaurante y en el proveedor de correo se eliminan según el plazo de conservación del buzón: {{mailbox}}.",
         "p6": "Protección contra spam: usamos un campo de formulario oculto y un límite de solicitudes por período. No se usan cookies ni seguimiento; la dirección IP solo se usa brevemente en la memoria para aplicar el límite.",
         "rightsLink": "Sus derechos (acceso, supresión, etc.)"
+      },
+      "shop": {
+        "title": "Tienda y pedido por WhatsApp",
+        "p1": "Cuando elige productos en la tienda, su navegador guarda la selección en su almacenamiento local (localStorage, entrada «pachamama.cart»): solo los números de los productos, las cantidades y el momento del último cambio. La entrada se crea al añadir el primer producto y no se envía a nuestro servidor. Se borra cuando vacía la selección y, tras 30 días sin cambios, deja de usarse y se elimina en la siguiente visita a la tienda. Guardarla es imprescindible para el carrito que usted solicita (§ 25 apdo. 2 n.º 2 TDDDG), por lo que no hace falta su consentimiento.",
+        "p2": "Con «Pedir por WhatsApp» sale de nuestra web: se abre WhatsApp y se le entrega el texto con su selección. El proveedor en la UE es WhatsApp Ireland Limited, Merrion Road, Dublín 4, Irlanda, una empresa del grupo Meta. WhatsApp trata bajo su propia responsabilidad, entre otros, su dirección IP, su número de teléfono y datos de uso; también puede transmitir datos a EE. UU. Se aplica la política de privacidad de WhatsApp. Su pedido solo nos llega cuando envía el mensaje.",
+        "p3": "Entonces tratamos su número de teléfono, su nombre de perfil y el contenido de los mensajes para atender el pedido (art. 6, apdo. 1, letra b RGPD). Borramos el chat cuando ya no es necesario para ello y no lo impide ninguna obligación legal de conservación. Si no quiere usar WhatsApp, también puede pedir por teléfono, por correo electrónico o directamente en el restaurante."
       },
       "rights": {
         "title": "Sus derechos",

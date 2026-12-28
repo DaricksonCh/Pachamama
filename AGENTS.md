@@ -8,7 +8,7 @@ Web del restaurante **Pachamama** (comida peruana, Bremen). Contenido público (
 
 1. **Reservas** de mesa.
 2. **Pedidos gastronómicos** (comida para recoger).
-3. **Compras en la tienda** (productos, con stock).
+3. **Tienda**: carrito en el navegador y pedido por WhatsApp, sin guardar pedidos (ADR 0022).
 
 Todo se paga **en el local** (sin pasarela de pagos). El personal gestiona todo desde un **panel admin propio** (`/admin`). Idiomas: **alemán (por defecto), español e inglés** (web y panel; ADR 0020) → aplica **DSGVO/RGPD**.
 
@@ -133,6 +133,7 @@ npm run db:check       # comprueba la BD local (versión, utf8mb4, mínimo privi
 npm run db:migrate     # aplica migraciones pendientes (db:migrate:down deshace una)
 npm run db:cleanup     # borra sesiones y verificaciones caducadas (DSGVO; cron diario en producción)
 npm run db:seed:menu -- [--photos <dir>]           # carta inicial si está vacía (--fill-en: solo añade el inglés que falte); reiniciar la API después
+npm run db:seed:shop           # productos de muestra (provisionales) si la tienda está vacía; fotos de material/fotos-tienda
 npm run admin:create -- --email <e> --name "<n>"   # crea un admin (pide la contraseña sin mostrarla)
 ```
 

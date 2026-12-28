@@ -16,6 +16,7 @@ const ready: PublishInput = {
   legalPending: false,
   translations: ['Willkommen', 'Speisekarte'],
   dishes: [{ nameDe: 'Ceviche', isProvisional: false, imageKey: 'abc' }],
+  products: [{ nameDe: 'Wein', isProvisional: false, imageKey: 'def' }],
   imageExists: () => true,
   reservations: { hoursConfirmed: true, notifyEmail: 'reservas@pachamama-bremen.de' },
 };
@@ -59,12 +60,15 @@ describe('collectPublishIssues', () => {
         { nameDe: 'Tiradito', isProvisional: true, imageKey: null },
         { nameDe: 'Tamal', isProvisional: false, imageKey: 'gone' },
       ],
+      products: [{ nameDe: 'Alfajores', isProvisional: true, imageKey: 'gone' }],
       imageExists: (key) => key !== 'gone',
     });
     expect(issues).toEqual([
       'Translations contain placeholder text (lorem ipsum): 1 string(s)',
       'Visible dishes marked provisional (1): Tiradito',
       'Dish photos missing on disk (1): Tamal',
+      'Visible shop products marked provisional (1): Alfajores',
+      'Product photos missing on disk (1): Alfajores',
     ]);
   });
 });

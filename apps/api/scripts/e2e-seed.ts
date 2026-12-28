@@ -17,6 +17,7 @@ const {
   resetMenuTables,
   resetReservationConfig,
   resetReservationTables,
+  resetShopTables,
 } = await import('../src/test/db-helpers');
 
 const users = [
@@ -29,6 +30,7 @@ try {
   await resetAuthTables();
   await resetMenuTables();
   await resetEventTables();
+  await resetShopTables();
   await resetReservationTables();
   await resetReservationConfig();
   for (const { prefix, role } of users) {

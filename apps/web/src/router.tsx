@@ -15,6 +15,15 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, 
 const AdminLayout = named(() => import('@/layouts/admin-layout'), 'AdminLayout');
 const EventFormPage = named(() => import('@/pages/admin/events/event-form-page'), 'EventFormPage');
 const EventsPage = named(() => import('@/pages/admin/events/events-page'), 'EventsPage');
+const ProductFormPage = named(
+  () => import('@/pages/admin/shop/shop-form-pages'),
+  'ProductFormPage',
+);
+const ShopAdminPage = named(() => import('@/pages/admin/shop/shop-admin-page'), 'ShopAdminPage');
+const ShopCategoryFormPage = named(
+  () => import('@/pages/admin/shop/shop-form-pages'),
+  'ShopCategoryFormPage',
+);
 const LoginPage = named(() => import('@/pages/admin/login-page'), 'LoginPage');
 const DashboardPage = named(() => import('@/pages/admin/dashboard-page'), 'DashboardPage');
 const CategoriesPage = named(() => import('@/pages/admin/menu/categories-page'), 'CategoriesPage');
@@ -59,6 +68,11 @@ const pageRoutes: RouteObject[] = [
       { path: 'events', element: withSuspense(<EventsPage />) },
       { path: 'events/new', element: withSuspense(<EventFormPage />) },
       { path: 'events/:id', element: withSuspense(<EventFormPage />) },
+      { path: 'shop', element: withSuspense(<ShopAdminPage />) },
+      { path: 'shop/categories/new', element: withSuspense(<ShopCategoryFormPage />) },
+      { path: 'shop/categories/:id', element: withSuspense(<ShopCategoryFormPage />) },
+      { path: 'shop/products/new', element: withSuspense(<ProductFormPage />) },
+      { path: 'shop/products/:id', element: withSuspense(<ProductFormPage />) },
       { path: 'reservations', element: withSuspense(<ReservationsPage />) },
       // Antes de `:id`, para que "settings" no se tome como un id.
       { path: 'reservations/settings', element: withSuspense(<ReservationSettingsPage />) },

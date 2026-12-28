@@ -1,0 +1,49 @@
+{
+  "shop": {
+    "title": "Shop",
+    "description": "Peruvian products to take away: choose in the shop, order over WhatsApp and pick up at Pachamama in Bremen.",
+    "heading": "What can we note down for you?",
+    "lead": "Add products and the pad writes itself. When you are done, send it to us over WhatsApp. You pick it up and pay at the restaurant.",
+    "loading": "Loading products …",
+    "error": "The products could not be loaded.",
+    "retry": "Try again",
+    "empty": "There are no products in the shop right now. Come back soon.",
+    "toMenu": "See the menu",
+    "add": "Add",
+    "addNamed": "Add: {{name}}",
+    "removeNamed": "Remove: {{name}}",
+    "oneLess": "One less: {{name}}",
+    "oneMore": "One more: {{name}}",
+    "quantityOf": "Quantity: {{name}}",
+    "soldOut": "Sold out",
+    "pieces_one": "{{count}} piece",
+    "pieces_other": "{{count}} pieces",
+    "contains": "Allergens: {{list}}",
+    "alcohol": "Contains alcohol. Wine and beer from age 16, spirits from 18.",
+    "cart": {
+      "title": "My order",
+      "summary": "{{count}} · {{total}}",
+      "status_one": "{{count}} item in your order, {{total}} in total.",
+      "status_other": "{{count}} items in your order, {{total}} in total.",
+      "empty": "Nothing here yet. Add your first product.",
+      "unavailable_one": "Not available right now and not in the order: {{names}}.",
+      "unavailable_other": "Not available right now and not in the order: {{names}}.",
+      "unknownProduct": "an earlier product",
+      "removeUnavailable": "Take out of the order",
+      "total": "Total",
+      "alcohol": "Alcohol only as German law allows: wine and beer from age 16, spirits from 18. Please bring ID.",
+      "order": "Order over WhatsApp",
+      "newTab": "(opens in a new tab)",
+      "hint": "WhatsApp opens with the list written; you decide whether to send it. The order is only valid once we confirm it there with the pick-up time.",
+      "privacy": "Until you tap the button, your order stays in this browser. After that, the list goes to WhatsApp (Meta).",
+      "privacyLink": "More about privacy",
+      "clear": "Clear all"
+    },
+    "message": {
+      "greeting": "Hello Pachamama! I would like to order for pick-up:",
+      "total": "Estimated total: {{total}}"
+    },
+    "prices": "All prices include VAT. Pick-up only, no shipping costs.",
+    "askAllergens": "Questions about allergens? Just ask us."
+  }
+}

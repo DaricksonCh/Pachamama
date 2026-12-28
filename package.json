@@ -28,6 +28,7 @@
     "admin:create": "npm run admin:create -w @pachamama/api --",
     "db:cleanup": "npm run db:cleanup -w @pachamama/api",
     "db:seed:menu": "npm run db:seed:menu -w @pachamama/api --",
+    "db:seed:shop": "npm run db:seed:shop -w @pachamama/api --",
     "check:publish": "npm run publish:check -w @pachamama/api"
   },
   "devDependencies": {

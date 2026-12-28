@@ -132,7 +132,8 @@
     "partyMax": "Too many guests for an online reservation.",
     "partySizeRange": "Number of guests outside the allowed range.",
     "eventEnd": "The end cannot be before the start.",
-    "eventPast": "That date has already passed."
+    "eventPast": "That date has already passed.",
+    "content": "Please enter a valid amount, e.g. 750 or 0.75."
   },
   "common": {
     "close": "Close"
@@ -272,7 +273,7 @@
       "overview": {
         "title": "Overview",
         "p1": "This website provides information about the restaurant: menu, opening hours, story and contact details. We process as little personal data as possible.",
-        "p2": "There is a form for table reservations (see below). There are no customer accounts."
+        "p2": "There is a form for table reservations, and in the shop you can choose products and order them over WhatsApp (see below). There are no customer accounts."
       },
       "controller": {
         "title": "Controller",
@@ -310,6 +311,12 @@
         "p5": "Retention period: no later than 90 days after the reservation date, we irreversibly anonymise the name, email address, phone number and comment in the database. Copies in the notification emails in the restaurant’s mailbox and at the email provider are deleted after the retention period defined there: {{mailbox}}.",
         "p6": "Spam protection: we use a hidden form field and a limit on the number of requests per period. No cookies or tracking are used for this; the IP address is only used briefly in memory to apply the limit.",
         "rightsLink": "Your rights (access, erasure, etc.)"
+      },
+      "shop": {
+        "title": "Shop and ordering over WhatsApp",
+        "p1": "When you choose products in the shop, your browser saves the selection in its local storage (localStorage, entry “pachamama.cart”): only the product numbers, the quantities and the time of the last change. The entry is created when you add the first product and is not sent to our server. It is deleted when you empty the selection; after 30 days without changes it is no longer used and is removed on the next visit to the shop. Storing it is strictly necessary for the cart you ask for (§ 25 (2) no. 2 TDDDG), so your consent is not required.",
+        "p2": "With “Order over WhatsApp” you leave our website: WhatsApp opens and receives the text with your selection. The provider in the EU is WhatsApp Ireland Limited, Merrion Road, Dublin 4, Ireland, a company of the Meta group. WhatsApp processes, among other things, your IP address, your phone number and usage data under its own responsibility; data may also be transferred to the USA. WhatsApp’s privacy policy applies. Your order only reaches us once you send the message.",
+        "p3": "We then process your phone number, your profile name and the content of the messages to handle your order (Art. 6(1)(b) GDPR). We delete the chat as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so. If you do not want to use WhatsApp, you can also order by phone, by email or directly at the restaurant."
       },
       "rights": {
         "title": "Your rights",
@@ -462,7 +469,8 @@
       "pending_other": "{{count}} pending",
       "settings": "Settings",
       "events": "Events",
-      "website": "Website"
+      "website": "Website",
+      "shop": "Shop"
     },
     "menu": {
       "categories": {
@@ -914,6 +922,39 @@
         "descriptionEs": "Description (Spanish)",
         "descriptionEn": "Description (English)",
         "visible": "Visible on the website"
+      }
+    },
+    "shop": {
+      "title": "Shop",
+      "intro": "The products visitors can order over WhatsApp from the website. “Sold out” keeps them on show but they cannot be added; “Hide” takes them off the website.",
+      "newProduct": "New product",
+      "editProduct": "Edit product",
+      "addProduct": "Add product",
+      "addProductTo": "Add product to {{name}}",
+      "backToList": "Back to the shop",
+      "notFound": "The product does not exist.",
+      "empty": "No categories yet. Create the first one to add products.",
+      "emptyCategory": "No products: this category does not appear on the website.",
+      "productSaved": "Product saved.",
+      "savedWithoutImage": "Product saved, but the photo could not be changed. Edit it to try again.",
+      "soldOut": "Sold out",
+      "available": "Available",
+      "markSoldOutNamed": "Mark {{name}} as sold out",
+      "markAvailableNamed": "Mark {{name}} as available",
+      "nowSoldOut": "“{{name}}” is sold out.",
+      "nowAvailable": "“{{name}}” is available again.",
+      "deleted": "“{{name}}” was deleted.",
+      "deleteFailed": "Could not delete.",
+      "deleteCategoryText": "The category will be deleted permanently.",
+      "deleteProductText": "The product and its photo will be deleted permanently. To remove it only for a while, you can hide it.",
+      "form": {
+        "visible": "Visible in the shop",
+        "content": "Contents",
+        "contentHint": "Optional, e.g. 750 ml. With a weight or volume, the website works out the price per kilo or litre.",
+        "unit": "Unit",
+        "pieces": "pieces",
+        "alcohol": "Contains alcohol (the website says: from age 16)",
+        "available": "Available (off: sold out)"
       }
     }
   }

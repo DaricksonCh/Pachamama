@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useCurrentUser } from '@/features/auth/use-current-user';
-import { useCategories, useDishes } from '@/features/menu/api';
+import { useCategories, useDishes, useReorder } from '@/features/menu/api';
 import { DishFilters } from '@/features/menu/dish-filters';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { formatPrice } from '@/features/menu/price-format';
@@ -39,7 +39,7 @@ export function DishesPage() {
   // Ordenar solo tiene sentido con la lista completa de una categoría (sin otros filtros).
   const canReorder =
     isAdmin && Object.keys(filters).length === 1 && filters.categoryId !== undefined;
-  const reorder = useReorderList('dishes', data, nameOf, () => void refetch());
+  const reorder = useReorderList(useReorder('dishes'), data, nameOf, () => void refetch());
 
   const categoriesById = new Map((categories.data ?? []).map((c) => [c.id, c]));
   const hasFilters = Object.keys(filters).length > 0;

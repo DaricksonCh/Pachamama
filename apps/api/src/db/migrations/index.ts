@@ -6,6 +6,7 @@ import * as reservationEventSubject from './2026_11_26_001_reservation_event_sub
 import * as english from './2026_12_28_001_english';
 import * as events from './2026_12_28_002_events';
 import * as eventDates from './2026_12_28_003_event_dates';
+import * as shop from './2026_12_28_004_shop';
 
 /**
  * Registro explícito de migraciones (en orden). Se importan en lugar de leer la carpeta
@@ -20,4 +21,5 @@ export const migrations: Record<string, Migration> = {
   '2026_12_28_001_english': english,
   '2026_12_28_002_events': events,
   '2026_12_28_003_event_dates': eventDates,
+  '2026_12_28_004_shop': shop,
 };

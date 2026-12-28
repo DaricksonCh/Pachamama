@@ -203,6 +203,43 @@ export interface EventsTable {
   updatedAt: DefaultDate;
 }
 
+export interface ShopCategoriesTable {
+  id: AutoId;
+  nameDe: string;
+  nameEs: string;
+  nameEn: string | null;
+  sortOrder: WithDefault<number>;
+  status: WithDefault<'visible' | 'hidden'>;
+  createdAt: DefaultDate;
+  updatedAt: DefaultDate;
+}
+
+export interface ShopProductsTable {
+  id: AutoId;
+  categoryId: number;
+  nameDe: string;
+  nameEs: string;
+  nameEn: string | null;
+  descriptionDe: string | null;
+  descriptionEs: string | null;
+  descriptionEn: string | null;
+  /** DECIMAL: mysql2 lo devuelve como string ("12.50"). */
+  price: string;
+  /** DECIMAL(8,3); cantidad y unidad son las dos null o ninguna. */
+  contentAmount: string | null;
+  contentUnit: 'g' | 'kg' | 'ml' | 'l' | 'piece' | null;
+  /** SET('A'..'N'), como en `dishes`. */
+  allergens: WithDefault<string>;
+  containsAlcohol: WithDefault<boolean>;
+  imageKey: string | null;
+  isAvailable: WithDefault<boolean>;
+  sortOrder: WithDefault<number>;
+  status: WithDefault<'visible' | 'hidden'>;
+  isProvisional: WithDefault<boolean>;
+  createdAt: DefaultDate;
+  updatedAt: DefaultDate;
+}
+
 export interface Database {
   users: UsersTable;
   sessions: SessionsTable;
@@ -217,6 +254,8 @@ export interface Database {
   reservations: ReservationsTable;
   reservationEvents: ReservationEventsTable;
   events: EventsTable;
+  shopCategories: ShopCategoriesTable;
+  shopProducts: ShopProductsTable;
 }
 
 /** Para columnas autoincrementales de tablas de negocio (fases siguientes). */

@@ -10,7 +10,6 @@ const PHOTOS = {
   equipo: { name: 'equipo', widths: [640, 1280], ratio: 1280 / 1091 },
   localVertical: { name: 'local-vertical', widths: [640], ratio: 640 / 1138 },
   cocinera: { name: 'cocinera-retrato', widths: [640, 1280], ratio: 1280 / 1707 },
-  empanadas: { name: 'empanadas', widths: [640], ratio: 640 / 328 },
   // Provisional stock photos (Pexels) until the restaurant's professional photos arrive.
   // Sources and authors: docs/creditos-fotos.md.
   stockFestin: { name: 'stock-festin-peruano', widths: [640, 1280, 1920], ratio: 3 / 2 },

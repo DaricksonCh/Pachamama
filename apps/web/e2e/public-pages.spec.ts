@@ -183,9 +183,32 @@ async function scrollThrough(page: Page) {
   });
 }
 
+/** One product per category; the shop of the test database changes while the panel test runs. */
+async function mockShop(page: Page) {
+  const categories = ['Unser Wein', 'Casino lúcuma', 'Tres leches'].map((name, i) => {
+    const names = { nameDe: name, nameEs: name, nameEn: name };
+    const product = {
+      id: i + 1,
+      ...names,
+      descriptionDe: null,
+      descriptionEs: null,
+      descriptionEn: null,
+      price: 5,
+      content: null,
+      allergens: [],
+      containsAlcohol: false,
+      isAvailable: true,
+      image: null,
+    };
+    return { id: i + 1, ...names, products: [product] };
+  });
+  await page.route('**/api/v1/shop', (route) => route.fulfill({ json: { data: { categories } } }));
+}
+
 test('la portada muestra los bloques de la Figma en orden y carga el resto al bajar', async ({
   page,
 }) => {
+  await mockShop(page);
   await page.goto('/de');
   await scrollThrough(page);
   await expect(page.locator('main h2')).toHaveText([

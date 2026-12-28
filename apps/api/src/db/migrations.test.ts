@@ -16,6 +16,8 @@ const AUTH_AND_MENU_TABLES = [
   'reservation_settings',
   'reservations',
   'sessions',
+  'shop_categories',
+  'shop_products',
   'users',
   'verifications',
 ];
@@ -82,6 +84,7 @@ describe('migraciones', () => {
       'reservation_events:SET NULL',
       'reservations:SET NULL',
       'sessions:CASCADE',
+      'shop_products:RESTRICT',
     ]);
   });
 
@@ -188,7 +191,8 @@ describe('migraciones', () => {
       })
       .execute();
     try {
-      // Primero se deshacen las dos de eventos (posteriores) y después la del inglés.
+      // Primero se deshacen la de la tienda y las dos de eventos (posteriores); después la del inglés.
+      await migrateDownOne(db);
       await migrateDownOne(db);
       await migrateDownOne(db);
       await migrateDownOne(db);
@@ -221,6 +225,8 @@ describe('migraciones', () => {
   });
 
   it('eventos: al pasar a días se conserva el día del restaurante', async () => {
+    // La de la tienda es posterior.
+    await migrateDownOne(db);
     await migrateDownOne(db);
     try {
       await sql`INSERT INTO events (starts_at, ends_at, image_key, image_width, image_height)
@@ -232,6 +238,31 @@ describe('migraciones', () => {
       FROM events WHERE image_width = 1`.execute(db);
     await sql`DELETE FROM events WHERE image_width = 1`.execute(db);
     expect(rows).toEqual([{ s: '2027-07-11', e: '2027-07-11' }]);
+  });
+
+  it('tienda: importes exactos, contenido completo o vacío y categoría protegida', async () => {
+    const p = await columns('shop_products');
+    expect(p.price?.type).toBe('decimal(10,2)');
+    expect(p.content_unit?.type).toBe("enum('g','kg','ml','l','piece')");
+    const { insertId } = await db
+      .insertInto('shopCategories')
+      .values({ nameDe: 'Test', nameEs: 'Test', nameEn: null })
+      .executeTakeFirstOrThrow();
+    const id = Number(insertId);
+    const add = (amount: number | null) =>
+      sql`INSERT INTO shop_products
+      (category_id, name_de, name_es, price, content_amount, content_unit)
+      VALUES (${id}, 'T', 'T', 1, ${amount}, 'g')`.execute(db);
+    try {
+      await expect(add(null)).rejects.toThrow(/shop_products_content_check/);
+      await add(5);
+      await expect(db.deleteFrom('shopCategories').where('id', '=', id).execute()).rejects.toThrow(
+        /foreign key/i,
+      );
+    } finally {
+      await db.deleteFrom('shopProducts').where('categoryId', '=', id).execute();
+      await db.deleteFrom('shopCategories').where('id', '=', id).execute();
+    }
   });
 
   it('reservas: estados y tipos de columna', async () => {
