@@ -11,8 +11,10 @@ const CATEGORY = {
   id: 4,
   nameDe: 'Vorspeisen',
   nameEs: 'Entrantes',
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   sortOrder: 1,
   status: 'visible' as const,
   dishCount: 3,
@@ -84,6 +86,7 @@ describe('CategoryForm', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({
       nameDe: 'Desserts',
       nameEs: 'Postres',
+      nameEn: null,
       status: 'visible',
     });
   });
@@ -190,5 +193,22 @@ describe('CategoryForm unsaved changes', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/other'));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('sends the optional English texts', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ data: CATEGORY }));
+    const { onSaved } = renderForm({ category: CATEGORY });
+
+    await userEvent.type(screen.getByLabelText(/Nombre \(inglés\)/), 'Starters');
+    await userEvent.type(screen.getByLabelText(/Descripción \(inglés\)/), 'To share');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))).toMatchObject({
+      nameEn: 'Starters',
+      descriptionEn: 'To share',
+    });
   });
 });

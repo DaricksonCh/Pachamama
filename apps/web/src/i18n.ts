@@ -5,6 +5,10 @@ import deCommon from './locales/de/common.json';
 import deLanding from './locales/de/landing.json';
 import deMenuPage from './locales/de/menu-page.json';
 import deSite from './locales/de/site.json';
+import enCommon from './locales/en/common.json';
+import enLanding from './locales/en/landing.json';
+import enMenuPage from './locales/en/menu-page.json';
+import enSite from './locales/en/site.json';
 import esCommon from './locales/es/common.json';
 import esLanding from './locales/es/landing.json';
 import esMenuPage from './locales/es/menu-page.json';
@@ -12,12 +16,14 @@ import esSite from './locales/es/site.json';
 
 // Each file owns distinct top-level keys (landing, menuPage, site), so a shallow merge is safe.
 const de = { ...deCommon, ...deLanding, ...deMenuPage, ...deSite };
+const en = { ...enCommon, ...enLanding, ...enMenuPage, ...enSite };
 const es = { ...esCommon, ...esLanding, ...esMenuPage, ...esSite };
 
 void i18n.use(initReactI18next).init({
   resources: {
     de: { common: de },
     es: { common: es },
+    en: { common: en },
   },
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,

@@ -103,7 +103,8 @@
   "language": {
     "label": "Sprache",
     "de": "Deutsch",
-    "es": "Español"
+    "es": "Español",
+    "en": "English"
   },
   "social": {
     "instagram": "Pachamama auf Instagram",
@@ -192,8 +193,10 @@
         "form": {
           "nameDe": "Name (Deutsch)",
           "nameEs": "Name (Spanisch)",
+          "nameEn": "Name (Englisch)",
           "descriptionDe": "Beschreibung (Deutsch)",
           "descriptionEs": "Beschreibung (Spanisch)",
+          "descriptionEn": "Beschreibung (Englisch)",
           "visible": "In der Speisekarte sichtbar"
         },
         "errors": {
@@ -216,6 +219,7 @@
         "nowHidden": "„{{name}}“ ist jetzt versteckt.",
         "archivedNotice": "Dieses Gericht ist archiviert und erscheint nicht in der Speisekarte.",
         "provisional": "Vorläufig",
+        "noEnglish": "Ohne Englisch",
         "noImage": "Ohne Foto",
         "noCategory": "—",
         "hideNamed": "{{name}} verstecken",
@@ -247,8 +251,10 @@
           "chooseCategory": "Kategorie wählen",
           "nameDe": "Name (Deutsch)",
           "nameEs": "Name (Spanisch)",
+          "nameEn": "Name (Englisch)",
           "descriptionDe": "Beschreibung (Deutsch)",
           "descriptionEs": "Beschreibung (Spanisch)",
+          "descriptionEn": "Beschreibung (Englisch)",
           "counter": "{{count}} von {{max}} Zeichen",
           "price": "Preis (€)",
           "priceHint": "Mit Komma oder Punkt, z. B. 12,90.",
@@ -267,6 +273,7 @@
           "preview": "Vorschau des Fotos",
           "altDe": "Bildbeschreibung (Deutsch)",
           "altEs": "Bildbeschreibung (Spanisch)",
+          "altEn": "Bildbeschreibung (Englisch)",
           "altHint": "Beschreibt das Foto für Menschen, die es nicht sehen können.",
           "visible": "In der Speisekarte sichtbar",
           "provisional": "Vorläufig (noch zu prüfen)",
@@ -328,7 +335,8 @@
       },
       "editNamed": "{{name}} bearbeiten",
       "viewNamed": "{{name}} ansehen",
-      "restoreNamed": "{{name}} wiederherstellen"
+      "restoreNamed": "{{name}} wiederherstellen",
+      "englishHint": "Optional. Ohne englischen Text zeigt die Website den deutschen."
     },
     "reservations": {
       "title": "Reservierungen",
@@ -360,7 +368,8 @@
       },
       "languages": {
         "de": "Deutsch",
-        "es": "Spanisch"
+        "es": "Spanisch",
+        "en": "Englisch"
       },
       "errors": {
         "loadFailed": "Die Reservierungen konnten nicht geladen werden.",
@@ -520,6 +529,7 @@
         "to": "Bis",
         "reasonDe": "Grund (Deutsch, optional)",
         "reasonEs": "Grund (Spanisch, optional)",
+        "reasonEn": "Grund (Englisch, optional)",
         "add": "Schließzeit hinzufügen",
         "added": "Schließzeit hinzugefügt."
       },
@@ -562,7 +572,8 @@
         },
         "languages": {
           "de": "Deutsch",
-          "es": "Spanisch"
+          "es": "Spanisch",
+          "en": "Englisch"
         },
         "subject": "Betreff",
         "body": "Nachricht",

@@ -18,22 +18,33 @@ import { useUnsavedChanges } from './use-unsaved-changes';
 
 type FormInput = z.input<typeof categoryInputSchema>;
 type FormOutput = z.output<typeof categoryInputSchema>;
-type FieldName = 'nameDe' | 'nameEs' | 'descriptionDe' | 'descriptionEs';
+const FIELDS = [
+  'nameDe',
+  'nameEs',
+  'nameEn',
+  'descriptionDe',
+  'descriptionEs',
+  'descriptionEn',
+] as const;
+type FieldName = (typeof FIELDS)[number];
 
-const FIELDS: readonly FieldName[] = ['nameDe', 'nameEs', 'descriptionDe', 'descriptionEs'];
 const LABEL_KEYS: Record<FieldName, string> = {
   nameDe: 'admin.menu.categories.form.nameDe',
   nameEs: 'admin.menu.categories.form.nameEs',
+  nameEn: 'admin.menu.categories.form.nameEn',
   descriptionDe: 'admin.menu.categories.form.descriptionDe',
   descriptionEs: 'admin.menu.categories.form.descriptionEs',
+  descriptionEn: 'admin.menu.categories.form.descriptionEn',
 };
 
 function toDefaults(category?: AdminCategory): FormInput {
   return {
     nameDe: category?.nameDe ?? '',
     nameEs: category?.nameEs ?? '',
+    nameEn: category?.nameEn ?? '',
     descriptionDe: category?.descriptionDe ?? '',
     descriptionEs: category?.descriptionEs ?? '',
+    descriptionEn: category?.descriptionEn ?? '',
     status: category?.status === 'hidden' ? 'hidden' : 'visible',
   };
 }
@@ -90,12 +101,17 @@ export function CategoryForm({
   const text = (name: FieldName, labelKey: string, multiline = false) => {
     const error = errorKey(errors[name]?.message);
     const required = name === 'nameDe' || name === 'nameEs';
+    const english = name === 'nameEn' || name === 'descriptionEn';
+    const describedBy = [
+      english ? `category-${name}-hint` : null,
+      error ? `category-${name}-error` : null,
+    ].filter(Boolean);
     const common = {
       id: `category-${name}`,
       disabled: readOnly,
       'aria-required': required ? (true as const) : undefined,
       'aria-invalid': error ? (true as const) : undefined,
-      'aria-describedby': error ? `category-${name}-error` : undefined,
+      'aria-describedby': describedBy.length > 0 ? describedBy.join(' ') : undefined,
       ...register(name),
     };
     return (
@@ -105,6 +121,11 @@ export function CategoryForm({
           {required && !readOnly ? <span aria-hidden="true"> *</span> : null}
         </Label>
         {multiline ? <Textarea rows={3} {...common} /> : <Input {...common} />}
+        {english ? (
+          <p id={`category-${name}-hint`} className="text-sm text-muted-foreground">
+            {t('admin.menu.englishHint')}
+          </p>
+        ) : null}
         <FieldError id={`category-${name}-error`} message={error} />
       </div>
     );
@@ -125,8 +146,10 @@ export function CategoryForm({
       ) : null}
       {text('nameDe', LABEL_KEYS.nameDe)}
       {text('nameEs', LABEL_KEYS.nameEs)}
+      {text('nameEn', LABEL_KEYS.nameEn)}
       {text('descriptionDe', LABEL_KEYS.descriptionDe, true)}
       {text('descriptionEs', LABEL_KEYS.descriptionEs, true)}
+      {text('descriptionEn', LABEL_KEYS.descriptionEn, true)}
 
       {isArchived ? null : (
         <Controller

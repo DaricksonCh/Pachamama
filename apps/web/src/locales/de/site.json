@@ -3,10 +3,6 @@
     "lazy": {
       "loading": "Seite wird geladen …"
     },
-    "language": {
-      "en": "English",
-      "soon": "bald verfügbar"
-    },
     "events": {
       "title": "Events",
       "description": "Events bei Pachamama in Bremen: neue Termine folgen bald.",

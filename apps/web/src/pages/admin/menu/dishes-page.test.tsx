@@ -12,8 +12,10 @@ const CATEGORY = {
   id: 4,
   nameDe: 'Vorspeisen',
   nameEs: 'Entrantes',
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   sortOrder: 1,
   status: 'visible',
   dishCount: 2,
@@ -26,14 +28,17 @@ const dish = (id: number, nameEs: string, extra: Record<string, unknown> = {}) =
   categoryId: 4,
   nameDe: `${nameEs}-de`,
   nameEs,
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   price: 12.9,
   diet: null,
   allergens: [],
   imageUrl: null,
   imageAltDe: null,
   imageAltEs: null,
+  imageAltEn: null,
   sortOrder: id,
   status: 'visible',
   isProvisional: false,
@@ -251,5 +256,23 @@ describe('DishesPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByRole('link', { name: 'Editar Ceviche' })).toBeInTheDocument();
+  });
+
+  it('marks only the dishes without English', async () => {
+    setup({ dishes: [dish(1, 'Ceviche', { nameEn: 'Ceviche' }), dish(2, 'Lomo saltado')] });
+
+    await screen.findByRole('link', { name: 'Editar Ceviche' });
+    expect(within(row('Ceviche')).queryByText('Sin inglés')).not.toBeInTheDocument();
+    expect(within(row('Lomo saltado')).getByText('Sin inglés')).toBeInTheDocument();
+  });
+
+  it('works in English and shows German for what is not translated', async () => {
+    await i18n.changeLanguage('en');
+    setup({ dishes: [dish(1, 'Ceviche', { nameEn: 'Classic ceviche' }), dish(2, 'Lomo saltado')] });
+
+    expect(await screen.findByRole('link', { name: 'Edit Classic ceviche' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit Lomo saltado-de' })).toBeInTheDocument();
+    expect(within(row('Classic ceviche')).getByText('Vorspeisen')).toBeInTheDocument();
+    expect(within(row('Classic ceviche')).getByText('€12.90')).toBeInTheDocument();
   });
 });

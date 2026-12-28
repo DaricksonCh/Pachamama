@@ -92,7 +92,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 justify-self-end md:gap-4">
           <InstagramLink className="hidden text-selva lg:inline-flex" />
-          <LanguageSwitcher showUpcoming className="hidden md:inline-flex" />
+          <LanguageSwitcher className="hidden md:inline-flex" />
           <ReserveButton tone="onLight" size="sm" className="hidden sm:inline-flex" />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -125,7 +125,6 @@ export function SiteHeader() {
                 <ReserveButton tone="onDark" />
                 <div className="flex items-center justify-between gap-4">
                   <LanguageSwitcher
-                    showUpcoming
                     align="start"
                     className="text-base focus-visible:outline-maiz"
                   />

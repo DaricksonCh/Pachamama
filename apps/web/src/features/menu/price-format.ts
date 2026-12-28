@@ -1,4 +1,4 @@
-import type { Language } from '@pachamama/shared';
+import { INTL_LOCALES, type Language } from '@pachamama/shared';
 
 const priceFormats = new Map<Language, Intl.NumberFormat>();
 
@@ -6,7 +6,7 @@ const priceFormats = new Map<Language, Intl.NumberFormat>();
 export function formatPrice(lang: Language, price: number) {
   let format = priceFormats.get(lang);
   if (!format) {
-    format = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'es-ES', {
+    format = new Intl.NumberFormat(INTL_LOCALES[lang], {
       style: 'currency',
       currency: 'EUR',
     });

@@ -1,4 +1,4 @@
-import type { Language, PublicMenu } from '@pachamama/shared';
+import type { PublicMenu } from '@pachamama/shared';
 
 export type MenuCategory = PublicMenu['categories'][number];
 export type MenuDish = MenuCategory['dishes'][number];
@@ -33,13 +33,22 @@ export function orderCategories(categories: MenuCategory[]): MenuCategory[] {
 
 const norm = (text: string) => text.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
-/** Does the dish match the diet filter and the search text (name or description, either language)? */
+/** Does the dish match the diet filter and the search text (name or description, any language)? */
 export function dishMatches(dish: MenuDish, query: string, diet: DietFilter): boolean {
   if (diet !== 'all' && dish.diet !== diet) return false;
   const needle = norm(query.trim());
   if (!needle) return true;
   const haystack = norm(
-    [dish.nameDe, dish.nameEs, dish.descriptionDe ?? '', dish.descriptionEs ?? ''].join(' '),
+    [
+      dish.nameDe,
+      dish.nameEs,
+      dish.nameEn,
+      dish.descriptionDe,
+      dish.descriptionEs,
+      dish.descriptionEn,
+    ]
+      .filter(Boolean)
+      .join(' '),
   );
   return haystack.includes(needle);
 }
@@ -66,8 +75,6 @@ export function buildSections(
     dishes: category.dishes.filter((dish) => dishMatches(dish, query, diet)),
   }));
 }
-
-export const pickText = (lang: Language, de: string, es: string) => (lang === 'de' ? de : es);
 
 /** Ids of every block the side menu links to, in page order (feed them to useScrollSpy). */
 export const navIds = (sections: MenuSectionData[], showAllergens: boolean) => [

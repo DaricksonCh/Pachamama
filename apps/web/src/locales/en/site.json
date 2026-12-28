@@ -1,0 +1,26 @@
+{
+  "site": {
+    "lazy": {
+      "loading": "Loading page …"
+    },
+    "events": {
+      "title": "Events",
+      "description": "Events at Pachamama in Bremen: new dates coming soon.",
+      "eyebrow": "CELEBRATE TOGETHER",
+      "lead": "This is where our events will appear.",
+      "soonTitle": "We will announce new dates soon.",
+      "soonText": "We are putting our programme together. Until then, we look forward to your visit."
+    },
+    "shop": {
+      "title": "Shop",
+      "description": "The Pachamama shop in Bremen: products coming soon.",
+      "eyebrow": "TO TAKE AWAY",
+      "lead": "A little piece of Pachamama for you.",
+      "soonTitle": "Our shop opens soon.",
+      "soonText": "We are putting the products together. Nothing is on sale yet."
+    },
+    "soonBadge": "Coming soon",
+    "toMenu": "See the menu",
+    "toReserve": "Book a table"
+  }
+}

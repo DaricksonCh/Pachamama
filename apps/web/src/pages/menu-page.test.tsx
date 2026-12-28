@@ -11,15 +11,19 @@ const menu = {
       id: 1,
       nameDe: 'Vorspeisen',
       nameEs: 'Entradas',
+      nameEn: null,
       descriptionDe: 'Zum Teilen',
       descriptionEs: 'Para compartir',
+      descriptionEn: null,
       dishes: [
         {
           id: 10,
           nameDe: 'Ceviche klassisch',
           nameEs: 'Ceviche clásico',
+          nameEn: null,
           descriptionDe: 'Fisch mit Limette',
           descriptionEs: 'Pescado con limón',
+          descriptionEn: null,
           price: 12.9,
           diet: null,
           allergens: ['D', 'G'],
@@ -29,8 +33,10 @@ const menu = {
           id: 11,
           nameDe: 'Causa',
           nameEs: 'Causa limeña',
+          nameEn: null,
           descriptionDe: null,
           descriptionEs: null,
+          descriptionEn: null,
           price: 8.5,
           diet: 'vegan',
           allergens: [],
@@ -42,6 +48,7 @@ const menu = {
             },
             altDe: 'Causa',
             altEs: 'Causa',
+            altEn: null,
           },
         },
       ],
@@ -50,8 +57,10 @@ const menu = {
       id: 2,
       nameDe: 'Desserts',
       nameEs: 'Postres',
+      nameEn: null,
       descriptionDe: null,
       descriptionEs: null,
+      descriptionEn: null,
       dishes: [],
     },
   ],
@@ -226,5 +235,42 @@ describe('public menu page', () => {
     renderPage();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('konnte nicht geladen werden');
+  });
+
+  it('renders English, with German (marked as such) where the translation is missing', async () => {
+    await i18n.changeLanguage('en');
+    const [starters, desserts] = menu.categories;
+    const [ceviche, causa] = starters!.dishes;
+    const translated = {
+      categories: [
+        {
+          ...starters,
+          nameEn: 'Starters',
+          dishes: [
+            { ...ceviche, nameEn: 'Classic ceviche', descriptionEn: 'Fish with lime' },
+            causa,
+          ],
+        },
+        desserts,
+      ],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => respond({ data: translated })),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Starters' })).toBeInTheDocument();
+    const dish = screen.getByRole('heading', { name: 'Classic ceviche' }).closest('li')!;
+    expect(within(dish).getByText('€12.90')).toBeInTheDocument();
+    expect(within(dish).getByText('Fish with lime')).not.toHaveAttribute('lang', 'de');
+    // Only the texts without translation are marked as German for screen readers.
+    expect(screen.getByText('Zum Teilen').closest('[lang="de"]')).not.toBeNull();
+    const fallback = screen.getByRole('heading', { name: 'Causa' });
+    expect(fallback.closest('[lang="de"]') ?? fallback.querySelector('[lang="de"]')).not.toBeNull();
+    expect(screen.getByRole('link', { name: /Menu as PDF/ })).toHaveAttribute(
+      'href',
+      '/api/v1/menu/pdf?lang=en',
+    );
   });
 });

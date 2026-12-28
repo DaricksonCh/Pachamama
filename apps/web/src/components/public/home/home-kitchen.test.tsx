@@ -9,8 +9,10 @@ const dish = (id: number, nameDe: string, nameEs: string, price: number) => ({
   id,
   nameDe,
   nameEs,
+  nameEn: null,
   descriptionDe: `Beschreibung ${nameDe}`,
   descriptionEs: `Descripción ${nameEs}`,
+  descriptionEn: null,
   price,
   diet: null,
   allergens: [],
@@ -23,8 +25,10 @@ const menu = {
       id: 1,
       nameDe: 'Hauptgerichte',
       nameEs: 'Platos principales',
+      nameEn: null,
       descriptionDe: null,
       descriptionEs: null,
+      descriptionEn: null,
       dishes: [
         dish(1, 'Ceviche Clásico', 'Ceviche clásico', 19.9),
         // Case differs from the featured name on purpose: matching ignores case.

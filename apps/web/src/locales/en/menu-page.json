@@ -1,0 +1,23 @@
+{
+  "menuPage": {
+    "eyebrow": "PACHAMAMA · BREMEN",
+    "title": "Peru, bite by bite.",
+    "subtitle": "Our digital menu. Homemade tradition, fresh encounters and something for every table.",
+    "metaDishes": "Peruvian dishes, freshly prepared",
+    "metaPrices": "All prices in euros, payment at the restaurant",
+    "pdfMeta": "English · to view and print",
+    "groups": { "food": "FROM THE KITCHEN", "drinks": "IN THE GLASS" },
+    "sections": { "food": "THE FOOD MENU", "drinks": "THE DRINKS MENU" },
+    "allergensLink": "Allergens A–N",
+    "allergensKicker": "A–N",
+    "allergensTitle": "Good to know: allergens.",
+    "searchLabel": "Search for a dish or ingredient",
+    "searchPlaceholder": "Search for a dish or ingredient …",
+    "filters": { "all": "All", "vegan": "Vegan", "vegetarian": "Vegetarian" },
+    "entries_one": "{{count}} item",
+    "entries_other": "{{count}} items",
+    "noResultsTitle": "No matching dishes.",
+    "resetFilters": "Reset filters",
+    "noMatchInCategory": "No matches with these filters."
+  }
+}

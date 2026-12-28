@@ -1,0 +1,97 @@
+{
+  "landing": {
+    "hero": {
+      "eyebrow": "Peruvian family cooking · Bremen",
+      "title1": "From the earth.",
+      "title2": "To your table.",
+      "lead": "One family. Many stories. And the flavours of Peru that bring us together around one table.",
+      "seeMenu": "See the menu"
+    },
+    "ribbon": {
+      "tierra": "TIERRA",
+      "familia": "FAMILIA",
+      "tradicion": "TRADICIÓN",
+      "pachamama": "PACHAMAMA"
+    },
+    "earth": {
+      "eyebrow": "Pachamama · Mother Earth",
+      "title": "Everything begins with the earth.",
+      "text": "In Andean tradition, Pachamama is Mother Earth. She stands for what nourishes and connects us. Here, that becomes a shared table – with roots in Peru and a home in Bremen."
+    },
+    "origin": {
+      "eyebrow": "Our origins",
+      "title": "Everything begins with María.",
+      "text": "Our origin is our mother, María Cochachin, the soul of this team. She was born near Huascarán in Peru and later moved to Callao. She has always worked with food – and has passed that heritage on to her daughters. Pachamama is a restaurant run by a family together, and everyone adds something of their own.",
+      "signoff": "One family. One shared table.",
+      "photoAlt": "María Cochachin at the Pachamama restaurant"
+    },
+    "family": {
+      "eyebrow": "Our family",
+      "title": "Everyone brings something.",
+      "text": "The people behind Pachamama – their names, roles and personal contributions will be added here.",
+      "placeholder": "NAMES · ROLES · CONTRIBUTIONS",
+      "photoAlt": "The Pachamama team in the dining room"
+    },
+    "moments": {
+      "eyebrow": "Momentos · Pachamama",
+      "title": "This is what Pachamama feels like.",
+      "roledescription": "carousel",
+      "slide": "slide",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "goTo": "Photo {{n}}",
+      "slides": {
+        "family": {
+          "caption": "The people behind Pachamama.",
+          "alt": "Two members of the Pachamama family in front of a Peruvian flag"
+        },
+        "terrace": {
+          "caption": "A place to come together.",
+          "alt": "Pachamama's covered terrace with tables and Peruvian decoration"
+        },
+        "ambience": {
+          "caption": "Our roots. Down to the last detail.",
+          "alt": "Detail of the Pachamama chef's jacket with embroidered Nazca motifs on the sleeve"
+        }
+      }
+    },
+    "kitchen": {
+      "eyebrow": "Our kitchen",
+      "title": "Peru on a plate.",
+      "link": "See the full menu",
+      "special": "House speciality",
+      "dishes": {
+        "seco": {
+          "name": "Seco a la Norteña",
+          "text": "Lamb braised with coriander and Peruvian spices, served with rice and beans."
+        },
+        "ceviche": {
+          "name": "Ceviche Clásico",
+          "text": "Fresh fish marinated in lime juice, with red onions, coriander and ají chilli."
+        },
+        "lomo": {
+          "name": "Lomo Saltado",
+          "text": "Beef or chicken from the wok with tomato and onion, served with fries and rice."
+        }
+      }
+    },
+    "events": {
+      "eyebrow": "Events",
+      "title": "We will announce new dates soon.",
+      "link": "Events"
+    },
+    "shop": {
+      "eyebrow": "Para llevar · Shop",
+      "title": "A little piece of Pachamama for you.",
+      "note": "Product preview · details and prices still to be confirmed · not for sale.",
+      "link": "Go to the shop",
+      "price": "Price to follow",
+      "details": "Details",
+      "products": {
+        "wine": { "name": "Our wine", "category": "Wines" },
+        "lucuma": { "name": "Casino lúcuma", "category": "Peruvian products" },
+        "tresLeches": { "name": "Tres leches", "category": "Sweets" }
+      }
+    }
+  }
+}

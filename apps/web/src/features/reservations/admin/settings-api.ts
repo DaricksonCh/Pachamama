@@ -1,11 +1,13 @@
 import {
   type Closure,
+  type Language,
   type MessageTemplateInput,
   type MessageTemplateKind,
   type OpeningHoursRange,
   type ReservationSettings,
   MESSAGE_TEMPLATE_KINDS,
   reservationSettingsSchema,
+  SUPPORTED_LANGUAGES,
 } from '@pachamama/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -38,12 +40,13 @@ const closureRowSchema = z.object({
   to: z.string(),
   reasonDe: z.string().nullish(),
   reasonEs: z.string().nullish(),
+  reasonEn: z.string().nullish(),
 });
 export type StoredClosure = z.infer<typeof closureRowSchema>;
 
 const templateRowSchema = z.object({
   kind: z.enum(MESSAGE_TEMPLATE_KINDS),
-  lang: z.enum(['de', 'es']),
+  lang: z.enum(SUPPORTED_LANGUAGES),
   subject: z.string(),
   body: z.string(),
 });
@@ -131,7 +134,7 @@ export function useSaveTemplate() {
       kind,
       lang,
       ...input
-    }: MessageTemplateInput & { kind: MessageTemplateKind; lang: 'de' | 'es' }) =>
+    }: MessageTemplateInput & { kind: MessageTemplateKind; lang: Language }) =>
       apiSend('PUT', `${BASE}/templates/${kind}/${lang}`, input),
   );
 }

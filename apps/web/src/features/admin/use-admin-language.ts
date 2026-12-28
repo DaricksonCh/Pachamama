@@ -14,7 +14,7 @@ function readStoredLanguage() {
 }
 
 /**
- * Idioma del panel (no lleva prefijo /de o /es en la URL): se recuerda en este navegador
+ * Idioma del panel (no lleva prefijo de idioma en la URL): se recuerda en este navegador
  * y se refleja en <html lang> para lectores de pantalla.
  */
 export function useAdminLanguage() {

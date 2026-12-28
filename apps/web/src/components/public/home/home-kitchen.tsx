@@ -58,9 +58,13 @@ function DishCard({
   const lang = useLang();
   const ref = useReveal<HTMLLIElement>();
   const wide = 'wide' in dish && dish.wide;
-  const description =
-    (lang === 'es' ? menuDish?.descriptionEs : menuDish?.descriptionDe) ||
-    t(`landing.kitchen.dishes.${dish.key}.text`);
+  // No German fallback here: the card already has its own translated text.
+  const descriptions = {
+    de: menuDish?.descriptionDe,
+    es: menuDish?.descriptionEs,
+    en: menuDish?.descriptionEn,
+  };
+  const description = descriptions[lang] || t(`landing.kitchen.dishes.${dish.key}.text`);
 
   return (
     // The whole card opens the menu (stretched link from the heading).

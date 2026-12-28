@@ -2,6 +2,7 @@ import { openingStatus, RESTAURANT_INFO } from '@pachamama/shared';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { de } from 'react-day-picker/locale/de';
+import { enGB } from 'react-day-picker/locale/en-GB';
 import { es } from 'react-day-picker/locale/es';
 import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
@@ -22,6 +23,8 @@ interface DateStepProps {
 }
 
 /** Step 2: pick a day. Only days the API lists for the month can be chosen. */
+const CALENDAR_LOCALES = { de, es, en: enGB };
+
 export function DateStep({ query, month, onMonthChange, date, onChange }: DateStepProps) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -53,7 +56,7 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
         <Calendar
           mode="single"
           required
-          locale={lang === 'es' ? es : de}
+          locale={CALENDAR_LOCALES[lang]}
           weekStartsOn={1}
           today={today}
           month={month}

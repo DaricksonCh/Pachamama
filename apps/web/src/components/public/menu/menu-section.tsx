@@ -1,15 +1,24 @@
-import { ALLERGENS, type Language } from '@pachamama/shared';
+import { ALLERGENS, localizedText, type Language } from '@pachamama/shared';
 import { useTranslation } from 'react-i18next';
 import { formatPrice } from '@/features/menu/price-format';
 import { cn } from '@/lib/utils';
 import { LazySection } from '../lazy-section';
 import { useReveal } from '../use-reveal';
-import { type MenuDish, type MenuSectionData, pickText } from './menu-groups';
+import { Localized } from '../localized';
+import type { MenuDish, MenuSectionData } from './menu-groups';
+
+type Described = Pick<MenuDish, 'descriptionDe' | 'descriptionEs' | 'descriptionEn'>;
+
+const hasDescription = (lang: Language, item: Described) =>
+  localizedText(lang, {
+    de: item.descriptionDe,
+    es: item.descriptionEs,
+    en: item.descriptionEn,
+  }).text !== '';
 
 function DishCard({ dish, lang }: { dish: MenuDish; lang: Language }) {
   const { t } = useTranslation();
   const ref = useReveal<HTMLLIElement>();
-  const description = pickText(lang, dish.descriptionDe ?? '', dish.descriptionEs ?? '');
   const { image } = dish;
 
   return (
@@ -36,13 +45,20 @@ function DishCard({ dish, lang }: { dish: MenuDish; lang: Language }) {
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-xl leading-tight break-words text-selva md:text-2xl">
-          {pickText(lang, dish.nameDe, dish.nameEs)}
+          <Localized lang={lang} de={dish.nameDe} es={dish.nameEs} en={dish.nameEn} />
         </h3>
         <p className="mt-2 text-lg font-semibold text-selva tabular-nums">
           {formatPrice(lang, dish.price)}
         </p>
-        {description ? (
-          <p className="mt-3 text-sm leading-6 text-tierra/80">{description}</p>
+        {hasDescription(lang, dish) ? (
+          <p className="mt-3 text-sm leading-6 text-tierra/80">
+            <Localized
+              lang={lang}
+              de={dish.descriptionDe}
+              es={dish.descriptionEs}
+              en={dish.descriptionEn}
+            />
+          </p>
         ) : null}
         {dish.diet ? (
           <span className="mt-3 inline-flex rounded-full border border-selva/25 px-2 py-1 text-xs font-semibold text-selva">
@@ -97,8 +113,14 @@ type Props = {
 export function MenuSection({ section, lang, groupStart, filtering, eager }: Props) {
   const { t } = useTranslation();
   const { category, anchor, number, dishes, group } = section;
-  const other = pickText(lang, category.nameEs, category.nameDe);
-  const description = pickText(lang, category.descriptionDe ?? '', category.descriptionEs ?? '');
+  const { text: name } = localizedText(lang, {
+    de: category.nameDe,
+    es: category.nameEs,
+    en: category.nameEn,
+  });
+  // Second name under the title: Spanish on the German and English pages, German on the Spanish.
+  const otherLang = lang === 'es' ? 'de' : 'es';
+  const other = otherLang === 'de' ? category.nameDe : category.nameEs;
 
   const content = (
     <section aria-labelledby={`${anchor}-title`}>
@@ -120,15 +142,22 @@ export function MenuSection({ section, lang, groupStart, filtering, eager }: Pro
             tabIndex={-1}
             className="font-display text-3xl text-selva focus-visible:outline-2 focus-visible:outline-offset-4 md:text-4xl"
           >
-            {pickText(lang, category.nameDe, category.nameEs)}
+            <Localized lang={lang} de={category.nameDe} es={category.nameEs} en={category.nameEn} />
           </h2>
-          {other !== pickText(lang, category.nameDe, category.nameEs) ? (
-            <p lang={lang === 'de' ? 'es' : 'de'} className="mt-2 text-sm text-muted-foreground">
+          {other !== name ? (
+            <p lang={otherLang} className="mt-2 text-sm text-muted-foreground">
               {other}
             </p>
           ) : null}
-          {description ? (
-            <p className="mt-3 max-w-prose text-muted-foreground">{description}</p>
+          {hasDescription(lang, category) ? (
+            <p className="mt-3 max-w-prose text-muted-foreground">
+              <Localized
+                lang={lang}
+                de={category.descriptionDe}
+                es={category.descriptionEs}
+                en={category.descriptionEn}
+              />
+            </p>
           ) : null}
         </div>
         <span className="text-sm whitespace-nowrap text-muted-foreground">

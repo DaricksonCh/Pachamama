@@ -11,12 +11,13 @@ import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { dishListPath } from '@/features/menu/use-dish-filters';
 import { useDishStatus } from '@/features/menu/use-dish-status';
+import { useMenuName } from '@/features/menu/use-menu-name';
 import { ApiError } from '@/lib/api';
 
 const FORM_SKELETON = ['h-9', 'h-9', 'h-20', 'h-9', 'h-32'];
 
 export function DishFormPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
   const [search] = useSearchParams();
@@ -42,7 +43,7 @@ export function DishFormPage() {
       }),
     [navigate, location.state],
   );
-  const nameOf = (d: AdminDish) => (i18n.language === 'es' ? d.nameEs : d.nameDe);
+  const nameOf = useMenuName();
   const dishStatus = useDishStatus(nameOf, goBack);
   const dish = dishQuery.data;
 

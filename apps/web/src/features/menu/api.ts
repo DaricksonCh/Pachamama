@@ -145,16 +145,20 @@ export function useUploadDishImage() {
       file,
       altDe,
       altEs,
+      altEn,
     }: {
       id: number;
       file: File;
       altDe: string;
       altEs: string;
+      /** Optional: empty means the German text is used. */
+      altEn: string;
     }) => {
       const form = new FormData();
       form.set('image', file);
       form.set('altDe', altDe);
       form.set('altEs', altEs);
+      form.set('altEn', altEn);
       return (await apiSend('PUT', `${BASE}/dishes/${id}/image`, form, dishResponse)).data;
     },
   );

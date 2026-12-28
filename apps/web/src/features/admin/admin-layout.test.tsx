@@ -246,4 +246,25 @@ describe('AdminLayout landmarks and login redirect', () => {
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
   });
+
+  it('can be used in English and remembers the choice', async () => {
+    mockApi({
+      '/api/v1/me': () => Response.json({ data: USER }),
+      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
+    });
+    renderAt('/admin');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Idioma: ES' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Deutsch',
+      'Español',
+      'English',
+    ]);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'English' }));
+
+    expect(await screen.findByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+    expect(localStorage.getItem('pachamama.adminLanguage')).toBe('en');
+    localStorage.removeItem('pachamama.adminLanguage');
+  });
 });

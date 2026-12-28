@@ -8,7 +8,7 @@ import { usePageMeta } from '@/components/public/use-page-meta';
 
 const h2 = 'font-display text-2xl font-medium tracking-tight text-selva';
 
-/** Impressum (§ 5 DDG). German is binding; Spanish is a courtesy translation of the same content. */
+/** Impressum (§ 5 DDG). German is binding; Spanish and English are courtesy translations of the same content. */
 export function ImprintPage() {
   const { t } = useTranslation();
   const lang = useLang();
@@ -29,7 +29,7 @@ export function ImprintPage() {
               {t('imprint.notice')}
             </p>
           ) : null}
-          {lang === 'es' ? (
+          {lang !== 'de' ? (
             <p className="text-sm text-muted-foreground">{t('imprint.translationNote')}</p>
           ) : null}
 

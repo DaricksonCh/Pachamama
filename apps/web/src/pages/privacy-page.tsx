@@ -1,4 +1,5 @@
 import {
+  INTL_LOCALES,
   LEGAL_PLACEHOLDER,
   PRIVACY_POLICY_UPDATED,
   RESTAURANT_INFO,
@@ -50,7 +51,7 @@ export function PrivacyPage() {
   const provisional = legalHasPlaceholders();
 
   const value = (v: string) => (v === LEGAL_PLACEHOLDER ? t('privacy.pending') : v);
-  const updated = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'es-ES', {
+  const updated = new Intl.DateTimeFormat(INTL_LOCALES[lang], {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${PRIVACY_POLICY_UPDATED}T00:00:00Z`));
@@ -74,7 +75,7 @@ export function PrivacyPage() {
               {t('privacy.notice')}
             </p>
           ) : null}
-          {lang === 'es' ? (
+          {lang !== 'de' ? (
             <p className="text-sm text-muted-foreground">{t('privacy.translationNote')}</p>
           ) : null}
 

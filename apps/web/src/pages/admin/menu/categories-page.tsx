@@ -1,4 +1,4 @@
-import type { AdminCategory, MenuStatus } from '@pachamama/shared';
+import type { MenuStatus } from '@pachamama/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -17,19 +17,20 @@ import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useCategoryStatus } from '@/features/menu/use-category-status';
+import { useMenuName } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
 
 type Filter = 'active' | 'archived';
 
 export function CategoriesPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: user } = useCurrentUser();
   const isAdmin = user?.role === 'admin';
   const [filter, setFilter] = useState<Filter>('active');
   const status: MenuStatus | undefined = filter === 'archived' ? 'archived' : undefined;
   const { data, isPending, isError, refetch } = useCategories(status);
 
-  const nameOf = (c: AdminCategory) => (i18n.language === 'es' ? c.nameEs : c.nameDe);
+  const nameOf = useMenuName();
   const categoryStatus = useCategoryStatus(nameOf);
   // Si la lista quedó desfasada (otra persona añadió o archivó categorías), se recarga.
   const reorder = useReorderList('categories', data, nameOf, () => void refetch());
