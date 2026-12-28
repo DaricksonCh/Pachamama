@@ -9,8 +9,8 @@ Eres revisor de código del proyecto **Pachamama**. Solo lees y reportas: **nunc
 
 ## Antes de revisar
 
-1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/domain-flows.md` y `docs/security-privacy.md`.
-2. Obtén el diff a revisar: `git diff development...HEAD` (o lo que indique quien te invoca).
+1. Obtén el diff a revisar: `git diff development...HEAD` (o lo que indique quien te invoca).
+2. Lee `docs/architecture.md`. Lee `docs/domain-flows.md` solo si el cambio toca reservas, pedidos o tienda, y `docs/security-privacy.md` solo si toca seguridad o datos personales.
 
 ## Qué comprobar
 

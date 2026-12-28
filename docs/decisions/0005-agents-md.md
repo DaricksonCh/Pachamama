@@ -10,7 +10,7 @@ Hoy se trabaja con Claude Code, pero no se descarta usar Codex, Cursor u otros a
 ## Decisión
 
 - `AGENTS.md` (estándar abierto, leído por Codex, Cursor y otros) es la **única fuente** de contexto y reglas.
-- `CLAUDE.md` solo importa `@AGENTS.md`.
+- `CLAUDE.md` solo importa `@AGENTS.md`. _Nota (2026-12-28): también puede contener reglas exclusivas de Claude Code (delegación, modelos, modo plan), sin repetir las comunes._
 - El detalle vive en `docs/` (Markdown normal); el avance en `docs/roadmap.md`.
 - MCP: `.mcp.json` en el repo (Claude Code); `docs/tooling.md` (antes `docs/mcp.md`) explica el equivalente en Cursor y Codex.
 
