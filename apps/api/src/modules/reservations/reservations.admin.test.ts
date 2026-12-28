@@ -31,7 +31,7 @@ type Seed = {
   partySize: number;
   name: string;
   email: string;
-  lang: 'de' | 'es';
+  lang: 'de' | 'es' | 'en';
   status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed' | 'no_show';
 };
 async function seed(over: Partial<Seed> = {}) {
@@ -165,6 +165,14 @@ describe('GET /:id/message-preview', () => {
     expect(res.body.data.body).toContain('Ana Pérez');
     expect(res.body.data.body).not.toContain('{name}');
     expect(res.body.data.subject.length).toBeGreaterThan(0);
+  });
+  it('renders the English template for English customers', async () => {
+    const id = await seed({ lang: 'en' });
+    const res = await get(`/${id}/message-preview?status=confirmed`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.lang).toBe('en');
+    expect(res.body.data.body).toContain('Ana Pérez');
+    expect(res.body.data.body).toMatch(/reservation/i);
   });
   it.each(['pending', 'completed', 'x', ''])('status "%s" → 400', async (s) => {
     const id = await seed();

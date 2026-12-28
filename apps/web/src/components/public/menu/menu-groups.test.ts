@@ -9,8 +9,10 @@ const dish = (o: Partial<Dish> = {}): Dish => ({
   id: 1,
   nameDe: 'Ceviche',
   nameEs: 'Ceviche',
+  nameEn: null,
   descriptionDe: 'Fisch mit Limette',
   descriptionEs: 'Pescado con limón',
+  descriptionEn: null,
   price: 10,
   diet: null,
   allergens: [],
@@ -21,8 +23,10 @@ const cat = (id: number, nameDe: string, dishes: Dish[] = [dish()]): Category =>
   id,
   nameDe,
   nameEs: nameDe,
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   dishes,
 });
 
@@ -46,6 +50,13 @@ describe('menu groups', () => {
     expect(dishMatches(dish(), 'LIMON', 'all')).toBe(true);
     expect(dishMatches(dish(), 'pescado', 'all')).toBe(true);
     expect(dishMatches(dish(), 'steak', 'all')).toBe(false);
+  });
+
+  it('also searches the English texts', () => {
+    const translated = dish({ nameEn: 'Classic ceviche', descriptionEn: 'Fish with lime juice' });
+    expect(dishMatches(translated, 'classic', 'all')).toBe(true);
+    expect(dishMatches(translated, 'lime juice', 'all')).toBe(true);
+    expect(dishMatches(dish(), 'lime juice', 'all')).toBe(false);
   });
 
   it('filters by diet', () => {

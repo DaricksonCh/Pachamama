@@ -1,4 +1,5 @@
 import { RESTAURANT_TIME_ZONE, type Language } from '@pachamama/shared';
+import { intlLocale } from '@/lib/intl-locale';
 
 /** `YYYY-MM-DD` of a calendar date (the day the visitor sees in the date picker). */
 export function toIsoDate(date: Date): string {
@@ -34,7 +35,7 @@ export function restaurantToday(now: Date = new Date()): Date {
 
 /** Long date label ("Mittwoch, 25. November 2026"), parsed at UTC noon so no zone can shift the day. */
 export function formatDateLabel(iso: string, lang: Language): string {
-  return new Intl.DateTimeFormat(lang, {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: RESTAURANT_TIME_ZONE,
     weekday: 'long',
     day: 'numeric',
@@ -45,7 +46,7 @@ export function formatDateLabel(iso: string, lang: Language): string {
 
 /** Restaurant-local `HH:mm` of an instant (never the browser's zone), formatted for `lang`. */
 export function formatLocalTime(startsAt: string, lang: string): string {
-  return new Intl.DateTimeFormat(lang, {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: RESTAURANT_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
@@ -58,7 +59,7 @@ export const isLunch = (time: string): boolean => time < '17:00';
 
 /** Short date for the summary ("Mi., 25. Nov."), same UTC-noon trick as `formatDateLabel`. */
 export function formatDateShort(iso: string, lang: Language): string {
-  return new Intl.DateTimeFormat(lang, {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: RESTAURANT_TIME_ZONE,
     weekday: 'short',
     day: 'numeric',

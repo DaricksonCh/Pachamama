@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { z } from 'zod';
+import { useLang } from '@/components/public/use-lang';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,21 +23,23 @@ import { Label } from '@/components/ui/label';
 import { FieldError, FormErrorSummary } from '@/features/menu/form-error-summary';
 import { applyServerErrors, errorKey } from '@/features/menu/form-errors';
 import { ApiError } from '@/lib/api';
+import { intlLocale } from '@/lib/intl-locale';
 import { type StoredClosure, useCreateClosure, useDeleteClosure } from './settings-api';
 
 type FormInput = z.input<typeof closureSchema>;
-type FieldName = 'from' | 'to' | 'reasonDe' | 'reasonEs';
-const FIELDS: readonly FieldName[] = ['from', 'to', 'reasonDe', 'reasonEs'];
+type FieldName = 'from' | 'to' | 'reasonDe' | 'reasonEs' | 'reasonEn';
+const FIELDS: readonly FieldName[] = ['from', 'to', 'reasonDe', 'reasonEs', 'reasonEn'];
 const LABEL_KEYS: Record<FieldName, string> = {
   from: 'admin.reservationSettings.closures.from',
   to: 'admin.reservationSettings.closures.to',
   reasonDe: 'admin.reservationSettings.closures.reasonDe',
   reasonEs: 'admin.reservationSettings.closures.reasonEs',
+  reasonEn: 'admin.reservationSettings.closures.reasonEn',
 };
 
 function formatDay(iso: string, lang: string) {
   const [y = 0, m = 1, d = 1] = iso.split('-').map(Number);
-  return new Intl.DateTimeFormat(lang, {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(y, m - 1, d)));
@@ -55,7 +58,7 @@ function ClosureForm() {
   } = useForm<FormInput>({
     shouldFocusError: false,
     resolver: zodResolver(closureSchema),
-    defaultValues: { from: '', to: '', reasonDe: '', reasonEs: '' },
+    defaultValues: { from: '', to: '', reasonDe: '', reasonEs: '', reasonEn: '' },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -65,6 +68,7 @@ function ClosureForm() {
       to: values.to,
       ...(values.reasonDe ? { reasonDe: values.reasonDe } : {}),
       ...(values.reasonEs ? { reasonEs: values.reasonEs } : {}),
+      ...(values.reasonEn ? { reasonEn: values.reasonEn } : {}),
     };
     try {
       await create.mutateAsync(body);
@@ -126,6 +130,7 @@ function ClosureForm() {
         {field('to', 'date')}
         {field('reasonDe', 'text')}
         {field('reasonEs', 'text')}
+        {field('reasonEn', 'text')}
       </div>
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting
@@ -138,16 +143,22 @@ function ClosureForm() {
 
 /** Cierres próximos con borrado confirmado + formulario para añadir uno. */
 export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const lang = useLang();
   const remove = useDeleteClosure();
   const [target, setTarget] = useState<StoredClosure | null>(null);
 
-  const reasonOf = (c: StoredClosure) =>
-    (i18n.language === 'es' ? c.reasonEs || c.reasonDe : c.reasonDe || c.reasonEs) ||
-    t('admin.reservationSettings.closures.noReason');
+  // Every reason is optional: the panel language first, then whichever one was written.
+  const reasonOf = (c: StoredClosure) => {
+    const reasons = { de: c.reasonDe, es: c.reasonEs, en: c.reasonEn };
+    const shown = ([lang, 'de', 'es', 'en'] as const).find((l) => reasons[l]);
+    return shown
+      ? { text: reasons[shown], lang: shown }
+      : { text: t('admin.reservationSettings.closures.noReason'), lang };
+  };
   const range = (c: StoredClosure) => ({
-    from: formatDay(c.from, i18n.language),
-    to: formatDay(c.to, i18n.language),
+    from: formatDay(c.from, lang),
+    to: formatDay(c.to, lang),
   });
 
   const confirmDelete = async () => {
@@ -177,25 +188,30 @@ export function ClosuresList({ closures }: { closures: StoredClosure[] }) {
           <p className="text-muted-foreground">{t('admin.reservationSettings.closures.empty')}</p>
         ) : (
           <ul className="max-w-2xl divide-y rounded-md border">
-            {closures.map((closure) => (
-              <li key={closure.id} className="flex items-center justify-between gap-3 p-3">
-                <div>
-                  <p className="font-medium">
-                    {t('admin.reservationSettings.closures.period', range(closure))}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{reasonOf(closure)}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
-                  onClick={() => setTarget(closure)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
+            {closures.map((closure) => {
+              const reason = reasonOf(closure);
+              return (
+                <li key={closure.id} className="flex items-center justify-between gap-3 p-3">
+                  <div>
+                    <p className="font-medium">
+                      {t('admin.reservationSettings.closures.period', range(closure))}
+                    </p>
+                    <p className="text-sm text-muted-foreground" lang={reason.lang}>
+                      {reason.text}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('admin.reservationSettings.closures.deleteNamed', range(closure))}
+                    onClick={() => setTarget(closure)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

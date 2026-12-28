@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 // The hero title is two lines (title + italic second line), joined by a line break.
 const TITLE_DE = /^Von der Erde.s*Auf deinen Tisch.$/;
+const TITLE_EN = /^From the earth\.\s*To your table\.$/;
 const TITLE_ES = /^De la tierra.s*A tu mesa.$/;
 
 test.describe('flujo de usuario: idioma y navegación', () => {
@@ -81,18 +82,17 @@ test.describe('flujo de usuario: idioma y navegación', () => {
     );
   });
 
-  test('el selector de idioma muestra EN desactivado y sin efecto', async ({ page, isMobile }) => {
-    await page.goto('/de');
+  test('el usuario cambia a inglés y sigue en la misma página', async ({ page, isMobile }) => {
+    await page.goto('/de/speisekarte');
     if (isMobile) await page.getByRole('button', { name: 'Menü öffnen' }).click();
-    await page
-      .getByRole('button', { name: /^(Sprache|Idioma): / })
-      .filter({ visible: true })
-      .click();
-    const english = page.getByRole('menuitem', { name: /English/ });
-    await expect(english).toBeVisible();
-    await expect(english).toBeDisabled();
-    await english.click({ force: true });
-    await expect(page).toHaveURL(/\/de$/);
+    await switchLanguage(page, 'English');
+    await expect(page).toHaveURL(/\/en\/menu$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Peru, bite by bite.');
+    await expect(page.getByRole('link', { name: /Menu as PDF/ }).first()).toHaveAttribute(
+      'href',
+      '/api/v1/menu/pdf?lang=en',
+    );
   });
 
   test('el menú móvil se abre y navega', async ({ page, isMobile }) => {
@@ -133,6 +133,8 @@ test.describe('flujo de usuario: idioma y navegación', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE_DE);
     await page.goto('/es');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE_ES);
+    await page.goto('/en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE_EN);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect
       .poll(() =>

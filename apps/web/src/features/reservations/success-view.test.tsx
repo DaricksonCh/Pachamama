@@ -49,6 +49,6 @@ describe('SuccessView', () => {
     });
     expect(screen.getByText('19:00')).toBeVisible();
     expect(locales.length).toBeGreaterThan(0);
-    expect(locales).toEqual(['es']);
+    expect(locales).toEqual(['es-ES']);
   });
 });

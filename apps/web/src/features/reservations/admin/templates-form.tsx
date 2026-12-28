@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  type Language,
   MESSAGE_TEMPLATE_KINDS,
   type MessageTemplateKind,
   renderTemplate,
+  SUPPORTED_LANGUAGES,
 } from '@pachamama/shared';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -18,8 +20,6 @@ import { applyServerErrors, errorKey } from '@/features/menu/form-errors';
 import { ApiError } from '@/lib/api';
 import { type StoredTemplate, useSaveTemplate } from './settings-api';
 
-type Lang = 'de' | 'es';
-const LANGS: readonly Lang[] = ['de', 'es'];
 const VARIABLES = ['name', 'date', 'time', 'party'] as const;
 const SUBJECT_MAX = 150;
 const BODY_MAX = 4000;
@@ -36,9 +36,10 @@ const formSchema = z.object({
 type FormValues = z.input<typeof formSchema>;
 
 /** Datos de ejemplo de la vista previa (la fecha sigue el formato del idioma del texto). */
-const SAMPLE: Record<Lang, { name: string; date: string; time: string; party: number }> = {
+const SAMPLE: Record<Language, { name: string; date: string; time: string; party: number }> = {
   es: { name: 'Ana García', date: 'sáb., 28 nov. 2026', time: '20:00', party: 4 },
   de: { name: 'Ana García', date: 'Sa., 28. Nov. 2026', time: '20:00', party: 4 },
+  en: { name: 'Ana García', date: 'Sat, 28 Nov 2026', time: '20:00', party: 4 },
 };
 
 function Counter({ id, count, max }: { id: string; count: number; max: number }) {
@@ -60,7 +61,7 @@ function TemplateForm({
   onDirtyChange,
 }: {
   kind: MessageTemplateKind;
-  lang: Lang;
+  lang: Language;
   template?: StoredTemplate;
   onDirtyChange: (id: string, dirty: boolean) => void;
 }) {
@@ -162,7 +163,7 @@ function TemplateForm({
   );
 }
 
-/** Los 4 textos de correo (de/es), cada uno en una sección desplegable y con guardado propio. */
+/** Los 4 textos de correo (de/es/en), cada uno en una sección desplegable y con guardado propio. */
 export function TemplatesForm({
   templates,
   onDirtyChange,
@@ -200,7 +201,7 @@ export function TemplatesForm({
               {tt(`kinds.${kind}`)}
             </summary>
             <div className="space-y-4 p-3 pt-0">
-              {LANGS.map((lang) => (
+              {SUPPORTED_LANGUAGES.map((lang) => (
                 <TemplateForm
                   key={lang}
                   kind={kind}

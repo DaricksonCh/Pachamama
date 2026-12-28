@@ -69,8 +69,10 @@ export interface MenuCategoriesTable {
   id: AutoId;
   nameDe: string;
   nameEs: string;
+  nameEn: string | null;
   descriptionDe: string | null;
   descriptionEs: string | null;
+  descriptionEn: string | null;
   sortOrder: WithDefault<number>;
   status: WithDefault<MenuStatus>;
   createdAt: DefaultDate;
@@ -82,8 +84,10 @@ export interface DishesTable {
   categoryId: number;
   nameDe: string;
   nameEs: string;
+  nameEn: string | null;
   descriptionDe: string | null;
   descriptionEs: string | null;
+  descriptionEn: string | null;
   /** DECIMAL(10,2): mysql2 lo devuelve como string ("12.50"). */
   price: string;
   diet: 'vegan' | 'vegetarian' | null;
@@ -92,6 +96,7 @@ export interface DishesTable {
   imageKey: string | null;
   imageAltDe: string | null;
   imageAltEs: string | null;
+  imageAltEn: string | null;
   sortOrder: WithDefault<number>;
   status: WithDefault<MenuStatus>;
   isProvisional: WithDefault<boolean>;
@@ -102,7 +107,7 @@ export interface DishesTable {
 
 export type ReservationStatus =
   'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed' | 'no_show';
-export type ReservationLang = 'de' | 'es';
+export type ReservationLang = 'de' | 'es' | 'en';
 export type ReservationMessageKind = 'received' | 'confirmed' | 'rejected' | 'cancelled';
 
 export interface OpeningHoursTable {
@@ -121,6 +126,7 @@ export interface ClosuresTable {
   toDate: Date;
   reasonDe: string | null;
   reasonEs: string | null;
+  reasonEn: string | null;
 }
 
 export interface ReservationSettingsTable {

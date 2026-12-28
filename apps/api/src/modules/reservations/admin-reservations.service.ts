@@ -50,6 +50,7 @@ function variables(r: Row) {
 const FALLBACK_SUBJECT = {
   de: 'Ihre Reservierung im Pachamama',
   es: 'Su reserva en Pachamama',
+  en: 'Your reservation at Pachamama',
 } as const;
 
 type DecisionKind = MessageTemplateKind & ReservationStatus;

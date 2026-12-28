@@ -66,7 +66,7 @@ export function SiteHeader() {
       >
         {t('nav.skip')}
       </a>
-      <div className="mx-auto flex min-h-24 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-14">
+      <div className="mx-auto flex min-h-24 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-6 xl:px-14">
         <Link
           to={publicPath('home', lang)}
           className="flex shrink-0 items-center gap-3 justify-self-start rounded-sm border-2 border-selva px-3 py-2 transition-colors hover:bg-selva/5 focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -79,7 +79,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t('nav.label')} className="hidden lg:block">
-          <ul className="flex items-center gap-5 text-sm font-medium xl:gap-8">
+          <ul className="flex items-center gap-4 text-sm font-medium whitespace-nowrap xl:gap-8">
             {NAV_PAGES.map((page) => (
               <li key={page}>
                 <NavLink to={publicPath(page, lang)} className={navLinkClass}>
@@ -90,10 +90,14 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 justify-self-end md:gap-4">
-          <InstagramLink className="hidden text-selva lg:inline-flex" />
-          <LanguageSwitcher showUpcoming className="hidden md:inline-flex" />
-          <ReserveButton tone="onLight" size="sm" className="hidden sm:inline-flex" />
+        <div className="flex items-center gap-2 justify-self-end md:gap-4 lg:gap-2 xl:gap-4">
+          <InstagramLink className="hidden text-selva xl:inline-flex" />
+          <LanguageSwitcher className="hidden md:inline-flex" />
+          <ReserveButton
+            tone="onLight"
+            size="sm"
+            className="hidden whitespace-nowrap sm:inline-flex"
+          />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               className="inline-flex size-11 items-center justify-center rounded-md text-selva transition-colors hover:bg-selva/10 focus-visible:outline-2 lg:hidden"
@@ -125,7 +129,6 @@ export function SiteHeader() {
                 <ReserveButton tone="onDark" />
                 <div className="flex items-center justify-between gap-4">
                   <LanguageSwitcher
-                    showUpcoming
                     align="start"
                     className="text-base focus-visible:outline-maiz"
                   />

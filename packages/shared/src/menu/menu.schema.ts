@@ -43,8 +43,11 @@ const visibleOrHidden = z.enum(['visible', 'hidden']);
 export const categoryInputSchema = z.object({
   nameDe: requiredName(80),
   nameEs: requiredName(80),
+  /** English is optional everywhere: the site shows the German text when it is missing. */
+  nameEn: optionalText(80),
   descriptionDe: optionalText(500),
   descriptionEs: optionalText(500),
+  descriptionEn: optionalText(500),
   status: visibleOrHidden,
 });
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
@@ -58,8 +61,10 @@ export const dishInputSchema = z.object({
   categoryId: z.number({ error: 'validation.required' }).int().positive(),
   nameDe: requiredName(120),
   nameEs: requiredName(120),
+  nameEn: optionalText(120),
   descriptionDe: optionalText(1000),
   descriptionEs: optionalText(1000),
+  descriptionEn: optionalText(1000),
   price: priceSchema,
   diet: z.enum(DIETS).nullable(),
   allergens: allergensSchema,
@@ -73,10 +78,15 @@ export const dishUpdateSchema = dishInputSchema.partial().extend({
   status: z.enum(MENU_STATUSES).optional(),
   imageAltDe: altText.optional(),
   imageAltEs: altText.optional(),
+  imageAltEn: optionalText(200).optional(),
 });
 export type DishUpdate = z.infer<typeof dishUpdateSchema>;
 
-export const imageAltSchema = z.object({ altDe: altText, altEs: altText });
+export const imageAltSchema = z.object({
+  altDe: altText,
+  altEs: altText,
+  altEn: optionalText(200),
+});
 
 export const reorderSchema = z.object({
   ids: z
@@ -96,8 +106,10 @@ export const adminCategorySchema = z.object({
   id: z.number().int(),
   nameDe: z.string(),
   nameEs: z.string(),
+  nameEn: nullableText,
   descriptionDe: nullableText,
   descriptionEs: nullableText,
+  descriptionEn: nullableText,
   sortOrder: z.number().int(),
   status: z.enum(MENU_STATUSES),
   dishCount: z.number().int(),
@@ -110,14 +122,17 @@ export const adminDishSchema = z.object({
   categoryId: z.number().int(),
   nameDe: z.string(),
   nameEs: z.string(),
+  nameEn: nullableText,
   descriptionDe: nullableText,
   descriptionEs: nullableText,
+  descriptionEn: nullableText,
   price: z.number(),
   diet: z.enum(DIETS).nullable(),
   allergens: z.array(z.enum(ALLERGEN_CODES)),
   imageUrl: imageUrls.nullable(),
   imageAltDe: nullableText,
   imageAltEs: nullableText,
+  imageAltEn: nullableText,
   sortOrder: z.number().int(),
   status: z.enum(MENU_STATUSES),
   isProvisional: z.boolean(),
@@ -133,19 +148,25 @@ export const publicMenuSchema = z.object({
       id: z.number().int(),
       nameDe: z.string(),
       nameEs: z.string(),
+      nameEn: nullableText,
       descriptionDe: nullableText,
       descriptionEs: nullableText,
+      descriptionEn: nullableText,
       dishes: z.array(
         z.object({
           id: z.number().int(),
           nameDe: z.string(),
           nameEs: z.string(),
+          nameEn: nullableText,
           descriptionDe: nullableText,
           descriptionEs: nullableText,
+          descriptionEn: nullableText,
           price: z.number(),
           diet: z.enum(DIETS).nullable(),
           allergens: z.array(z.enum(ALLERGEN_CODES)),
-          image: z.object({ url: imageUrls, altDe: z.string(), altEs: z.string() }).nullable(),
+          image: z
+            .object({ url: imageUrls, altDe: z.string(), altEs: z.string(), altEn: nullableText })
+            .nullable(),
         }),
       ),
     }),

@@ -1,5 +1,5 @@
 /** Idiomas del sitio. El primero es el idioma por defecto. */
-export const SUPPORTED_LANGUAGES = ['de', 'es'] as const;
+export const SUPPORTED_LANGUAGES = ['de', 'es', 'en'] as const;
 
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 

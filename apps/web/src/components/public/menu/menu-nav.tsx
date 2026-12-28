@@ -2,7 +2,8 @@ import type { Language } from '@pachamama/shared';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { ALLERGENS_ANCHOR, type MenuGroup, type MenuSectionData, pickText } from './menu-groups';
+import { Localized } from '../localized';
+import { ALLERGENS_ANCHOR, type MenuGroup, type MenuSectionData } from './menu-groups';
 import { goToSection } from './use-scroll-spy';
 
 type Props = {
@@ -50,7 +51,12 @@ export function MenuBar({ sections, lang, showAllergens, active }: Props) {
                     : 'border-selva/25 text-selva hover:border-selva/60 hover:bg-selva/5',
                 )}
               >
-                {pickText(lang, section.category.nameDe, section.category.nameEs)}
+                <Localized
+                  lang={lang}
+                  de={section.category.nameDe}
+                  es={section.category.nameEs}
+                  en={section.category.nameEn}
+                />
                 <span className="text-xs">{section.dishes.length || '—'}</span>
               </a>
             </li>
@@ -110,7 +116,12 @@ export function MenuSidebar({ sections, lang, showAllergens, active }: Props) {
                         )}
                       >
                         <span>
-                          {pickText(lang, section.category.nameDe, section.category.nameEs)}
+                          <Localized
+                            lang={lang}
+                            de={section.category.nameDe}
+                            es={section.category.nameEs}
+                            en={section.category.nameEn}
+                          />
                         </span>
                         <span className="text-xs">{section.dishes.length || '—'}</span>
                       </a>

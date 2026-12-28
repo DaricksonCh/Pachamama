@@ -9,11 +9,11 @@ import { CategoryForm } from '@/features/menu/category-form';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { useCategoryStatus } from '@/features/menu/use-category-status';
-import type { AdminCategory } from '@pachamama/shared';
+import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { ApiError } from '@/lib/api';
 
 export function CategoryFormPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
   const { data: user } = useCurrentUser();
@@ -24,7 +24,8 @@ export function CategoryFormPage() {
 
   const readOnly = user?.role !== 'admin';
   const goBack = useCallback(() => void navigate('/admin/menu/categories'), [navigate]);
-  const nameOf = (c: AdminCategory) => (i18n.language === 'es' ? c.nameEs : c.nameDe);
+  const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const categoryStatus = useCategoryStatus(nameOf, goBack);
 
   let title = t('admin.menu.categories.new');
@@ -94,7 +95,12 @@ export function CategoryFormPage() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('admin.menu.categories.backToList')}
         </Link>
-        <h1 className="font-display text-3xl font-bold">{title}</h1>
+        <h1
+          lang={category && !isNew ? nameLangOf(category) : undefined}
+          className="font-display text-3xl font-bold"
+        >
+          {title}
+        </h1>
       </div>
       {body}
     </section>

@@ -25,11 +25,17 @@ const send = (
 
 type Snapshot = {
   hours: { weekday: number; opens: string; closes: string }[];
-  closures: { fromDate: Date; toDate: Date; reasonDe: string | null; reasonEs: string | null }[];
+  closures: {
+    fromDate: Date;
+    toDate: Date;
+    reasonDe: string | null;
+    reasonEs: string | null;
+    reasonEn: string | null;
+  }[];
   settings: { slotMinutes: number; hoursConfirmed: boolean } & Record<string, unknown>;
   templates: {
     kind: 'received' | 'confirmed' | 'rejected' | 'cancelled';
-    lang: 'de' | 'es';
+    lang: 'de' | 'es' | 'en';
     subject: string;
     body: string;
   }[];
@@ -48,7 +54,7 @@ beforeEach(async () => {
     hours: await db.selectFrom('openingHours').select(['weekday', 'opens', 'closes']).execute(),
     closures: await db
       .selectFrom('closures')
-      .select(['fromDate', 'toDate', 'reasonDe', 'reasonEs'])
+      .select(['fromDate', 'toDate', 'reasonDe', 'reasonEs', 'reasonEn'])
       .execute(),
     settings: await db.selectFrom('reservationSettings').selectAll().executeTakeFirstOrThrow(),
     templates: await db.selectFrom('reservationMessageTemplates').selectAll().execute(),
@@ -124,13 +130,20 @@ describe('cierres', () => {
       from: '2099-08-01',
       to: '2099-08-10',
       reasonDe: 'Urlaub',
+      reasonEn: 'Holidays',
     });
     const a = await send('post', '/closures', {
       from: '2099-03-01',
       to: '2099-03-01',
       reasonEs: 'Obras',
     });
-    expect(b.body.data).toMatchObject({ from: '2099-08-01', to: '2099-08-10', reasonDe: 'Urlaub' });
+    expect(b.body.data).toMatchObject({
+      from: '2099-08-01',
+      to: '2099-08-10',
+      reasonDe: 'Urlaub',
+      reasonEn: 'Holidays',
+    });
+    expect(a.body.data).not.toHaveProperty('reasonEn');
 
     const list = await get('/closures');
     expect(list.status).toBe(200);
@@ -170,10 +183,10 @@ describe('ajustes', () => {
 });
 
 describe('plantillas', () => {
-  it('GET devuelve las 8', async () => {
+  it('GET devuelve las 12 (4 por idioma)', async () => {
     const res = await get('/templates');
     expect(res.status).toBe(200);
-    expect(res.body.data).toHaveLength(8);
+    expect(res.body.data).toHaveLength(12);
   });
   it('PUT actualiza una plantilla', async () => {
     const res = await send('put', '/templates/confirmed/es', {
@@ -193,6 +206,14 @@ describe('plantillas', () => {
       subject: string;
     }[];
     expect(all.find((t) => t.kind === 'confirmed' && t.lang === 'es')?.subject).toBe('Hola');
+  });
+  it('PUT actualiza la plantilla en inglés', async () => {
+    const res = await send('put', '/templates/confirmed/en', {
+      subject: 'Hi',
+      body: 'Dear {name}',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ lang: 'en', subject: 'Hi' });
   });
   it('body > 4000 → 400; kind o lang desconocidos → 400', async () => {
     const long = await send('put', '/templates/received/de', {

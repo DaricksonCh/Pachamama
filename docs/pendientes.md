@@ -52,11 +52,13 @@ Leyenda: ⏳ pendiente · ✅ confirmado
 
 ## Contenidos
 
-| Contenido                     | Situación                                       | Estado |
-| ----------------------------- | ----------------------------------------------- | ------ |
-| Historia del restaurante      | Texto de relleno (lorem ipsum)                  | ⏳     |
-| Inicio: Historia y Cocina     | Texto de relleno (lorem ipsum, ADR 0015)        | ⏳     |
-| Textos en español de la carta | Traducidos del alemán/inglés por la IA; revisar | ⏳     |
+| Contenido                                      | Situación                                                                | Estado |
+| ---------------------------------------------- | ------------------------------------------------------------------------ | ------ |
+| Historia del restaurante                       | Texto de relleno (lorem ipsum)                                           | ⏳     |
+| Inicio: Historia y Cocina                      | Texto de relleno (lorem ipsum, ADR 0015)                                 | ⏳     |
+| Textos en español de la carta                  | Traducidos del alemán/inglés por la IA; revisar                          | ⏳     |
+| Textos en inglés (web, carta, correos y panel) | Traducidos del alemán por la IA (ADR 0020); revisar, sobre todo la carta | ⏳     |
+| Textos legales en español e inglés             | Traducciones de cortesía; revisarlas con la versión alemana              | ⏳     |
 
 ## Carta (del PDF `material/menu/menu.pdf`)
 
@@ -125,7 +127,6 @@ Hallazgos de las revisiones que no se corrigieron en el momento (ni seguridad ni
 - Precios de la tienda (bloque de Inicio y página Shop): provisionales.
 - Nombres de la familia en la Inicio: confirmar con el restaurante.
 - Separación comida/bebida en la carta: hoy por palabras clave; lo robusto sería una columna `kind` en la BD.
-- Textos en inglés (EN está desactivado en el selector): traducir y revisar antes de activarlo.
 
 ## Publicación (M4): hosting y correo (propuesto el 2026-12-10)
 
@@ -138,3 +139,11 @@ Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
 - **Correo de envío:** Brevo (UE, plan gratuito de 300 correos/día, con AVV), desde una dirección del dominio (p. ej. `reservas@<dominio>`). El Gmail gratuito no sirve para enviar (no tiene AVV); se queda para **recibir** los avisos de reservas. Alternativa: Google Workspace (≈7 €/mes, con AVV).
 - **Mantenimiento:** actualizaciones de seguridad automáticas, copias diarias de MySQL fuera del servidor (p. ej. Storage Box) con prueba de restauración, aviso de caídas (p. ej. UptimeRobot) y revisión de unos 15 min al mes.
 - **Coste aproximado:** 5–9 €/mes en total.
+
+## Inglés (ADR 0020) — mejoras menores
+
+- El aviso de traducción de las páginas legales (es/en) no enlaza a la versión alemana.
+- El panel no avisa si cambia la descripción alemana de un plato y la inglesa se queda antigua; «Sin inglés» solo mira el nombre, no la descripción.
+- Falta un test de `--fill-en` con fotos (rellenar el texto alternativo inglés y no pisar uno ya escrito).
+- `migrations.test.ts` deshace siempre la última migración: con la siguiente dejará de probar la vuelta atrás de la de inglés.
+- Entre 1024 y 1279 px Instagram solo está en el pie, para que la cabecera quepa en una línea.

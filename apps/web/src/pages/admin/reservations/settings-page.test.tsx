@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ const SUNDAY = { weekday: 0, opens: '13:00', closes: '22:00' };
 
 const templates = () =>
   (['received', 'confirmed', 'rejected', 'cancelled'] as const).flatMap((kind) =>
-    (['de', 'es'] as const).map((lang) => ({
+    (['de', 'es', 'en'] as const).map((lang) => ({
       kind,
       lang,
       subject: `Asunto ${kind} ${lang}`,
@@ -147,6 +147,36 @@ describe('opening hours', () => {
 });
 
 describe('closures', () => {
+  it('sends the optional English reason of a new closure', async () => {
+    const { writes } = setup();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Cierres' }));
+    fireEvent.change(await screen.findByLabelText(/^Desde/), { target: { value: '2027-01-04' } });
+    fireEvent.change(screen.getByLabelText(/^Hasta/), { target: { value: '2027-01-05' } });
+    await userEvent.type(screen.getByLabelText('Motivo (inglés, opcional)'), 'Holidays');
+    await userEvent.click(screen.getByRole('button', { name: 'Añadir cierre' }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({ method: 'POST', body: { reasonEn: 'Holidays' } });
+  });
+
+  it('shows the German reason in the English panel when there is no English one', async () => {
+    await i18n.changeLanguage('en');
+    setup({
+      closures: [
+        {
+          id: 1,
+          from: '2027-01-04',
+          to: '2027-01-05',
+          reasonDe: 'Betriebsferien',
+          reasonEs: 'Vacaciones',
+          reasonEn: null,
+        },
+      ],
+    });
+    await userEvent.click(await screen.findByRole('tab', { name: 'Closures' }));
+    expect(await screen.findByText('Betriebsferien')).toHaveAttribute('lang', 'de');
+  });
+
   it('asks for confirmation before deleting a closure', async () => {
     const { writes } = setup({
       closures: [{ id: 7, from: '2026-12-24', to: '2026-12-26', reasonDe: 'Weihnachten' }],
@@ -191,5 +221,20 @@ describe('email templates', () => {
     expect(
       await screen.findByText('Hola Ana García, sáb., 28 nov. 2026 a las 20:00 para 4.'),
     ).toBeInTheDocument();
+  });
+
+  it('offers every text in the three languages and saves the English one', async () => {
+    const { writes } = setup();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Textos de correo' }));
+
+    expect(await screen.findAllByRole('button', { name: /^Guardar texto/ })).toHaveLength(12);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar texto Reserva confirmada (Inglés)' }),
+    );
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({
+      path: expect.stringMatching(/templates\/confirmed\/en$/),
+      body: { subject: 'Asunto confirmed en', body: 'Texto confirmed en' },
+    });
   });
 });

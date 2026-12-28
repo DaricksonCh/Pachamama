@@ -113,6 +113,14 @@ describe('GET /api/v1/menu', () => {
     expect(json).not.toContain('Preis prüfen');
   });
 
+  it('incluye los textos en inglés, o null si faltan', async () => {
+    await send('patch', `/dishes/${causaId}`, { nameEn: 'Potato terrine' });
+    const res = await request(app).get('/api/v1/menu');
+    const [category] = res.body.data.categories;
+    expect(category).toMatchObject({ nameEn: null, descriptionEn: null });
+    expect(category.dishes[0]).toMatchObject({ nameEn: 'Potato terrine', descriptionEn: null });
+  });
+
   it('omite las categorías visibles sin platos visibles', async () => {
     const empty = await makeCategory({ nameDe: 'Fleisch', nameEs: 'Carnes' });
     const onlyHidden = await makeCategory({ nameDe: 'Fisch', nameEs: 'Pescado' });
@@ -163,6 +171,23 @@ describe('GET /api/v1/menu/pdf', () => {
     expect(text).not.toContain('Oculto');
     expect(text).not.toContain('En oculta');
     expect(text).not.toContain('Archivado');
+  });
+
+  it('?lang=en → PDF en inglés; lo que falta por traducir sale en alemán', async () => {
+    expect((await send('patch', `/dishes/${causaId}`, { nameEn: 'Potato terrine' })).status).toBe(
+      200,
+    );
+    const res = await binary(request(app).get('/api/v1/menu/pdf?lang=en'));
+    expect(res.status).toBe(200);
+    expect(res.headers['content-disposition']).toContain('pachamama-menu-en.pdf');
+    expect(res.headers.etag).toMatch(/-en"$/);
+
+    const text = await pdfText(res.body as Buffer);
+    expect(text).toContain('Potato terrine');
+    expect(text).toContain('Kartoffelterrine mit Hähnchen');
+    expect(text).toContain('Anticucho-Spieß');
+    expect(text).toContain('€13.00');
+    expect(text).toContain('Allergens');
   });
 
   it('idioma ausente o inválido → alemán', async () => {

@@ -4,8 +4,9 @@
  * Not part of check:all on purpose: it is red until the restaurant confirms its data.
  * Run it against the production database before going live (M4).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { SUPPORTED_LANGUAGES } from '@pachamama/shared';
 import { env } from '../src/config/env';
 import { db } from '../src/db/database';
 import {
@@ -17,8 +18,12 @@ import {
 const localesDir = resolve(import.meta.dirname, '../../web/src/locales');
 
 try {
-  const translations = ['de', 'es'].flatMap((lang) =>
-    flattenTranslations(JSON.parse(readFileSync(join(localesDir, lang, 'common.json'), 'utf8'))),
+  const translations = SUPPORTED_LANGUAGES.flatMap((lang) =>
+    readdirSync(join(localesDir, lang))
+      .filter((file) => file.endsWith('.json'))
+      .flatMap((file) =>
+        flattenTranslations(JSON.parse(readFileSync(join(localesDir, lang, file), 'utf8'))),
+      ),
   );
   const dishes = await db
     .selectFrom('dishes')

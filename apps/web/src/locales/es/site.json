@@ -3,10 +3,6 @@
     "lazy": {
       "loading": "Cargando la página…"
     },
-    "language": {
-      "en": "English",
-      "soon": "próximamente"
-    },
     "events": {
       "title": "Eventos",
       "description": "Eventos en Pachamama, Bremen: pronto anunciaremos nuevas fechas.",

@@ -111,4 +111,15 @@ describe('privacy page', () => {
     const { container } = renderPage();
     expect(container.querySelector('iframe, script, [src^="http"]')).toBeNull();
   });
+
+  it('renders in English as a labelled courtesy translation', async () => {
+    await i18n.changeLanguage('en');
+    renderPage();
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
+    expect(screen.getByText(/Courtesy translation.*German version.*legally binding/)).toBeVisible();
+    expect(screen.getByRole('link', { name: /legal notice/ })).toHaveAttribute(
+      'href',
+      '/en/legal-notice',
+    );
+  });
 });

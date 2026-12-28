@@ -103,7 +103,8 @@
   "language": {
     "label": "Idioma",
     "de": "Deutsch",
-    "es": "Español"
+    "es": "Español",
+    "en": "English"
   },
   "social": {
     "instagram": "Pachamama en Instagram",
@@ -192,8 +193,10 @@
         "form": {
           "nameDe": "Nombre (alemán)",
           "nameEs": "Nombre (español)",
+          "nameEn": "Nombre (inglés)",
           "descriptionDe": "Descripción (alemán)",
           "descriptionEs": "Descripción (español)",
+          "descriptionEn": "Descripción (inglés)",
           "visible": "Visible en la carta"
         },
         "errors": {
@@ -216,6 +219,7 @@
         "nowHidden": "«{{name}}» ahora está oculto.",
         "archivedNotice": "Este plato está archivado y no aparece en la carta.",
         "provisional": "Provisional",
+        "noEnglish": "Sin inglés",
         "noImage": "Sin foto",
         "noCategory": "—",
         "hideNamed": "Ocultar {{name}}",
@@ -247,8 +251,10 @@
           "chooseCategory": "Elige una categoría",
           "nameDe": "Nombre (alemán)",
           "nameEs": "Nombre (español)",
+          "nameEn": "Nombre (inglés)",
           "descriptionDe": "Descripción (alemán)",
           "descriptionEs": "Descripción (español)",
+          "descriptionEn": "Descripción (inglés)",
           "counter": "{{count}} de {{max}} caracteres",
           "price": "Precio (€)",
           "priceHint": "Con coma o punto, p. ej. 12,90.",
@@ -267,6 +273,7 @@
           "preview": "Vista previa de la foto",
           "altDe": "Descripción de la foto (alemán)",
           "altEs": "Descripción de la foto (español)",
+          "altEn": "Descripción de la foto (inglés)",
           "altHint": "Describe la foto para quien no puede verla.",
           "visible": "Visible en la carta",
           "provisional": "Provisional (pendiente de revisar)",
@@ -328,7 +335,8 @@
       },
       "editNamed": "Editar {{name}}",
       "viewNamed": "Ver {{name}}",
-      "restoreNamed": "Restaurar {{name}}"
+      "restoreNamed": "Restaurar {{name}}",
+      "englishHint": "Opcional. Si falta el texto en inglés, la web muestra el alemán."
     },
     "reservations": {
       "title": "Reservas",
@@ -360,7 +368,8 @@
       },
       "languages": {
         "de": "alemán",
-        "es": "español"
+        "es": "español",
+        "en": "inglés"
       },
       "errors": {
         "loadFailed": "No se pudieron cargar las reservas.",
@@ -520,6 +529,7 @@
         "to": "Hasta",
         "reasonDe": "Motivo (alemán, opcional)",
         "reasonEs": "Motivo (español, opcional)",
+        "reasonEn": "Motivo (inglés, opcional)",
         "add": "Añadir cierre",
         "added": "Cierre añadido."
       },
@@ -562,7 +572,8 @@
         },
         "languages": {
           "de": "Alemán",
-          "es": "Español"
+          "es": "Español",
+          "en": "Inglés"
         },
         "subject": "Asunto",
         "body": "Mensaje",

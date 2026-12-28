@@ -23,6 +23,7 @@ function toClosure(r: {
   toDate: Date;
   reasonDe: string | null;
   reasonEs: string | null;
+  reasonEn: string | null;
 }): StoredClosure {
   return {
     id: r.id,
@@ -30,6 +31,7 @@ function toClosure(r: {
     to: toIso(r.toDate),
     ...(r.reasonDe ? { reasonDe: r.reasonDe } : {}),
     ...(r.reasonEs ? { reasonEs: r.reasonEs } : {}),
+    ...(r.reasonEn ? { reasonEn: r.reasonEn } : {}),
   };
 }
 
@@ -103,6 +105,7 @@ export function createSettingsRepository(db: Kysely<Database>) {
           toDate: toDate(c.to),
           reasonDe: c.reasonDe ?? null,
           reasonEs: c.reasonEs ?? null,
+          reasonEn: c.reasonEn ?? null,
         })
         .executeTakeFirstOrThrow();
       const row = await db

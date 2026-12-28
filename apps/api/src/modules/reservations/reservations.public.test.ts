@@ -160,6 +160,19 @@ describe('POST /reservations', () => {
     expect(staff?.subject).toContain('Neue Reservierungsanfrage');
   });
 
+  it('an English request is stored and answered in English; the staff notice stays German', async () => {
+    const res = await post(body({ lang: 'en' }));
+    expect(res.status).toBe(201);
+    const row = await db.selectFrom('reservations').selectAll().executeTakeFirstOrThrow();
+    expect(row.lang).toBe('en');
+    const customer = testMailer.sent.find((m) => m.to === 'ana@example.com');
+    const staff = testMailer.sent.find((m) => m.to !== 'ana@example.com');
+    expect(customer?.subject).toMatch(/reservation|request/i);
+    expect(customer?.text).toContain('Ana Pérez');
+    expect(customer?.text).not.toMatch(/\{(name|date|time|party)\}/);
+    expect(staff?.subject).toContain('Neue Reservierungsanfrage');
+  });
+
   it('response carries no personal data', async () => {
     const res = await post(body());
     const raw = JSON.stringify(res.body);

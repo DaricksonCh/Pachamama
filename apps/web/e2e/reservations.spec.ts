@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { axeViolations, row, signIn, uniqueName, useOwnIp } from './admin-helpers';
 import { E2E_STAFF } from './fixtures';
 
-type Lang = 'de' | 'es';
+type Lang = 'de' | 'es' | 'en';
 
 /** Textos del flujo público por idioma (los mismos que los archivos de locales). */
 const TEXT = {
@@ -18,6 +18,7 @@ const TEXT = {
     success: 'Anfrage erhalten',
     heading: { date: 'Welcher Tag?', time: 'Welche Uhrzeit?', details: 'Ihre Angaben' },
     cta: 'Tisch reservieren',
+    menu: 'Menü öffnen',
   },
   es: {
     path: '/es/reservar',
@@ -31,6 +32,21 @@ const TEXT = {
     success: 'Solicitud recibida',
     heading: { date: '¿Qué día?', time: '¿A qué hora?', details: 'Tus datos' },
     cta: 'Reservar mesa',
+    menu: 'Abrir menú',
+  },
+  en: {
+    path: '/en/reservations',
+    party: '2 guests',
+    next: 'Next',
+    submit: 'Send request',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    privacy: /I have read/,
+    success: 'Request received',
+    heading: { date: 'Which day?', time: 'What time?', details: 'Your details' },
+    cta: 'Book a table',
+    menu: 'Open menu',
   },
 } as const;
 
@@ -39,8 +55,8 @@ const TEXT = {
  * (El aforo es de 30 por franja, así que es solo un cinturón de seguridad.)
  */
 function slotIndex(lang: Lang) {
-  const mobile = test.info().project.name === 'mobile' ? 2 : 0;
-  return mobile + (lang === 'es' ? 1 : 0) + test.info().retry * 4;
+  const mobile = test.info().project.name === 'mobile' ? 3 : 0;
+  return mobile + ['de', 'es', 'en'].indexOf(lang) + test.info().retry * 6;
 }
 
 /** Primer día habilitado a 3 o más días vista; pasa al mes siguiente si no queda ninguno. */
@@ -121,7 +137,7 @@ async function bookWithMouse(page: Page, lang: Lang, name: string, withAxe = fal
   return { date, time };
 }
 
-for (const lang of ['de', 'es'] as const) {
+for (const lang of ['de', 'es', 'en'] as const) {
   test(`reservar una mesa de principio a fin y sin fallos de accesibilidad (${lang})`, async ({
     page,
   }) => {
@@ -286,16 +302,14 @@ test.describe('panel de reservas', () => {
   });
 });
 
-for (const lang of ['de', 'es'] as const) {
+for (const lang of ['de', 'es', 'en'] as const) {
   test(`el botón de reservar del encabezado lleva al asistente (${lang})`, async ({
     page,
     isMobile,
   }) => {
     await page.goto(`/${lang}`);
     if (isMobile) {
-      await page
-        .getByRole('button', { name: lang === 'de' ? 'Menü öffnen' : 'Abrir menú' })
-        .click();
+      await page.getByRole('button', { name: TEXT[lang].menu }).click();
     }
     const scope = isMobile ? page.getByRole('dialog') : page.getByRole('banner');
     const link = scope.getByRole('link', { name: TEXT[lang].cta });

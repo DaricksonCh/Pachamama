@@ -1,8 +1,7 @@
-import type { AdminDish } from '@pachamama/shared';
 import { Eye, EyeOff, ImageOff } from 'lucide-react';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { useLang } from '@/components/public/use-lang';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,37 +16,32 @@ import { useCurrentUser } from '@/features/auth/use-current-user';
 import { useCategories, useDishes } from '@/features/menu/api';
 import { DishFilters } from '@/features/menu/dish-filters';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
+import { formatPrice } from '@/features/menu/price-format';
 import { ReorderButtons } from '@/features/menu/reorder-buttons';
 import { StatusBadge } from '@/features/menu/status-badge';
 import { type DishListState, useDishFilters } from '@/features/menu/use-dish-filters';
 import { useDishStatus } from '@/features/menu/use-dish-status';
+import { useMenuName, useMenuNameLang } from '@/features/menu/use-menu-name';
 import { useReorderList } from '@/features/menu/use-reorder-list';
 
 export function DishesPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: user } = useCurrentUser();
   const isAdmin = user?.role === 'admin';
   const location = useLocation();
   const { filters, update, reset } = useDishFilters();
   const { data, isPending, isError, refetch } = useDishes(filters);
   const categories = useCategories();
-  const es = i18n.language === 'es';
-
-  const nameOf = (dish: AdminDish) => (es ? dish.nameEs : dish.nameDe);
+  const lang = useLang();
+  const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf);
   // Ordenar solo tiene sentido con la lista completa de una categoría (sin otros filtros).
   const canReorder =
     isAdmin && Object.keys(filters).length === 1 && filters.categoryId !== undefined;
   const reorder = useReorderList('dishes', data, nameOf, () => void refetch());
 
-  const categoryNames = useMemo(
-    () => new Map((categories.data ?? []).map((c) => [c.id, es ? c.nameEs : c.nameDe])),
-    [categories.data, es],
-  );
-  const price = useMemo(
-    () => new Intl.NumberFormat(es ? 'es-ES' : 'de-DE', { style: 'currency', currency: 'EUR' }),
-    [es],
-  );
+  const categoriesById = new Map((categories.data ?? []).map((c) => [c.id, c]));
   const hasFilters = Object.keys(filters).length > 0;
   // La ficha vuelve al listado con los mismos filtros (ver DishFormPage).
   const backState: DishListState = { listSearch: location.search };
@@ -80,6 +74,7 @@ export function DishesPage() {
         <TableBody>
           {data.map((dish, index) => {
             const name = nameOf(dish);
+            const category = categoriesById.get(dish.categoryId);
             const archived = dish.status === 'archived';
             return (
               <TableRow key={dish.id}>
@@ -100,7 +95,9 @@ export function DishesPage() {
                   )}
                 </TableCell>
                 <TableCell>
-                  <span className="font-medium">{name}</span>
+                  <span className="font-medium" lang={nameLangOf(dish)}>
+                    {name}
+                  </span>
                   {dish.isProvisional ? (
                     <Badge
                       variant="outline"
@@ -109,11 +106,18 @@ export function DishesPage() {
                       {t('admin.menu.dishes.provisional')}
                     </Badge>
                   ) : null}
+                  {dish.nameEn ? null : (
+                    <Badge variant="outline" className="ms-2 text-muted-foreground">
+                      {t('admin.menu.dishes.noEnglish')}
+                    </Badge>
+                  )}
                 </TableCell>
-                <TableCell>
-                  {categoryNames.get(dish.categoryId) ?? t('admin.menu.dishes.noCategory')}
+                <TableCell lang={category && nameLangOf(category)}>
+                  {category ? nameOf(category) : t('admin.menu.dishes.noCategory')}
                 </TableCell>
-                <TableCell className="text-end tabular-nums">{price.format(dish.price)}</TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {formatPrice(lang, dish.price)}
+                </TableCell>
                 <TableCell>
                   <StatusBadge status={dish.status} />
                 </TableCell>

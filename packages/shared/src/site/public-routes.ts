@@ -2,19 +2,19 @@ import type { Language } from '../i18n/languages';
 
 /**
  * Localized slugs of the public pages. The language switcher uses this map to keep the visitor
- * on the equivalent page; `home` is the bare language prefix (`/de`, `/es`).
+ * on the equivalent page; `home` is the bare language prefix (`/de`, `/es`, `/en`).
  */
 export const PUBLIC_PAGES = {
-  home: { de: '', es: '' },
-  menu: { de: 'speisekarte', es: 'carta' },
-  story: { de: 'geschichte', es: 'historia' },
-  contact: { de: 'kontakt', es: 'contacto' },
-  events: { de: 'events', es: 'eventos' },
-  shop: { de: 'shop', es: 'tienda' },
-  imprint: { de: 'impressum', es: 'aviso-legal' },
-  privacy: { de: 'datenschutz', es: 'privacidad' },
+  home: { de: '', es: '', en: '' },
+  menu: { de: 'speisekarte', es: 'carta', en: 'menu' },
+  story: { de: 'geschichte', es: 'historia', en: 'story' },
+  contact: { de: 'kontakt', es: 'contacto', en: 'contact' },
+  events: { de: 'events', es: 'eventos', en: 'events' },
+  shop: { de: 'shop', es: 'tienda', en: 'shop' },
+  imprint: { de: 'impressum', es: 'aviso-legal', en: 'legal-notice' },
+  privacy: { de: 'datenschutz', es: 'privacidad', en: 'privacy' },
   /** Reservations wizard (phase 7). The header button links here while RESERVATIONS_MODE is 'form'. */
-  reservations: { de: 'reservieren', es: 'reservar' },
+  reservations: { de: 'reservieren', es: 'reservar', en: 'reservations' },
 } as const satisfies Record<string, Record<Language, string>>;
 
 export type PublicPage = keyof typeof PUBLIC_PAGES;

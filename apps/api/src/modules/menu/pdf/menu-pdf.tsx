@@ -3,7 +3,9 @@ import {
   ALLERGEN_CODES,
   ALLERGENS,
   type Diet,
+  INTL_LOCALES,
   type Language,
+  localizedText,
   type PublicMenu,
   RESTAURANT_INFO,
 } from '@pachamama/shared';
@@ -252,8 +254,12 @@ function DishCard({
   photo: Buffer | undefined;
 }) {
   const t = pdfLabels[lang];
-  const name = lang === 'de' ? dish.nameDe : dish.nameEs;
-  const description = lang === 'de' ? dish.descriptionDe : dish.descriptionEs;
+  const { text: name } = localizedText(lang, { de: dish.nameDe, es: dish.nameEs, en: dish.nameEn });
+  const { text: description } = localizedText(lang, {
+    de: dish.descriptionDe,
+    es: dish.descriptionEs,
+    en: dish.descriptionEn,
+  });
   // Leve giro alterno, como fotos pegadas a mano.
   const tilt = index % 2 ? 1.2 : -1.2;
   return (
@@ -261,7 +267,9 @@ function DishCard({
       <Polaroid photo={photo} width={cardWidth} height={GRID.photoHeight} tone={tone} tilt={tilt} />
       <View style={s.dishTop}>
         <Text style={[s.dishName, { fontSize: GRID.nameSize }]}>{name}</Text>
-        <Text style={[s.price, { color: textColorFor(tone) }]}>{formatPrice(dish.price)}</Text>
+        <Text style={[s.price, { color: textColorFor(tone) }]}>
+          {formatPrice(dish.price, lang)}
+        </Text>
       </View>
       {dish.diet || dish.allergens.length > 0 ? (
         <View style={s.meta}>
@@ -289,8 +297,16 @@ function CategorySection({
   lang: Language;
   photos: DishPhotos;
 }) {
-  const name = lang === 'de' ? category.nameDe : category.nameEs;
-  const note = lang === 'de' ? category.descriptionDe : category.descriptionEs;
+  const { text: name } = localizedText(lang, {
+    de: category.nameDe,
+    es: category.nameEs,
+    en: category.nameEn,
+  });
+  const { text: note } = localizedText(lang, {
+    de: category.descriptionDe,
+    es: category.descriptionEs,
+    en: category.descriptionEn,
+  });
   const tone = toneFor(index);
   const rows = chunk(category.dishes, PDF_COLUMNS);
   const renderRow = (row: Dish[], r: number) => (
@@ -426,7 +442,7 @@ export function MenuPdf({ menu, lang, photos = new Map() }: Props) {
       title={t.documentTitle}
       author={RESTAURANT_INFO.name}
       subject={t.menuTitle}
-      language={lang === 'de' ? 'de-DE' : 'es-ES'}
+      language={INTL_LOCALES[lang]}
     >
       <CoverPage lang={lang} />
       <Page size="A4" style={s.page}>

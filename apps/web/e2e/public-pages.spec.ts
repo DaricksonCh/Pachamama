@@ -22,6 +22,16 @@ const CASES = [
     storyH1: 'Nuestra historia',
     contactH1: 'Contacto y cómo llegar',
   },
+  {
+    lang: 'en',
+    open: 'Open menu',
+    story: 'Our story',
+    contact: 'Contact',
+    storyUrl: /\/en\/story$/,
+    contactUrl: /\/en\/contact$/,
+    storyH1: 'Our story',
+    contactH1: 'Contact and directions',
+  },
 ] as const;
 
 test.describe('páginas públicas: Geschichte/Historia y Kontakt/Contacto', () => {
@@ -114,6 +124,15 @@ const LEGAL = [
     privacyUrl: /\/es\/privacidad$/,
     imprintH1: 'Aviso legal',
     privacyH1: 'Política de privacidad',
+  },
+  {
+    lang: 'en',
+    imprintLink: 'Legal notice',
+    privacyLink: 'Privacy',
+    imprintUrl: /\/en\/legal-notice$/,
+    privacyUrl: /\/en\/privacy$/,
+    imprintH1: 'Legal notice',
+    privacyH1: 'Privacy policy',
   },
 ] as const;
 

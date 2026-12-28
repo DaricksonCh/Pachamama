@@ -47,6 +47,14 @@ describe('buildDecisionEmail', () => {
     expect(de.html).toContain(dateOf('de-DE'));
   });
 
+  it('writes English labels with a British date and 24-hour time', () => {
+    const en = build({ lang: 'en' });
+    expect(en.text).toContain(`Date: ${dateOf('en-GB')}`);
+    expect(en.text).toContain('Time: 19:30');
+    expect(en.text).toContain('Guests: 4');
+    expect(en.text).toContain('Address: ');
+  });
+
   it('escapes & " and \' in html', () => {
     const r = build({ body: 'a & b "c" \'d\'' });
     expect(r.html).toContain('a &amp; b &quot;c&quot; &#39;d&#39;');

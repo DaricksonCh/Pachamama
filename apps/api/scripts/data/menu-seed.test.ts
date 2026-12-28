@@ -10,7 +10,7 @@ import { createMenuEvents } from '../../src/modules/menu/menu-events';
 import { createMenuRepository } from '../../src/modules/menu/menu.repository';
 import { createMenuService } from '../../src/modules/menu/menu.service';
 import { resetMenuTables } from '../../src/test/db-helpers';
-import { MENU_SEED, PHOTO_MAP, seedMenu } from './menu-seed';
+import { fillEnglishMenu, MENU_SEED, PHOTO_MAP, seedMenu } from './menu-seed';
 
 const allDishes = MENU_SEED.flatMap((group) => group.dishes);
 const totalDishes = allDishes.length;
@@ -87,13 +87,25 @@ describe('MENU_SEED (datos)', () => {
     }
   });
 
-  it('cada foto del mapa apunta a un plato existente y lleva alt de/es', () => {
+  it('cada categoría y cada plato tienen inglés donde hay alemán', () => {
+    for (const { category, dishes } of MENU_SEED) {
+      expect(category.nameEn?.trim(), category.nameDe).toBeTruthy();
+      for (const dish of dishes) {
+        expect(dish.nameEn?.trim(), dish.nameDe).toBeTruthy();
+        expect(Boolean(dish.descriptionEn?.trim()), dish.nameDe).toBe(Boolean(dish.descriptionDe));
+        expect(dish.descriptionEn ?? '', dish.nameDe).not.toMatch(/\b(mit|und|dazu|chocolate)\b/i);
+      }
+    }
+  });
+
+  it('cada foto del mapa apunta a un plato existente y lleva alt de/es/en', () => {
     const names = new Set(allDishes.map((d) => d.nameDe));
     expect(Object.keys(PHOTO_MAP).length).toBeGreaterThan(0);
     for (const [file, photo] of Object.entries(PHOTO_MAP)) {
       expect(names.has(photo.dish), `${file} → ${photo.dish}`).toBe(true);
       expect(photo.altDe.trim().length).toBeGreaterThan(0);
       expect(photo.altEs.trim().length).toBeGreaterThan(0);
+      expect(photo.altEn.trim().length).toBeGreaterThan(0);
     }
   });
 });
@@ -149,5 +161,66 @@ describe('seedMenu (BD de tests)', () => {
     });
     expect(result).toEqual({ created: true, dishes: totalDishes, photos: 0 });
     expect(warn).toHaveBeenCalled();
+  });
+});
+
+describe('fillEnglishMenu (BD de tests)', () => {
+  beforeEach(async () => {
+    await resetMenuTables();
+  });
+
+  it('rellena solo lo que falta, no pisa textos del panel y se puede repetir', async () => {
+    const service = makeService();
+    await seedMenu(service, {});
+    const before = await service.listDishes({});
+    const byName = (name: string) => before.find((d) => d.nameDe === name)!;
+    // Carta anterior al inglés, con un plato ya traducido y otro con el alemán editado en el panel.
+    for (const category of await service.listCategories()) {
+      await service.updateCategory(category.id, { nameEn: null });
+    }
+    for (const dish of before) {
+      await service.updateDish(dish.id, { nameEn: null, descriptionEn: null }, 'admin');
+    }
+    await service.updateDish(
+      byName('Tiradito').id,
+      { nameEn: 'My tiradito', descriptionEn: 'My text.' },
+      'admin',
+    );
+    await service.updateDish(byName('Solterito').id, { descriptionDe: 'Neu mit Nüssen.' }, 'admin');
+    await service.createDish(
+      dishInputSchema.parse({
+        categoryId: byName('Tiradito').categoryId,
+        nameDe: 'Neues Gericht',
+        nameEs: 'Plato nuevo',
+        price: 5,
+        diet: null,
+        isProvisional: false,
+        allergens: [],
+        status: 'visible',
+      }),
+    );
+
+    await service.updateDish(byName('Arroz').id, { status: 'archived' }, 'admin');
+
+    const warn = vi.fn();
+    const result = await fillEnglishMenu(service, { warn });
+    // Todo menos el Tiradito, que ya estaba traducido.
+    expect(result).toEqual({
+      updated: MENU_SEED.length + totalDishes - 1,
+      unmatched: ['Neues Gericht'],
+    });
+    expect(warn).toHaveBeenCalledTimes(2);
+
+    const after = [
+      ...(await service.listDishes({})),
+      ...(await service.listDishes({ status: 'archived' })),
+    ];
+    const now = (name: string) => after.find((d) => d.nameDe === name);
+    expect(now('Tiradito')).toMatchObject({ nameEn: 'My tiradito', descriptionEn: 'My text.' });
+    expect(now('Solterito')).toMatchObject({ nameEn: 'Solterito', descriptionEn: null });
+    expect(now('Arroz')).toMatchObject({ nameEn: 'Arroz', descriptionEn: 'Rice.' });
+    expect((await service.listCategories())[0]?.nameEn).toBe('Starters');
+
+    expect((await fillEnglishMenu(service, { warn })).updated).toBe(0);
   });
 });

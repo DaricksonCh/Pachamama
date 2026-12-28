@@ -15,7 +15,7 @@ async function openAt(path: string) {
 }
 
 describe('LanguageSwitcher', () => {
-  it('shows the current language with its flag and opens a dropdown with both flags', async () => {
+  it('shows the current language with its flag and opens a dropdown with every flag', async () => {
     await openAt('/de/speisekarte');
     const trigger = screen.getByRole('button', { name: 'Sprache: DE' });
     expect(trigger.querySelector('[data-flag="de"]')).not.toBeNull();
@@ -24,6 +24,8 @@ describe('LanguageSwitcher', () => {
     const de = screen.getByRole('menuitem', { name: 'Deutsch' });
     expect(es.querySelector('[data-flag="es"]')).not.toBeNull();
     expect(de.querySelector('[data-flag="de"]')).not.toBeNull();
+    const en = screen.getByRole('menuitem', { name: 'English' });
+    expect(en.querySelector('[data-flag="en"]')).not.toBeNull();
     expect(de).toHaveAttribute('aria-current', 'true');
   });
 
@@ -44,29 +46,16 @@ describe('LanguageSwitcher', () => {
     );
   });
 
+  it('links to the English page, anchor included', async () => {
+    await openAt('/de/speisekarte#ceviches');
+    expect(screen.getByRole('menuitem', { name: 'English' })).toHaveAttribute(
+      'href',
+      '/en/menu#ceviches',
+    );
+  });
+
   it('falls back to the home page for unknown paths', async () => {
     await openAt('/de/unbekannt');
     expect(screen.getByRole('menuitem', { name: 'Español' })).toHaveAttribute('href', '/es');
-  });
-});
-
-describe('LanguageSwitcher with upcoming languages', () => {
-  it('lists English as disabled with a coming-soon note, and not as a link', async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={['/de']}>
-        <LanguageSwitcher showUpcoming />
-      </MemoryRouter>,
-    );
-    await user.click(screen.getByRole('button', { name: /Sprache/ }));
-    const en = screen.getByRole('menuitem', { name: /English/ });
-    expect(en).toHaveAttribute('aria-disabled', 'true');
-    expect(en).toHaveTextContent('bald verfügbar');
-    expect(en).not.toHaveAttribute('href');
-  });
-
-  it('does not list English by default (admin panel)', async () => {
-    await openAt('/de');
-    expect(screen.queryByRole('menuitem', { name: /English/ })).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { DishFilters as Filters } from './api';
 import type { DishFilterKey } from './use-dish-filters';
+import { useMenuName, useMenuNameLang } from './use-menu-name';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -23,7 +24,9 @@ export function DishFilters({
   onChange: (patch: Partial<Record<DishFilterKey, string | undefined>>, replace?: boolean) => void;
   onReset: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const [text, setText] = useState(filters.q ?? '');
   const currentQ = filters.q;
 
@@ -72,8 +75,8 @@ export function DishFilters({
         >
           <option value="">{t('admin.menu.dishes.filters.allCategories')}</option>
           {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {i18n.language === 'es' ? category.nameEs : category.nameDe}
+            <option key={category.id} value={category.id} lang={nameLangOf(category)}>
+              {nameOf(category)}
             </option>
           ))}
         </NativeSelect>

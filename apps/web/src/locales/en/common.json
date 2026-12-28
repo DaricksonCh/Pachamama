@@ -1,0 +1,878 @@
+{
+  "app": {
+    "name": "Pachamama"
+  },
+  "home": {
+    "photos": {
+      "localInterior": "The dining room with bar, wooden tables and colourful decoration"
+    },
+    "visit": {
+      "title": "Visit us",
+      "address": "Address",
+      "hours": "Opening hours",
+      "phone": "Phone",
+      "link": "Directions and contact",
+      "script": "And afterwards: sobremesa",
+      "slow": "Stay as long as you like.",
+      "closureAhead": "Closed from {{from}} to {{to}}",
+      "pickDay": "Show the opening hours of a day",
+      "todayLabel": "Today, {{day}}",
+      "dayRest": "Closed",
+      "dayClosed": "closed ({{date}})",
+      "status": {
+        "open": "Open now · until {{time}}",
+        "opensLater": "Open today from {{time}}",
+        "closure": "Closed up to and including {{date}}",
+        "restDay": "Closed today",
+        "closed": "Closed right now",
+        "tomorrow": "tomorrow",
+        "next": "{{base}} · {{when}} from {{time}}"
+      }
+    }
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "home": "Home",
+    "open": "Open menu",
+    "menu": "Menu",
+    "story": "Our story",
+    "events": "Events",
+    "shop": "Shop",
+    "contact": "Contact",
+    "imprint": "Legal notice",
+    "privacy": "Privacy"
+  },
+  "reserve": {
+    "cta": "Book a table",
+    "byPhone": "by phone on {{phone}}"
+  },
+  "footer": {
+    "claim": "Peruvian restaurant in Bremen.",
+    "visit": "Visit",
+    "contact": "Contact",
+    "hoursRange": "{{from}} to {{to}}"
+  },
+  "meta": {
+    "homeDescription": "Peruvian restaurant in Bremen: ceviche, lomo saltado, causa and more. Am Gaswerk 1."
+  },
+  "pages": {
+    "menu": {
+      "title": "Menu",
+      "description": "The Pachamama menu: Peruvian dishes with prices and allergens, also as a PDF."
+    },
+    "story": {
+      "title": "Our story",
+      "description": "Who is behind Pachamama and where our cooking comes from."
+    },
+    "contact": {
+      "title": "Contact and directions",
+      "description": "Address, opening hours, phone number and directions to Pachamama in Bremen."
+    },
+    "imprint": {
+      "title": "Legal notice",
+      "description": "Legal notice (Impressum) of Pachamama Restaurant, Bremen."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How Pachamama Restaurant processes personal data on this website."
+    },
+    "reservations": {
+      "title": "Book a table",
+      "description": "Book your table at Pachamama in Bremen: guests, day and time in just a few steps."
+    }
+  },
+  "menu": {
+    "lead": "Peruvian dishes, freshly prepared. All prices in euros, payment at the restaurant.",
+    "dishCount_one": "{{count}} dish",
+    "dishCount_other": "{{count}} dishes",
+    "pdf": "Menu as PDF",
+    "pdfHint": "(PDF, opens in a new tab)",
+    "categoriesNav": "Menu categories",
+    "allergens": "Allergens",
+    "askStaff": "Questions about allergens? Please ask our team.",
+    "loading": "Loading the menu …",
+    "error": "The menu could not be loaded. Please try again.",
+    "retry": "Try again",
+    "empty": "The menu is currently being updated. You can also view it as a PDF.",
+    "diet": {
+      "vegan": "Vegan",
+      "vegetarian": "Vegetarian"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "es": "Español",
+    "en": "English"
+  },
+  "social": {
+    "instagram": "Pachamama on Instagram",
+    "newTab": "(opens in a new tab)"
+  },
+  "validation": {
+    "email": "Please enter a valid email address.",
+    "required": "This field is required.",
+    "tooLong": "The text is too long.",
+    "price": "Please enter a valid price, e.g. 12.90.",
+    "allergen": "Invalid allergen code.",
+    "invalid": "Invalid value.",
+    "invalidCategory": "Please choose an active category.",
+    "noImage": "The dish has no photo.",
+    "imageTooLarge": "The photo is too large (max. 10 MB, 40 megapixels).",
+    "imageType": "Only photos in JPEG, PNG or WebP format.",
+    "date": "Please choose a valid date.",
+    "time": "Please choose a valid time.",
+    "phone": "Please enter a valid phone number (digits, + and spaces only).",
+    "language": "Invalid language.",
+    "privacy": "Please accept the privacy policy.",
+    "range": "The range is not valid.",
+    "overlap": "The time ranges overlap.",
+    "int": "Please enter a whole number.",
+    "partyMin": "Please enter at least one guest.",
+    "partyMax": "Too many guests for an online reservation.",
+    "partySizeRange": "Number of guests outside the allowed range."
+  },
+  "common": {
+    "close": "Close"
+  },
+  "story": {
+    "script": "from Peru to Bremen",
+    "lead": "Peruvian cooking that brings the earth and people together.",
+    "notice": "Note: this text is a placeholder. The full story of Pachamama will follow soon.",
+    "chapters": {
+      "origin": {
+        "eyebrow": "01 · The origins",
+        "title": "Recipes from family hands",
+        "p1": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+        "p2": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim."
+      },
+      "family": {
+        "eyebrow": "02 · The family",
+        "title": "One team, one home",
+        "p1": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
+        "signature": "– the Pachamama team"
+      },
+      "kitchen": {
+        "eyebrow": "03 · The kitchen",
+        "title": "Peru, no shortcuts",
+        "p1": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim."
+      }
+    },
+    "name": {
+      "title": "What our name means",
+      "pacha": "Pacha",
+      "pachaMeaning": "Earth",
+      "mama": "Mama",
+      "mamaMeaning": "Mother",
+      "support": "In the Andes, this name honours the earth that gives us everything."
+    },
+    "manifesto": {
+      "title": "Come and see us",
+      "lines": [
+        "Another pisco sour? With pleasure!",
+        "Another round of causitas? Order away!",
+        "No rush? Stay as long as you like."
+      ],
+      "signoff": "see you soon, familia"
+    },
+    "seeMenu": "See the menu",
+    "gallery": {
+      "title": "A look inside",
+      "roledescription": "carousel",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "slide": "Photo {{current}} of {{total}}",
+      "goTo": "Go to photo {{n}}"
+    },
+    "photos": {
+      "interior": "The dining room with bar, wooden tables and colourful decoration",
+      "cocinera": "Portrait of a cook wearing a traditional hat",
+      "equipo": "The restaurant team together in the dining room",
+      "vertical": "View into the dining room with decoration on the walls",
+      "mesaSurtida": "A table set with Peruvian dishes and drinks",
+      "tamal": "Tamales in banana leaf with olives, ají chilli and raisins",
+      "empanadas": "Golden-brown empanadas on a banana leaf",
+      "causa": "Causa with prawns, layered with creamy potato",
+      "mariscos": "Jalea: fried seafood with yuca and salsa criolla",
+      "quinua": "Quinoa salad with fresh herbs",
+      "huancaina": "Papa a la huancaína with egg and olives",
+      "maizMorado": "Cobs of purple corn (maíz morado)",
+      "mercado": "Andean ingredients such as oca, beans and grains on colourful woven cloths"
+    }
+  },
+  "contact": {
+    "lead": "We look forward to your visit.",
+    "phone": "Phone",
+    "email": "Email",
+    "mapAlt": "Map of the area with a marker at the restaurant, Am Gaswerk 1, Bremen",
+    "mapAttribution": "© OpenStreetMap contributors",
+    "mapLicense": "(ODbL)",
+    "provisional": "provisional",
+    "openGoogle": "Open in Google Maps",
+    "openOsm": "Open in OpenStreetMap",
+    "newTab": "(opens in a new tab)",
+    "howTitle": "How to find us",
+    "howText": "The restaurant is close to Bremen-Neustadt railway station.",
+    "mapNote": "The map is an image. An external map service only opens when you click on a link.",
+    "postcard": {
+      "photoAlt": "The colourful dining room of Pachamama",
+      "message": "Come and visit – the table is set and the pots are steaming.",
+      "signature": "Warmly, your Pachamama team"
+    },
+    "hoursBlock": {
+      "title": "When we cook for you",
+      "script": "The Inca recorded numbers in knots. We record our opening hours.",
+      "legend": "Each thread is a weekday, each knot an hour we are open.",
+      "loading": "Loading opening hours …",
+      "rest": "Closed",
+      "status": {
+        "open": "Open now – until {{time}}",
+        "opensLater": "Open today from {{time}}",
+        "closed": "Closed right now",
+        "closure": "Closed up to and including {{date}}"
+      }
+    },
+    "mapNoteScript": "Here we are!"
+  },
+  "imprint": {
+    "notice": "Note: this legal notice is not yet complete. Details marked “[pending]” (and the address) still have to be confirmed by the operator; until then, the text is provisional.",
+    "translationNote": "Courtesy translation of the German text. The German version (Impressum) is legally binding.",
+    "pending": "[pending]",
+    "provider": {
+      "title": "Information according to § 5 DDG",
+      "operator": "Operator",
+      "legalForm": "Legal form",
+      "representative": "Authorised representative",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "vatId": "VAT identification number according to § 27a UStG",
+      "economicId": "Business identification number (if available)",
+      "register": "Commercial register (if registered)",
+      "authority": "Competent supervisory authority (restaurant licence) according to § 5 (1) no. 3 DDG",
+      "responsible": "Responsible for the content according to § 18 (2) MStV"
+    },
+    "disputes": {
+      "title": "Consumer dispute resolution",
+      "body": "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board (§ 36 VSBG).",
+      "toConfirm": "The operator still has to confirm this statement."
+    },
+    "links": {
+      "title": "Liability for links",
+      "body": "This website contains links to external third-party websites over whose content we have no influence. We give no warranty for this third-party content; the respective provider is always responsible."
+    }
+  },
+  "privacy": {
+    "notice": "Note: this privacy policy is a draft and must be reviewed and approved by the operator. Details marked “[pending]” are still missing.",
+    "translationNote": "Courtesy translation of the German text. The German version (Datenschutzerklärung) is legally binding.",
+    "pending": "[pending]",
+    "sections": {
+      "overview": {
+        "title": "Overview",
+        "p1": "This website provides information about the restaurant: menu, opening hours, story and contact details. We process as little personal data as possible.",
+        "p2": "There is a form for table reservations (see below). There are no customer accounts."
+      },
+      "controller": {
+        "title": "Controller",
+        "p1": "The controller within the meaning of the General Data Protection Regulation (GDPR) is:",
+        "imprintLink": "You will find further details about the provider in the legal notice."
+      },
+      "hosting": {
+        "title": "Hosting and server log files",
+        "p1": "This website runs on a server in the European Union. Hosting provider: {{provider}}.",
+        "p2": "When you open the website, the web server automatically processes technically necessary data and stores it in log files: IP address, date and time of the request, requested URL, browser type and version (user agent) and the previously visited page (referrer).",
+        "p3": "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is the secure and stable operation of the website (defence against attacks, error analysis). The data is not combined with other data.",
+        "p4": "Retention period of the log files: {{retention}}."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "p1": "On the public pages of this website we do not use cookies or any analytics or tracking tools. A cookie banner is therefore not required.",
+        "p2": "Only in the administration area for our staff is a strictly necessary session cookie set after login, which keeps the user logged in. It expires after seven days at the latest. Legal bases: § 25 (2) no. 2 TDDDG and Art. 6(1)(f) GDPR and, for employees, Art. 6(1)(b) GDPR in conjunction with § 26 BDSG. Visitors to the website are not affected."
+      },
+      "external": {
+        "title": "Fonts, images and external services",
+        "p1": "Fonts and images are delivered from our own server. We do not load any third-party content and do not use analytics or tracking services, social media plugins or embedded maps.",
+        "p2": "The map on the contact page is an image. The links to Google Maps and OpenStreetMap only transmit data (in particular your IP address) to the respective provider when you click on them. From that point on, that provider’s privacy policy applies."
+      },
+      "contact": {
+        "title": "Contact by phone or email",
+        "p1": "If you call or write to us, we process your details (for example name, phone number, email address and the content of your message) only to handle your enquiry. The legal basis is Art. 6(1)(b) GDPR if the enquiry is related to a contract, otherwise Art. 6(1)(f) GDPR (handling of enquiries).",
+        "p2": "We delete the data as soon as it is no longer needed for this purpose and no statutory retention obligations prevent us from doing so."
+      },
+      "reservations": {
+        "title": "Table reservations",
+        "p1": "Purpose: when you request a table online, we process your details solely to handle, confirm and carry out the reservation.",
+        "p2": "Data: name, email address, phone number, optionally a comment, date and time, number of guests and the language of your request. We also record when the request was received and how it was handled (status, emails sent). Please enter only what is necessary in the comment (for example allergies). We use any health-related information you voluntarily provide there solely to prepare your visit.",
+        "p3": "The legal basis is Art. 6(1)(b) GDPR (pre-contractual measures and performance of the reservation). The details (except the comment) are required to process the reservation; without them, a reservation is not possible.",
+        "p4": "Recipients: only the restaurant’s staff see the details, in the administration area. The emails to you (acknowledgement of receipt and reply) are sent via an SMTP provider. Provider: {{smtp}}. A data processing agreement will be concluded with this provider. No third-party widgets or services are embedded.",
+        "p5": "Retention period: no later than 90 days after the reservation date, we irreversibly anonymise the name, email address, phone number and comment in the database. Copies in the notification emails in the restaurant’s mailbox and at the email provider are deleted after the retention period defined there: {{mailbox}}.",
+        "p6": "Spam protection: we use a hidden form field and a limit on the number of requests per period. No cookies or tracking are used for this; the IP address is only used briefly in memory to apply the limit.",
+        "rightsLink": "Your rights (access, erasure, etc.)"
+      },
+      "rights": {
+        "title": "Your rights",
+        "p1": "You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and objection (Art. 21).",
+        "p2": "If the processing is based on Art. 6(1)(f) GDPR, you can object at any time on grounds relating to your particular situation. To do so, please use the contact details given above."
+      },
+      "authority": {
+        "title": "Right to lodge a complaint with the supervisory authority",
+        "p1": "You have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is:",
+        "name": "Die Landesbeauftragte für Datenschutz und Informationsfreiheit der Freien Hansestadt Bremen"
+      },
+      "updated": {
+        "title": "Last updated",
+        "p1": "Last updated: {{date}}. We will adapt this policy if the website or the legal situation changes."
+      }
+    }
+  },
+  "reservations": {
+    "lead": "Choose the number of guests, day and time. We will confirm your reservation by email. You pay at the restaurant.",
+    "progress": "Reservation steps",
+    "steps": {
+      "party": "Guests",
+      "date": "Date",
+      "time": "Time",
+      "details": "Details"
+    },
+    "next": "Next",
+    "back": "Back",
+    "submit": "Send request",
+    "sending": "Sending …",
+    "retry": "Try again",
+    "summary": {
+      "title": "Your reservation",
+      "pending": "not chosen yet",
+      "hint": "Choose the number of guests"
+    },
+    "party": {
+      "heading": "How many guests?",
+      "groupLabel": "Number of guests",
+      "option_one": "{{count}} guest",
+      "option_other": "{{count}} guests",
+      "more": "More",
+      "moreText": "For groups of more than {{max}} guests, please call us on",
+      "orContact": "or write to us via the",
+      "contactLink": "contact page",
+      "loading": "Loading …"
+    },
+    "date": {
+      "heading": "Which day?",
+      "loading": "Loading available days …",
+      "noDays": "There are no days available this month. Try the next month.",
+      "sameDay": "We only take same-day reservations by phone:",
+      "todayFull": "Online reservations for today are no longer possible. Please feel free to call us:"
+    },
+    "time": {
+      "heading": "What time?",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "full": "fully booked",
+      "loading": "Loading times …",
+      "empty": "There are no times available for your group on this day. Please choose another day."
+    },
+    "details": {
+      "heading": "Your details",
+      "requiredHint": "Fields marked with * are required.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "comment": "Comment",
+      "optional": "optional",
+      "privacyShort": "Privacy",
+      "privacyBefore": "I have read and accept the",
+      "privacyLink": "privacy policy",
+      "privacyAfter": ".",
+      "newTab": "(opens in a new tab)",
+      "commentHint": "Please enter only what is necessary (e.g. allergies)."
+    },
+    "errors": {
+      "slotFull": "Unfortunately, this time is no longer available. Please choose another one.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "network": "No connection, or the server is not responding. Please try again.",
+      "generic": "The request could not be sent. Please check your details and try again.",
+      "loadFailed": "Availability could not be loaded."
+    },
+    "success": {
+      "title": "Request received",
+      "next": "We will reply by email and confirm the reservation. Please check your inbox (and your spam folder).",
+      "home": "Back to the home page"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "loading": "Loading …",
+    "signOut": "Sign out",
+    "roles": {
+      "admin": "Administrator",
+      "staff": "Staff"
+    },
+    "errors": {
+      "loadFailed": "The panel could not be loaded. Please try again later.",
+      "signOutFailed": "You could not be signed out: you are still signed in. Please try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in …",
+      "errors": {
+        "invalidCredentials": "The email or password is incorrect.",
+        "tooManyAttempts": "Too many attempts. Please wait a minute.",
+        "blocked": "You cannot sign in. Please contact the administrator.",
+        "unexpected": "Something went wrong. Please try again."
+      }
+    },
+    "dashboard": {
+      "welcome": "Hello, {{name}}",
+      "intro": "Here is the state of the menu at a glance.",
+      "summaryLabel": "Menu summary",
+      "visibleDishes": "Visible dishes",
+      "hiddenDishes": "{{count}} hidden",
+      "provisionalDishes": "Provisional",
+      "provisionalHint": "Review",
+      "withoutImage": "Without photo",
+      "withoutImageHint": "Add photo",
+      "categories": "Categories",
+      "quickLinks": "Shortcuts",
+      "newDish": "New dish",
+      "viewPdf": "View PDF",
+      "errors": {
+        "loadFailed": "The summary could not be loaded."
+      }
+    },
+    "retry": "Try again",
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "menu": "Menu",
+      "categories": "Categories",
+      "dishes": "Dishes",
+      "pdf": "PDF",
+      "opensInNewTab": "(opens in a new tab)",
+      "open": "Open navigation",
+      "toggle": "Show or hide the sidebar",
+      "mobileDescription": "Shows the sidebar on mobile.",
+      "skipToContent": "Skip to content",
+      "reservationsGroup": "Reservations",
+      "reservations": "Reservations",
+      "pending_one": "{{count}} pending",
+      "pending_other": "{{count}} pending",
+      "settings": "Settings"
+    },
+    "menu": {
+      "categories": {
+        "title": "Categories",
+        "new": "New category",
+        "edit": "Edit category",
+        "backToList": "Back to categories",
+        "notFound": "This category does not exist.",
+        "empty": "There are no categories yet.",
+        "emptyArchived": "There are no archived categories.",
+        "saved": "Category saved.",
+        "archived": "Category archived.",
+        "restored": "Category restored (hidden).",
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "dishes": "Dishes",
+          "actions": "Actions"
+        },
+        "form": {
+          "nameDe": "Name (German)",
+          "nameEs": "Name (Spanish)",
+          "nameEn": "Name (English)",
+          "descriptionDe": "Description (German)",
+          "descriptionEs": "Description (Spanish)",
+          "descriptionEn": "Description (English)",
+          "visible": "Visible on the menu"
+        },
+        "errors": {
+          "hasDishes": "It cannot be archived: the category still has dishes. Archive or move its dishes first."
+        },
+        "archivedNotice": "This category is archived and does not appear on the menu."
+      },
+      "dishes": {
+        "title": "Dishes",
+        "new": "New dish",
+        "edit": "Edit dish",
+        "backToList": "Back to dishes",
+        "notFound": "This dish does not exist.",
+        "empty": "There are no dishes yet.",
+        "emptyFiltered": "No dish matches these filters.",
+        "saved": "Dish saved.",
+        "archived": "Dish archived.",
+        "restored": "Dish restored (hidden).",
+        "nowVisible": "“{{name}}” is now visible.",
+        "nowHidden": "“{{name}}” is now hidden.",
+        "archivedNotice": "This dish is archived and does not appear on the menu.",
+        "provisional": "Provisional",
+        "noEnglish": "No English",
+        "noImage": "No photo",
+        "noCategory": "—",
+        "hideNamed": "Hide {{name}}",
+        "showNamed": "Show {{name}}",
+        "hide": "Hide",
+        "show": "Show",
+        "reorderHint": "To change the order, filter by a single category (with no other filters).",
+        "columns": {
+          "image": "Photo",
+          "name": "Name",
+          "category": "Category",
+          "price": "Price",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "filters": {
+          "label": "Filter dishes",
+          "search": "Search by name",
+          "category": "Category",
+          "allCategories": "All categories",
+          "status": "Status",
+          "statusActive": "Visible and hidden",
+          "provisional": "Provisional only",
+          "withoutImage": "Without photo only",
+          "reset": "Clear filters"
+        },
+        "form": {
+          "category": "Category",
+          "chooseCategory": "Choose a category",
+          "nameDe": "Name (German)",
+          "nameEs": "Name (Spanish)",
+          "nameEn": "Name (English)",
+          "descriptionDe": "Description (German)",
+          "descriptionEs": "Description (Spanish)",
+          "descriptionEn": "Description (English)",
+          "counter": "{{count}} of {{max}} characters",
+          "price": "Price (€)",
+          "priceHint": "With a comma or a point, e.g. 12.90.",
+          "diet": "Diet",
+          "dietNone": "None",
+          "dietVegetarian": "Vegetarian",
+          "dietVegan": "Vegan",
+          "allergens": "Allergens",
+          "photo": "Photo",
+          "photoHint": "JPEG, PNG or WebP, 10 MB maximum.",
+          "choosePhoto": "Choose photo",
+          "changePhoto": "Change photo",
+          "removePhoto": "Remove photo",
+          "keepPhoto": "Keep photo",
+          "photoRemoved": "The photo will be removed when you save.",
+          "preview": "Photo preview",
+          "altDe": "Photo description (German)",
+          "altEs": "Photo description (Spanish)",
+          "altEn": "Photo description (English)",
+          "altHint": "Describe the photo for people who cannot see it.",
+          "visible": "Visible on the menu",
+          "provisional": "Provisional (to be reviewed)",
+          "provisionalNote": "Review note",
+          "requiredHint": "Fields marked with * are required."
+        },
+        "errors": {
+          "imageFailed": "The photo could not be saved.",
+          "createdWithoutImage": "Dish saved, but the photo could not be uploaded. Try again here.",
+          "statusFailed": "The status could not be changed."
+        }
+      },
+      "status": {
+        "visible": "Visible",
+        "hidden": "Hidden",
+        "archived": "Archived"
+      },
+      "edit": "Edit",
+      "view": "View",
+      "save": "Save",
+      "saving": "Saving …",
+      "cancel": "Cancel",
+      "restore": "Restore",
+      "filter": {
+        "label": "Filter by status",
+        "active": "Active",
+        "archived": "Archived"
+      },
+      "reorder": {
+        "up": "Move {{name}} up",
+        "down": "Move {{name}} down",
+        "moved": "{{name}}: position {{position}} of {{total}}."
+      },
+      "archive": {
+        "action": "Archive",
+        "confirm": "Archive",
+        "category": {
+          "title": "Archive “{{name}}”?",
+          "description": "The category will no longer appear on the menu. You can restore it from “Archived”."
+        },
+        "dish": {
+          "title": "Archive “{{name}}”?",
+          "description": "The dish will no longer appear on the menu. You can restore it from “Archived”."
+        },
+        "actionNamed": "Archive {{name}}"
+      },
+      "unsaved": {
+        "title": "Unsaved changes",
+        "description": "If you leave now, you will lose your changes.",
+        "stay": "Keep editing",
+        "leave": "Leave without saving"
+      },
+      "errors": {
+        "saveFailed": "It could not be saved. Please try again.",
+        "loadFailed": "The data could not be loaded.",
+        "reorderFailed": "The order could not be changed.",
+        "forbidden": "You do not have permission for this action.",
+        "summary": "Check the marked fields:"
+      },
+      "editNamed": "Edit {{name}}",
+      "viewNamed": "View {{name}}",
+      "restoreNamed": "Restore {{name}}",
+      "englishHint": "Optional. Without an English text, the website shows the German one."
+    },
+    "reservations": {
+      "title": "Reservations",
+      "date": "Date",
+      "prevDay": "Previous day",
+      "nextDay": "Next day",
+      "today": "Today",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "empty": "There are no reservations for this day.",
+      "emptyFiltered": "There are no reservations with that status on this day.",
+      "emailFailed": "Email could not be sent",
+      "open": "View",
+      "openNamed": "View reservation of {{name}}",
+      "columns": {
+        "time": "Time",
+        "name": "Name",
+        "party": "Guests",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "rejected": "Declined",
+        "cancelled": "Cancelled",
+        "completed": "Completed",
+        "no_show": "No-show"
+      },
+      "languages": {
+        "de": "German",
+        "es": "Spanish",
+        "en": "English"
+      },
+      "errors": {
+        "loadFailed": "The reservations could not be loaded.",
+        "conflict": "The status of the reservation had already changed. It has been reloaded.",
+        "RESEND_TOO_SOON": "Wait a minute before resending the email.",
+        "saveFailed": "The change could not be saved. Please try again."
+      },
+      "actions": {
+        "confirmed": "Confirm",
+        "rejected": "Decline",
+        "cancelled": "Cancel reservation",
+        "completed": "Mark as completed",
+        "no_show": "Mark as no-show"
+      },
+      "detail": {
+        "back": "Back to the list",
+        "title": "Reservation of {{name}}",
+        "notFound": "The reservation was not found.",
+        "when": "Date and time",
+        "party": "Guests",
+        "phone": "Phone",
+        "email": "Email",
+        "language": "Customer’s language",
+        "comment": "Comment",
+        "noComment": "No comment",
+        "actions": "Actions"
+      },
+      "history": {
+        "title": "History",
+        "online": "Online reservation",
+        "created": "Request received",
+        "change": "{{from}} → {{to}}",
+        "email": {
+          "sent": "Email sent",
+          "failed": "Email failed",
+          "skipped": "No email"
+        },
+        "subject": "Subject"
+      },
+      "resend": {
+        "banner": "The email could not be sent",
+        "action": "Resend email",
+        "sent": "Email sent.",
+        "failedAgain": "The email still cannot be sent.",
+        "nothing": "There is nothing to resend.",
+        "failed": "The email could not be resent."
+      },
+      "simple": {
+        "completed": {
+          "title": "Mark as completed",
+          "description": "The reservation of {{name}} will be marked as completed. No email is sent."
+        },
+        "no_show": {
+          "title": "Mark as no-show",
+          "description": "The reservation of {{name}} will be marked as a no-show. No email is sent."
+        }
+      },
+      "decision": {
+        "description": "Reservation of {{name}}. The customer will receive an email; you can change the text or add something before sending it.",
+        "loading": "Loading the email text …",
+        "previewFailed": "The default text could not be loaded.",
+        "notify": "Send email to the customer",
+        "language": "Customer’s language: {{language}}",
+        "subject": "Subject",
+        "body": "Message to the customer",
+        "counter": "{{count}} / {{max}}",
+        "restore": "Restore default text",
+        "required": "The subject and message cannot be empty.",
+        "preview": "Email preview",
+        "noEmail": "No email will be sent to the customer.",
+        "cancel": "Cancel",
+        "saved": "Change saved.",
+        "savedSent": "Change saved and email sent.",
+        "savedEmailFailed": "Change saved, but the email could not be sent.",
+        "discard": {
+          "title": "Unsaved changes",
+          "description": "You have edited the email text. If you close, your changes will be lost.",
+          "stay": "Keep editing",
+          "confirm": "Discard changes"
+        },
+        "confirmed": {
+          "title": "Confirm reservation",
+          "submit": "Send and confirm",
+          "submitNoMail": "Confirm without email"
+        },
+        "rejected": {
+          "title": "Decline reservation",
+          "submit": "Send and decline",
+          "submitNoMail": "Decline without email"
+        },
+        "cancelled": {
+          "title": "Cancel reservation",
+          "submit": "Send and cancel",
+          "submitNoMail": "Cancel without email"
+        },
+        "remaining": "{{count}} characters or fewer remaining",
+        "limit": "Character limit reached"
+      }
+    },
+    "reservationSettings": {
+      "title": "Reservation settings",
+      "intro": "Opening hours, closures, limits and email texts for reservations.",
+      "noPermission": "You do not have permission to view this page.",
+      "noPermissionHint": "Only administrators can change the reservation settings.",
+      "loadFailed": "The settings could not be loaded.",
+      "saveFailed": "It could not be saved. Please try again.",
+      "forbidden": "You do not have permission for this action.",
+      "saving": "Saving …",
+      "tabsLabel": "Settings sections",
+      "tabs": {
+        "hours": "Opening hours",
+        "closures": "Closures",
+        "settings": "Reservations",
+        "templates": "Email texts"
+      },
+      "weekdays": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "hours": {
+        "title": "Opening hours",
+        "intro": "Customers can only book within these time ranges. The whole week is saved.",
+        "provisional": "Provisional opening hours: save the real ones before publishing.",
+        "closed": "Closed",
+        "addRange": "Add time range",
+        "addRangeNamed": "Add time range on {{day}}",
+        "removeNamed": "Remove time range {{n}} on {{day}}",
+        "opens": "{{day}}, opening time of range {{n}}",
+        "closes": "{{day}}, closing time of range {{n}}",
+        "opensShort": "Opens",
+        "closesShort": "Closes",
+        "save": "Save opening hours",
+        "saved": "Opening hours saved.",
+        "summaryItem": "{{day}}, range {{n}}"
+      },
+      "closures": {
+        "title": "Scheduled closures",
+        "intro": "Days on which the restaurant does not accept reservations (holidays, private events).",
+        "empty": "There are no upcoming closures.",
+        "period": "{{from}} to {{to}}",
+        "periodSingle": "{{from}}",
+        "noReason": "No reason given",
+        "deleteNamed": "Delete closure from {{from}} to {{to}}",
+        "confirmTitle": "Delete this closure?",
+        "confirmDescription": "The days from {{from}} to {{to}} will accept reservations again. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deleted": "Closure deleted.",
+        "deleteFailed": "The closure could not be deleted.",
+        "newTitle": "Add a closure",
+        "from": "From",
+        "to": "To",
+        "reasonDe": "Reason (German, optional)",
+        "reasonEs": "Reason (Spanish, optional)",
+        "reasonEn": "Reason (English, optional)",
+        "add": "Add closure",
+        "added": "Closure added."
+      },
+      "settings": {
+        "title": "Reservation rules",
+        "intro": "Limits that apply to reservations made on the website.",
+        "slotMinutes": "Slot length",
+        "slotMinutesValue": "30 min",
+        "slotMinutesHelp": "Reservations are offered every 30 minutes (this cannot be changed).",
+        "lastSlot": "Last booking before closing (minutes)",
+        "lastSlotHelp": "How many minutes before closing the last reservation can be made.",
+        "partyMin": "Minimum number of guests",
+        "partyMax": "Maximum number of guests",
+        "partyHelp": "Guests per online reservation.",
+        "capacity": "Capacity per slot (guests)",
+        "capacityHelp": "Maximum total number of guests accepted in the same 30-minute slot.",
+        "minLead": "Minimum notice (minutes)",
+        "minLeadHelp": "Online reservations are not possible with less notice.",
+        "maxAdvance": "Maximum advance booking (days)",
+        "maxAdvanceHelp": "How many days in advance reservations can be made.",
+        "sameDay": "Allow online reservations for the same day",
+        "save": "Save settings",
+        "saved": "Settings saved."
+      },
+      "templates": {
+        "title": "Email texts",
+        "variablesTitle": "Available variables",
+        "variablesHint": "They are replaced when the email is sent:",
+        "variables": {
+          "name": "customer’s name",
+          "date": "reservation date",
+          "time": "reservation time",
+          "party": "number of guests"
+        },
+        "kinds": {
+          "received": "Request received (automatic)",
+          "confirmed": "Reservation confirmed",
+          "rejected": "Reservation declined",
+          "cancelled": "Reservation cancelled"
+        },
+        "languages": {
+          "de": "German",
+          "es": "Spanish",
+          "en": "English"
+        },
+        "subject": "Subject",
+        "body": "Message",
+        "counter": "{{count}} of {{max}} characters",
+        "preview": "Preview (with sample data)",
+        "previewSubject": "Subject:",
+        "save": "Save text",
+        "saveNamed": "Save text {{kind}} ({{lang}})",
+        "saved": "Text saved."
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { ALLERGEN_CODES, ALLERGENS } from '@pachamama/shared';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useLang } from '@/components/public/use-lang';
 import { FieldError } from './form-error-summary';
 
 /** Los 14 alérgenos (letra y nombre) como casillas; react-hook-form recoge las marcadas. */
@@ -16,8 +17,8 @@ export function AllergenPicker({
   /** Clave i18n del error del grupo. */
   error?: string;
 }) {
-  const { t, i18n } = useTranslation();
-  const language = i18n.language === 'es' ? 'es' : 'de';
+  const { t } = useTranslation();
+  const language = useLang();
   return (
     <fieldset
       className="space-y-3"

@@ -5,6 +5,7 @@ import {
   type AllergenCode,
   DIETS,
   dishInputSchema,
+  dishUpdateSchema,
   imageAltSchema,
   priceSchema,
 } from '@pachamama/shared';
@@ -36,6 +37,7 @@ import { ImageField } from './image-field';
 import { checkImageFile } from './image-file';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 import { useDishStatus } from './use-dish-status';
+import { useMenuName, useMenuNameLang } from './use-menu-name';
 import { useUnsavedChanges } from './use-unsaved-changes';
 
 const REQUIRED = 'validation.required';
@@ -61,14 +63,17 @@ const dishFormSchema = dishInputSchema.extend({
   removeImage: z.boolean(),
   imageAltDe: z.string().trim(),
   imageAltEs: z.string().trim(),
+  imageAltEn: dishUpdateSchema.shape.imageAltEn,
 });
 
 interface DishFormValues {
   categoryId: number | undefined;
   nameDe: string;
   nameEs: string;
+  nameEn: string;
   descriptionDe: string;
   descriptionEs: string;
+  descriptionEn: string;
   price: string;
   diet: '' | (typeof DIETS)[number];
   allergens: AllergenCode[];
@@ -79,6 +84,7 @@ interface DishFormValues {
   removeImage: boolean;
   imageAltDe: string;
   imageAltEs: string;
+  imageAltEn: string;
 }
 type DishFormOutput = z.output<typeof dishFormSchema>;
 type FieldName = Path<DishFormValues>;
@@ -88,14 +94,17 @@ const FIELDS = [
   'categoryId',
   'nameDe',
   'nameEs',
+  'nameEn',
   'descriptionDe',
   'descriptionEs',
+  'descriptionEn',
   'price',
   'diet',
   'allergens',
   'image',
   'imageAltDe',
   'imageAltEs',
+  'imageAltEn',
   'provisionalNote',
 ] as const satisfies readonly FieldName[];
 
@@ -103,14 +112,17 @@ const LABEL_KEYS: Record<(typeof FIELDS)[number], string> = {
   categoryId: 'admin.menu.dishes.form.category',
   nameDe: 'admin.menu.dishes.form.nameDe',
   nameEs: 'admin.menu.dishes.form.nameEs',
+  nameEn: 'admin.menu.dishes.form.nameEn',
   descriptionDe: 'admin.menu.dishes.form.descriptionDe',
   descriptionEs: 'admin.menu.dishes.form.descriptionEs',
+  descriptionEn: 'admin.menu.dishes.form.descriptionEn',
   price: 'admin.menu.dishes.form.price',
   diet: 'admin.menu.dishes.form.diet',
   allergens: 'admin.menu.dishes.form.allergens',
   image: 'admin.menu.dishes.form.photo',
   imageAltDe: 'admin.menu.dishes.form.altDe',
   imageAltEs: 'admin.menu.dishes.form.altEs',
+  imageAltEn: 'admin.menu.dishes.form.altEn',
   provisionalNote: 'admin.menu.dishes.form.provisionalNote',
 };
 
@@ -126,8 +138,10 @@ function toDefaults(dish?: AdminDish, categoryId?: number): DishFormValues {
     categoryId: dish?.categoryId ?? categoryId,
     nameDe: dish?.nameDe ?? '',
     nameEs: dish?.nameEs ?? '',
+    nameEn: dish?.nameEn ?? '',
     descriptionDe: dish?.descriptionDe ?? '',
     descriptionEs: dish?.descriptionEs ?? '',
+    descriptionEn: dish?.descriptionEn ?? '',
     // Con coma decimal, como se escribe en alemán y en español ("9,50").
     price: dish ? dish.price.toFixed(2).replace('.', ',') : '',
     diet: dish?.diet ?? '',
@@ -139,6 +153,7 @@ function toDefaults(dish?: AdminDish, categoryId?: number): DishFormValues {
     removeImage: false,
     imageAltDe: dish?.imageAltDe ?? '',
     imageAltEs: dish?.imageAltEs ?? '',
+    imageAltEn: dish?.imageAltEn ?? '',
   };
 }
 
@@ -206,11 +221,12 @@ export function DishForm({
   onSaved: (saved: AdminDish) => void;
   onCreatedWithoutImage: (created: AdminDish) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const save = useSaveDish();
   const upload = useUploadDishImage();
   const removeImage = useRemoveDishImage();
-  const nameOf = (d: AdminDish) => (i18n.language === 'es' ? d.nameEs : d.nameDe);
+  const nameOf = useMenuName();
+  const nameLangOf = useMenuNameLang();
   const dishStatus = useDishStatus(nameOf);
   const [done, setDone] = useState<Done | null>(null);
   const hasSavedImage = Boolean(dish?.imageUrl);
@@ -231,9 +247,9 @@ export function DishForm({
   const blocker = useUnsavedChanges(isDirty && !done);
   const imageField = useController({ control, name: 'image' });
   const removeField = useController({ control, name: 'removeImage' });
-  const [descriptionDe, descriptionEs, isProvisional] = useWatch({
+  const [descriptionDe, descriptionEs, descriptionEn, isProvisional] = useWatch({
     control,
-    name: ['descriptionDe', 'descriptionEs', 'isProvisional'],
+    name: ['descriptionDe', 'descriptionEs', 'descriptionEn', 'isProvisional'],
   });
 
   // Se avisa tras renderizar con `done`, para que el bloqueo ya no esté activo al navegar.
@@ -246,13 +262,21 @@ export function DishForm({
   const hasImage = willHaveImage(imageField.field.value, removeField.field.value, hasSavedImage);
 
   const onSubmit = handleSubmit(async (values) => {
-    const { image, removeImage: remove, imageAltDe, imageAltEs, status, ...rest } = values;
+    const {
+      image,
+      removeImage: remove,
+      imageAltDe,
+      imageAltEs,
+      imageAltEn,
+      status,
+      ...rest
+    } = values;
     const keepSavedImage = hasSavedImage && !remove && !image;
     // Un plato archivado se restaura desde el listado o la ficha, no desde aquí.
     const data = {
       ...rest,
       ...(isArchived ? {} : { status }),
-      ...(keepSavedImage ? { imageAltDe, imageAltEs } : {}),
+      ...(keepSavedImage ? { imageAltDe, imageAltEs, imageAltEn } : {}),
     };
     let saved: AdminDish;
     try {
@@ -270,6 +294,7 @@ export function DishForm({
           file: image,
           altDe: imageAltDe,
           altEs: imageAltEs,
+          altEn: imageAltEn ?? '',
         });
       } else if (remove && hasSavedImage) {
         await removeImage.mutateAsync(saved.id);
@@ -280,7 +305,7 @@ export function DishForm({
         setDone({ kind: 'createdWithoutImage', dish: saved });
         return;
       }
-      const aliases = { imageAltDe: 'altDe', imageAltEs: 'altEs' };
+      const aliases = { imageAltDe: 'altDe', imageAltEs: 'altEs', imageAltEn: 'altEn' };
       if (!applyServerErrors(err, FIELDS, setError, aliases)) {
         setError('image', { message: imageErrorKey(err) });
       }
@@ -319,15 +344,22 @@ export function DishForm({
     </Label>
   );
 
-  const textField = (name: 'nameDe' | 'nameEs' | 'imageAltDe' | 'imageAltEs', required = true) => {
-    const isAlt = name === 'imageAltDe' || name === 'imageAltEs';
+  const textField = (
+    name: 'nameDe' | 'nameEs' | 'nameEn' | 'imageAltDe' | 'imageAltEs' | 'imageAltEn',
+  ) => {
+    const required = name !== 'nameEn' && name !== 'imageAltEn';
+    const hintKey = !required
+      ? 'admin.menu.englishHint'
+      : name === 'imageAltDe' || name === 'imageAltEs'
+        ? 'admin.menu.dishes.form.altHint'
+        : null;
     return (
       <div className="space-y-2">
         {label(name, required)}
-        <Input {...a11y(name, { required, hint: isAlt })} {...register(name)} />
-        {isAlt ? (
+        <Input {...a11y(name, { required, hint: hintKey !== null })} {...register(name)} />
+        {hintKey ? (
           <p id={`${idOf(name)}-hint`} className="text-sm text-muted-foreground">
-            {t('admin.menu.dishes.form.altHint')}
+            {t(hintKey)}
           </p>
         ) : null}
         <FieldError id={`${idOf(name)}-error`} message={errorOf(name)} />
@@ -335,12 +367,16 @@ export function DishForm({
     );
   };
 
-  const descriptionField = (name: 'descriptionDe' | 'descriptionEs', value: string) => (
+  const descriptionField = (
+    name: 'descriptionDe' | 'descriptionEs' | 'descriptionEn',
+    value: string,
+  ) => (
     <div className="space-y-2">
       {label(name)}
       <Textarea rows={3} {...a11y(name, { hint: true })} {...register(name)} />
       <p id={`${idOf(name)}-hint`} className="text-sm text-muted-foreground">
         {t('admin.menu.dishes.form.counter', { count: value.length, max: DESCRIPTION_MAX })}
+        {name === 'descriptionEn' ? ` · ${t('admin.menu.englishHint')}` : null}
       </p>
       <FieldError id={`${idOf(name)}-error`} message={errorOf(name)} />
     </div>
@@ -381,8 +417,8 @@ export function DishForm({
         >
           <option value="">{t('admin.menu.dishes.form.chooseCategory')}</option>
           {categoryOptions.map((category) => (
-            <option key={category.id} value={category.id}>
-              {i18n.language === 'es' ? category.nameEs : category.nameDe}
+            <option key={category.id} value={category.id} lang={nameLangOf(category)}>
+              {nameOf(category)}
             </option>
           ))}
         </NativeSelect>
@@ -392,10 +428,12 @@ export function DishForm({
       <div className="grid gap-4 sm:grid-cols-2">
         {textField('nameDe')}
         {textField('nameEs')}
+        {textField('nameEn')}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {descriptionField('descriptionDe', descriptionDe)}
         {descriptionField('descriptionEs', descriptionEs)}
+        {descriptionField('descriptionEn', descriptionEn)}
       </div>
 
       <div className="space-y-2">
@@ -471,7 +509,7 @@ export function DishForm({
           return true;
         }}
         onRemove={() => {
-          clearErrors(['image', 'imageAltDe', 'imageAltEs']);
+          clearErrors(['image', 'imageAltDe', 'imageAltEs', 'imageAltEn']);
           if (imageField.field.value) imageField.field.onChange(null);
           else removeField.field.onChange(true);
         }}
@@ -481,6 +519,7 @@ export function DishForm({
           <div className="grid gap-4 sm:grid-cols-2">
             {textField('imageAltDe')}
             {textField('imageAltEs')}
+            {textField('imageAltEn')}
           </div>
         ) : null}
       </ImageField>

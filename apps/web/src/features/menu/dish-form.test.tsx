@@ -14,8 +14,10 @@ const CATEGORIES: AdminCategory[] = [
     id: 4,
     nameDe: 'Vorspeisen',
     nameEs: 'Entrantes',
+    nameEn: null,
     descriptionDe: null,
     descriptionEs: null,
+    descriptionEn: null,
     sortOrder: 1,
     status: 'visible',
     dishCount: 1,
@@ -29,14 +31,17 @@ const DISH: AdminDish = {
   categoryId: 4,
   nameDe: 'Ceviche',
   nameEs: 'Ceviche',
+  nameEn: null,
   descriptionDe: null,
   descriptionEs: null,
+  descriptionEn: null,
   price: 14.5,
   diet: null,
   allergens: ['D'],
   imageUrl: null,
   imageAltDe: null,
   imageAltEs: null,
+  imageAltEn: null,
   sortOrder: 1,
   status: 'visible',
   isProvisional: false,
@@ -50,6 +55,7 @@ const WITH_IMAGE: AdminDish = {
   imageUrl: { w400: '/uploads/a-400.webp', w800: '/uploads/a-800.webp', w1600: '/x.webp' },
   imageAltDe: 'Ceviche im Teller',
   imageAltEs: 'Ceviche en el plato',
+  imageAltEn: null,
 };
 
 interface Call {
@@ -314,6 +320,7 @@ describe('DishForm', () => {
       price: 14.5,
       allergens: ['D'],
       imageAltEs: 'Ceviche fresco',
+      imageAltEn: null,
     });
   });
 
@@ -430,5 +437,27 @@ describe('errorKey', () => {
     expect(errorKey('Invalid input: expected number, received NaN')).toBe('validation.invalid');
     expect(errorKey('validation.doesNotExist')).toBe('validation.invalid');
     expect(errorKey(undefined)).toBeUndefined();
+  });
+
+  it('sends the optional English texts, also for the photo', async () => {
+    const calls = mockApi();
+    const { onSaved } = renderForm();
+
+    expect(screen.getByLabelText(/^Nombre \(inglés\)/)).not.toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText(/^Nombre \(inglés\)/), 'Stir-fried beef');
+    await userEvent.type(screen.getByLabelText(/^Descripción \(inglés\)/), 'With rice');
+    await userEvent.upload(screen.getByLabelText('Elegir foto'), photo());
+    await userEvent.type(screen.getByLabelText(/^Descripción de la foto \(alemán\)/), 'Teller');
+    await userEvent.type(screen.getByLabelText(/^Descripción de la foto \(español\)/), 'Plato');
+    await userEvent.type(screen.getByLabelText(/^Descripción de la foto \(inglés\)/), 'Plate');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(calls[0]?.body).toMatchObject({ nameEn: 'Stir-fried beef', descriptionEn: 'With rice' });
+    expect((calls[1]?.body as FormData).get('altEn')).toBe('Plate');
   });
 });

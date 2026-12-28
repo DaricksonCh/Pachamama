@@ -10,7 +10,7 @@ Web del restaurante **Pachamama** (comida peruana, Bremen). Contenido público (
 2. **Pedidos gastronómicos** (comida para recoger).
 3. **Compras en la tienda** (productos, con stock).
 
-Todo se paga **en el local** (sin pasarela de pagos). El personal gestiona todo desde un **panel admin propio** (`/admin`). Idiomas: **alemán (por defecto) y español** → aplica **DSGVO/RGPD**.
+Todo se paga **en el local** (sin pasarela de pagos). El personal gestiona todo desde un **panel admin propio** (`/admin`). Idiomas: **alemán (por defecto), español e inglés** (web y panel; ADR 0020) → aplica **DSGVO/RGPD**.
 
 **Estado:** la web pública, la carta editable y las reservas están hechas; falta publicar (M4). El estado vive **solo** en [`docs/roadmap.md`](docs/roadmap.md) y los datos que faltan en [`docs/pendientes.md`](docs/pendientes.md): no copiarlo aquí.
 
@@ -80,7 +80,7 @@ Antes de empezar, cargar **solo las skills que la tarea necesite**, normalmente 
 
 ## Diseño
 
-**Antes de tocar cualquier vista pública, PDF o impreso, leer [`docs/design.md`](docs/design.md)** (obligatorio). Lo esencial: 3–4 maquetas y elección del usuario **antes** de programar, identidad propia y nunca una plantilla genérica, contraste AA, `prefers-reduced-motion`, móvil primero y todo en de/es.
+**Antes de tocar cualquier vista pública, PDF o impreso, leer [`docs/design.md`](docs/design.md)** (obligatorio). Lo esencial: 3–4 maquetas y elección del usuario **antes** de programar, identidad propia y nunca una plantilla genérica, contraste AA, `prefers-reduced-motion`, móvil primero y todo en de/es/en.
 
 ## Stack (decidido — no cambiar sin ADR nuevo)
 
@@ -110,7 +110,7 @@ Solo en local (ignorados por git): `material/` (originales del restaurante), `.l
 - Backend por módulos: `routes → controller → service → repository`. La lógica de negocio va en `service`; el SQL solo en `repository`.
 - Todo input externo se valida con **Zod**; los schemas viven en `packages/shared` y los usan web y API.
 - Rutas: API pública en `/api/v1/...`; endpoints admin con `requireAuth` + `requireRole`.
-- Textos visibles siempre traducidos (claves i18n, `de` y `es`); nunca texto fijo en componentes.
+- Textos visibles siempre traducidos (claves i18n, `de`, `es` y `en`); nunca texto fijo en componentes. El texto de la BD se elige con `localizedText`/`<Localized>` (si falta el inglés, sale el alemán), nunca con `lang === 'es' ? … : …`.
 - Fechas en UTC en BD y API; se convierten a la zona del restaurante solo en la UI.
 - Secretos solo en `.env` (ver `.env.example`). Nunca en el código ni en el repo.
 - Al sustituir una pieza, borrar en el mismo cambio lo que queda sin uso (código, tests, textos, fotos y estilos).
@@ -132,7 +132,7 @@ npm run check:publish  # falla mientras queden datos provisionales (en verde ant
 npm run db:check       # comprueba la BD local (versión, utf8mb4, mínimo privilegio)
 npm run db:migrate     # aplica migraciones pendientes (db:migrate:down deshace una)
 npm run db:cleanup     # borra sesiones y verificaciones caducadas (DSGVO; cron diario en producción)
-npm run db:seed:menu -- [--photos <dir>]           # carta inicial si está vacía; reiniciar la API después
+npm run db:seed:menu -- [--photos <dir>]           # carta inicial si está vacía (--fill-en: solo añade el inglés que falte); reiniciar la API después
 npm run admin:create -- --email <e> --name "<n>"   # crea un admin (pide la contraseña sin mostrarla)
 ```
 
