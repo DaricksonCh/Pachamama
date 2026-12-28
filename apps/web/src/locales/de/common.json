@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Pachamama",
-    "tagline": "Peruanische Küche"
+    "name": "Pachamama"
   },
   "home": {
     "photos": {
@@ -100,12 +99,6 @@
       "vegan": "Vegan",
       "vegetarian": "Vegetarisch"
     }
-  },
-  "status": {
-    "label": "API-Status",
-    "loading": "Wird geprüft …",
-    "ok": "Verbunden",
-    "error": "Nicht erreichbar"
   },
   "language": {
     "label": "Sprache",

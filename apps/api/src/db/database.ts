@@ -1,6 +1,7 @@
 import { CamelCasePlugin, Kysely, MysqlDialect } from 'kysely';
 import { createPool } from 'mysql2';
 import { env } from '../config/env';
+import { connectionSecurity } from './connection-security';
 import type { Database } from './types';
 
 /**
@@ -12,6 +13,7 @@ import type { Database } from './types';
 export function createDatabase(url: string = env.DATABASE_URL) {
   const pool = createPool({
     uri: url,
+    ...connectionSecurity(url),
     timezone: 'Z',
     dateStrings: false,
     connectionLimit: 10,

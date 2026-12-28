@@ -13,7 +13,6 @@ Son fotos de platos de otros restaurantes: se usan como ambientación, **no** co
 | `stock-festin-peruano`    | Inicio (cabecera), Historia (cocina) | Jaime Joel Vargas Huacre | [35449183](https://www.pexels.com/photo/peruvian-feast-with-traditional-dishes-and-drinks-35449183/)    |
 | `stock-ceviche`           | Inicio, «Aus unserer Küche»          | Nano Erdozain            | [28448389](https://www.pexels.com/photo/delicious-peruvian-ceviche-with-fried-fish-28448389/)           |
 | `stock-lomo-saltado`      | Inicio, «Aus unserer Küche»          | Nano Erdozain            | [28503593](https://www.pexels.com/photo/delicious-peruvian-lomo-saltado-with-fries-28503593/)           |
-| `stock-causa-rellena`     | Inicio, «Aus unserer Küche»          | Nano Erdozain            | [28448385](https://www.pexels.com/photo/elegant-peruvian-causa-rellena-on-blue-plate-28448385/)         |
 | `stock-tamales`           | Historia (cocina)                    | Nano Erdozain            | [29465177](https://www.pexels.com/photo/traditional-tamales-with-ingredients-on-wooden-table-29465177/) |
 | `stock-empanadas`         | Historia (galería)                   | Caleb Oquendo            | [40108720](https://www.pexels.com/photo/delicious-empanadas-on-white-plate-40108720/)                   |
 | `stock-causa-langostinos` | Historia (galería)                   | Nano Erdozain            | [30766464](https://www.pexels.com/photo/gourmet-shrimp-causa-on-blue-plate-30766464/)                   |

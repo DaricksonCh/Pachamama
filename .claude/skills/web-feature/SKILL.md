@@ -5,7 +5,7 @@ description: Crear o ampliar una pantalla o funcionalidad del frontend de Pacham
 
 # Funcionalidad web
 
-Aplica las convenciones de `AGENTS.md`. Requiere `apps/web` (fase 2+).
+Aplica las convenciones de `AGENTS.md`. Referencias: `apps/web/src/features/reservations/` (pública y panel) y `apps/web/src/pages/`. Si es una vista pública, leer antes `docs/design.md`.
 
 ## Pasos
 
@@ -17,4 +17,4 @@ Aplica las convenciones de `AGENTS.md`. Requiere `apps/web` (fase 2+).
 6. **Estados**: cargando, vacío, error y éxito siempre contemplados.
 7. **Formularios públicos**: casilla de consentimiento de privacidad y honeypot (ver `docs/security-privacy.md`).
 8. **Tests**: Vitest para lógica; Playwright para flujos clave (reserva, pedido, compra, login admin).
-9. Verificar: `npm run typecheck`, `npm run lint`, `npm test`, y revisar en el navegador en móvil y escritorio.
+9. Verificar: `npm run typecheck`, `npm run lint`, `npm test -w @pachamama/web`, el spec e2e afectado, y revisar en el navegador en móvil y escritorio.
