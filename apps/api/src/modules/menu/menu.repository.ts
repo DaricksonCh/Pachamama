@@ -1,4 +1,4 @@
-import type { PageQuery } from '@pachamama/shared';
+import type { MenuGaps, PageQuery } from '@pachamama/shared';
 import { sql, type Kysely, type Selectable } from 'kysely';
 import { withDeadlockRetry } from '../../db/retry-deadlock';
 import { fetchPage, mapPage, type Page } from '../../lib/fetch-page';
@@ -14,6 +14,8 @@ export interface DishFilters {
   q?: string;
   provisional?: boolean;
   withoutImage?: boolean;
+  withoutAllergens?: boolean;
+  withoutEnglish?: boolean;
 }
 
 export interface CategoryFilters {
@@ -53,14 +55,6 @@ export type DishValues = {
 export type DishImageAlt = { altDe: string; altEs: string; altEn?: string | null };
 
 export type CategoryWithCount = CategoryRow & { dishCount: number };
-
-export type MenuSummaryRow = {
-  visibleDishes: number;
-  hiddenDishes: number;
-  provisionalDishes: number;
-  dishesWithoutImage: number;
-  categories: number;
-};
 
 /** Acceso a datos de la carta. Solo SQL; las reglas de negocio viven en el service. */
 export function createMenuRepository(db: Kysely<Database>) {
@@ -171,6 +165,8 @@ export function createMenuRepository(db: Kysely<Database>) {
       }
       if (filters.provisional) query = query.where('isProvisional', '=', true);
       if (filters.withoutImage) query = query.where('imageKey', 'is', null);
+      if (filters.withoutAllergens) query = query.where('allergens', '=', '');
+      if (filters.withoutEnglish) query = query.where('nameEn', 'is', null);
       if (filters.q) {
         const pattern = contains(filters.q);
         query = query.where((eb) =>
@@ -250,27 +246,23 @@ export function createMenuRepository(db: Kysely<Database>) {
       });
     },
 
-    async summary(): Promise<MenuSummaryRow> {
-      const dishes = await db
+    /** Platos sin archivar a los que les falta algo: mismas condiciones que los filtros de `listDishes`. */
+    async gaps(): Promise<MenuGaps> {
+      const row = await db
         .selectFrom('dishes')
         .select([
-          sql<string>`COALESCE(SUM(status = 'visible'), 0)`.as('visible'),
-          sql<string>`COALESCE(SUM(status = 'hidden'), 0)`.as('hidden'),
-          sql<string>`COALESCE(SUM(is_provisional AND status <> 'archived'), 0)`.as('provisional'),
-          sql<string>`COALESCE(SUM(image_key IS NULL AND status <> 'archived'), 0)`.as('noImage'),
+          sql<string>`COALESCE(SUM(allergens = ''), 0)`.as('withoutAllergens'),
+          sql<string>`COALESCE(SUM(is_provisional), 0)`.as('provisional'),
+          sql<string>`COALESCE(SUM(image_key IS NULL), 0)`.as('withoutImage'),
+          sql<string>`COALESCE(SUM(name_en IS NULL), 0)`.as('withoutEnglish'),
         ])
-        .executeTakeFirstOrThrow();
-      const cats = await db
-        .selectFrom('menuCategories')
-        .select(sql<string>`COUNT(*)`.as('n'))
         .where('status', '<>', 'archived')
         .executeTakeFirstOrThrow();
       return {
-        visibleDishes: Number(dishes.visible),
-        hiddenDishes: Number(dishes.hidden),
-        provisionalDishes: Number(dishes.provisional),
-        dishesWithoutImage: Number(dishes.noImage),
-        categories: Number(cats.n),
+        withoutAllergens: Number(row.withoutAllergens),
+        provisional: Number(row.provisional),
+        withoutImage: Number(row.withoutImage),
+        withoutEnglish: Number(row.withoutEnglish),
       };
     },
 

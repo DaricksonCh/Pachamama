@@ -1,13 +1,13 @@
-import type {
-  AdminProduct,
-  AdminShopCategory,
-  ProductListState,
-  ProductUpdate,
+import {
+  type AdminProduct,
+  type AdminShopCategory,
+  PRODUCT_LIST_STATES,
+  type ProductUpdate,
 } from '@pachamama/shared';
 import { ImageOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { type Column, DataTable } from '@/components/admin/data-table';
 import { FilterBar, SearchField, SelectField } from '@/components/admin/filter-bar';
@@ -253,7 +253,10 @@ export function ShopAdminPage() {
   const [toDelete, setToDelete] = useState<ToDelete | null>(null);
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [state, setState] = useState<ProductListState | ''>('');
+  // En la URL para poder enlazarlo desde el inicio del panel; un valor desconocido se ignora.
+  const [params, setParams] = useSearchParams();
+  const state = PRODUCT_LIST_STATES.find((s) => s === params.get('state')) ?? '';
+  const setState = (next: string) => setParams(next ? { state: next } : {}, { replace: true });
   const q = useDebounced(search.trim());
   const searching = q !== '' || state !== '';
   const filterKey = `${state}|${q}`;
@@ -435,12 +438,14 @@ export function ShopAdminPage() {
         <SelectField
           label={t('admin.menu.dishes.filters.status')}
           value={state}
-          onChange={(value) => setState(value as ProductListState | '')}
+          onChange={setState}
         >
           <option value="">{t('admin.table.allStatuses')}</option>
           <option value="visible">{t('admin.menu.status.visible')}</option>
           <option value="hidden">{t('admin.menu.status.hidden')}</option>
           <option value="soldOut">{t('admin.shop.soldOut')}</option>
+          <option value="provisional">{t('admin.menu.dishes.provisional')}</option>
+          <option value="withoutImage">{t('admin.menu.dishes.noImage')}</option>
         </SelectField>
       </FilterBar>
 

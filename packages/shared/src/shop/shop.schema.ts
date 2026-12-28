@@ -119,10 +119,18 @@ export function basePrice(
   return { price: Math.round((price / amount) * 100) / 100, unit };
 }
 
+/** Values of `state` in the product list: a status or something that needs attention. */
+export const PRODUCT_LIST_STATES = [
+  ...SHOP_STATUSES,
+  'soldOut',
+  'provisional',
+  'withoutImage',
+] as const;
+
 /** Query of GET /admin/shop/products. */
 export const productListQuerySchema = z.object({
   categoryId: z.coerce.number().int().positive().optional(),
-  state: z.enum([...SHOP_STATUSES, 'soldOut']).optional(),
+  state: z.enum(PRODUCT_LIST_STATES).optional(),
   q: z.string().trim().max(120).optional(),
 });
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;

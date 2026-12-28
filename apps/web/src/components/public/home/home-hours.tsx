@@ -1,8 +1,6 @@
 import {
   RESTAURANT_INFO,
   addDays,
-  nextOpening,
-  openingStatus,
   toRestaurantLocal,
   upcomingClosure,
   weekSchedule,
@@ -13,40 +11,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOpeningHours } from '@/features/opening-hours/api';
 import { useNow } from '@/features/opening-hours/use-now';
+import { useStatusText } from '@/features/opening-hours/use-status-text';
 import { formatDayMonth, weekdayNames } from '@/features/opening-hours/weekday-names';
 import { cn } from '@/lib/utils';
 import { useLang } from '../use-lang';
-
-/** One status sentence for today: open until…, opens at…, rest day or closed until… */
-function useStatusText(data: PublicOpeningHours, now: Date): { text: string; open: boolean } {
-  const { t } = useTranslation();
-  const lang = useLang();
-  const status = openingStatus(now, data);
-
-  if (status.state === 'open')
-    return { open: true, text: t('home.visit.status.open', { time: status.closes }) };
-  if (status.state === 'opensLater')
-    return { open: false, text: t('home.visit.status.opensLater', { time: status.opens }) };
-  if (status.state === 'closure')
-    return {
-      open: false,
-      text: t('home.visit.status.closure', { date: formatDayMonth(lang, status.until) }),
-    };
-
-  const today = weekdayOfDate(toRestaurantLocal(now).date);
-  const restDay = weekSchedule(data.hours).find((d) => d.weekday === today)?.ranges.length === 0;
-  const next = nextOpening(now, data);
-  const base = restDay ? t('home.visit.status.restDay') : t('home.visit.status.closed');
-  if (!next) return { open: false, text: base };
-  const when =
-    next.daysAhead === 1
-      ? t('home.visit.status.tomorrow')
-      : weekdayNames(lang, 'long')[next.weekday];
-  return {
-    open: false,
-    text: t('home.visit.status.next', { base, when, time: next.opens }),
-  };
-}
 
 function Hours({ data }: { data: PublicOpeningHours }) {
   const { t } = useTranslation();

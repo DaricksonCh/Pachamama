@@ -8,13 +8,14 @@ export function whatsappUrl(text?: string): string {
 
 /**
  * Link that opens a WhatsApp chat with a customer. The form accepts numbers written in any way:
- * without an international prefix they are German if they start with 0. Anything else gets no
- * link (null), so a message never reaches the wrong person.
+ * without an international prefix only German mobiles (015, 016, 017) are recognised. Anything
+ * else could be a number from another country and gets no link (null), so a message does not
+ * reach the wrong person.
  */
 export function customerWhatsappUrl(phone: string): string | null {
   const compact = phone.replace(/\s/g, '');
   const international = /^(?:\+|00)([1-9]\d{6,14})$/.exec(compact)?.[1];
-  const german = /^0([1-9]\d{5,13})$/.exec(compact)?.[1];
+  const german = /^0(1[5-7]\d{7,9})$/.exec(compact)?.[1];
   // «+49 0170…»: the 0 is only dialled inside Germany.
   const number = international?.replace(/^490/, '49') ?? (german && `49${german}`);
   return number ? `https://wa.me/${number}` : null;

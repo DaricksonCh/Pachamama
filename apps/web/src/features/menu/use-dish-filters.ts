@@ -5,6 +5,14 @@ import type { DishFilters } from './api';
 
 export type DishFilterKey = keyof DishFilters;
 
+/** Filtros de sí o no: lo que le falta al plato. */
+export const DISH_FLAGS = [
+  'provisional',
+  'withoutImage',
+  'withoutAllergens',
+  'withoutEnglish',
+] as const;
+
 /** Estado de navegación del listado a la ficha: los filtros (`?…`) para volver con ellos. */
 export interface DishListState {
   listSearch: string;
@@ -22,7 +30,7 @@ export function dishListPath(state: unknown) {
 }
 
 /**
- * Filtros del listado de platos guardados en la URL (`?categoryId&status&q&provisional&withoutImage`):
+ * Filtros del listado de platos guardados en la URL (`?categoryId&status&q` y `DISH_FLAGS`):
  * se pueden enlazar (p. ej. desde el inicio del panel) y sobreviven a recargar la página.
  * Los valores no válidos se ignoran.
  */
@@ -39,8 +47,9 @@ export function useDishFilters() {
     }
     const q = params.get('q')?.trim();
     if (q) result.q = q;
-    if (params.get('provisional') === 'true') result.provisional = true;
-    if (params.get('withoutImage') === 'true') result.withoutImage = true;
+    for (const flag of DISH_FLAGS) {
+      if (params.get(flag) === 'true') result[flag] = true;
+    }
     return result;
   }, [params]);
 

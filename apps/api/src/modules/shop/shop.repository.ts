@@ -1,4 +1,4 @@
-import type { PageQuery, ProductListQuery } from '@pachamama/shared';
+import type { PageQuery, ProductListQuery, ShopGaps } from '@pachamama/shared';
 import { type Insertable, type Kysely, type Selectable, sql, type Updateable } from 'kysely';
 import { withDeadlockRetry } from '../../db/retry-deadlock';
 import { fetchPage, type Page } from '../../lib/fetch-page';
@@ -76,6 +76,8 @@ export function createShopRepository(db: Kysely<Database>) {
       let query = db.selectFrom('shopProducts').selectAll();
       if (categoryId !== undefined) query = query.where('categoryId', '=', categoryId);
       if (state === 'soldOut') query = query.where('isAvailable', '=', false);
+      else if (state === 'provisional') query = query.where('isProvisional', '=', true);
+      else if (state === 'withoutImage') query = query.where('imageKey', 'is', null);
       else if (state) query = query.where('status', '=', state);
       if (q) {
         query = query.where((eb) =>
@@ -87,6 +89,23 @@ export function createShopRepository(db: Kysely<Database>) {
         );
       }
       return fetchPage(query.orderBy('categoryId').orderBy('sortOrder').orderBy('id'), page);
+    },
+
+    /** Productos a los que les falta algo: mismas condiciones que `state` en `listProducts`. */
+    async gaps(): Promise<ShopGaps> {
+      const row = await db
+        .selectFrom('shopProducts')
+        .select([
+          sql<string>`COALESCE(SUM(is_provisional), 0)`.as('provisional'),
+          sql<string>`COALESCE(SUM(image_key IS NULL), 0)`.as('withoutImage'),
+          sql<string>`COALESCE(SUM(NOT is_available), 0)`.as('soldOut'),
+        ])
+        .executeTakeFirstOrThrow();
+      return {
+        provisional: Number(row.provisional),
+        withoutImage: Number(row.withoutImage),
+        soldOut: Number(row.soldOut),
+      };
     },
 
     getProduct(id: number): Promise<ProductRow | undefined> {

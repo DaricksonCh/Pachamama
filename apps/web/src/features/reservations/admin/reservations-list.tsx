@@ -6,7 +6,7 @@ import { type Column, DataTable } from '@/components/admin/data-table';
 import { usePager, useUrlPager } from '@/components/admin/pager';
 import { Button } from '@/components/ui/button';
 import { formatDateShort, formatLocalTime, localIsoDate } from '@/features/reservations/dates';
-import { CustomerPhone } from './customer-phone';
+import { CustomerComment, CustomerPhone } from './customer-phone';
 import { type ReservationListItem, useReservationPage } from './api';
 import { searchReservations } from './search-reservations';
 import { ReservationStatusBadge } from './status-badge';
@@ -64,7 +64,12 @@ export function ReservationsList({
     {
       key: 'phone',
       header: t('admin.reservations.columns.phone'),
-      cell: (item) => <CustomerPhone name={item.name} phone={item.phone} />,
+      cell: (item) => (
+        <div className="max-w-64">
+          <CustomerPhone name={item.name} phone={item.phone} />
+          <CustomerComment comment={item.comment} lang={item.lang} />
+        </div>
+      ),
     },
     {
       key: 'status',

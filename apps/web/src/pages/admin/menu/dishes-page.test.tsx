@@ -249,6 +249,19 @@ describe('DishesPage', () => {
     expect(await screen.findByText('Todavía no hay platos.')).toBeInTheDocument();
   });
 
+  it.each([
+    ['withoutAllergens', 'Solo sin alérgenos'],
+    ['withoutEnglish', 'Solo sin inglés'],
+  ])('takes the %s filter from the URL and sends it to the API', async (key, label) => {
+    setup({ dishes: DISHES, path: `/admin/menu/dishes?${key}=true` });
+    expect(await screen.findByLabelText(label)).toBeChecked();
+    await vi.waitFor(() =>
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes(`${key}=true`))).toBe(
+        true,
+      ),
+    );
+  });
+
   it('says when no dish matches the filters', async () => {
     setup({ dishes: [], path: '/admin/menu/dishes?withoutImage=true' });
     expect(await screen.findByText('Ningún plato coincide con estos filtros.')).toBeInTheDocument();

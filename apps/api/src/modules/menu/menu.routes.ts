@@ -24,8 +24,6 @@ adminMenuRouter.use(requireAuth);
 const any = requireRole('admin', 'staff');
 const adminOnly = requireRole('admin');
 
-adminMenuRouter.get('/summary', any, c.summary);
-
 adminMenuRouter.get('/categories', any, c.listCategories);
 adminMenuRouter.post('/categories', adminOnly, c.createCategory);
 adminMenuRouter.put('/categories/order', adminOnly, c.reorderCategories);

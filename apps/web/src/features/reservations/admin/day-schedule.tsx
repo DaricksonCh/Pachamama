@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { formatDateLabel } from '@/features/reservations/dates';
-import { CustomerPhone } from './customer-phone';
+import { CustomerComment, CustomerPhone } from './customer-phone';
 import { type ReservationListItem, reservationKeys } from './api';
 import { type DayData, groupFreeSlots, mergeSlots } from './calendar-data';
 import { DecisionDialog, type DecisionStatus } from './decision-dialog';
@@ -126,7 +126,11 @@ export function DaySchedule({
           status={decision.status}
           open={open}
           onOpenChange={setOpen}
-          onConflict={() => void queryClient.invalidateQueries({ queryKey: reservationKeys.all })}
+          onConflict={() => {
+            // Otra persona ya la decidió: el botón va a desaparecer, el foco no puede volver a él.
+            openerRef.current = null;
+            void queryClient.invalidateQueries({ queryKey: reservationKeys.all });
+          }}
           onCloseAutoFocus={(event) => {
             // Tras decidir, el botón que abrió el diálogo ya no existe: el foco va al título del día.
             event.preventDefault();
@@ -158,6 +162,7 @@ function ReservationCard({
             {' · '}
             <CustomerPhone name={item.name} phone={item.phone} />
           </p>
+          <CustomerComment comment={item.comment} lang={item.lang} />
         </div>
         <ReservationStatusBadge status={item.status} />
       </div>

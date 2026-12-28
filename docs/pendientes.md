@@ -163,3 +163,13 @@ Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
 - `migrations.test.ts` deshace siempre la última migración: con la siguiente dejará de probar la vuelta atrás de la de inglés.
 - Entre 1024 y 1279 px Instagram solo está en el pie, para que la cabecera quepa en una línea.
 - A 320 px de ancho el pie de página se sale unos 4 px (WCAG 1.4.10, en toda la web).
+
+## Panel: reservas (revisión del 2026-12-28) — mejoras menores
+
+- El calendario muestra como abiertos («Libre») los días pasados que tuvieron un cierre: la API solo devuelve cierres vigentes o futuros.
+- «Ver las N pendientes» del inicio del panel puede abrir una lista con más de N: la lista incluye las de hoy cuya hora ya pasó.
+- La política de privacidad no dice cuánto se guardan los chats de WhatsApp sobre reservas (Art. 13 DSGVO): añadirlo en de/es/en cuando el restaurante fije el plazo y pasarlo al abogado.
+
+## Panel: sesión (revisión del 2026-12-28)
+
+- **Duración de la sesión (falta decidir):** el sondeo cada minuto cuenta como actividad y alarga la sesión en el servidor sin nadie delante; además, `requireAuth` parece no reenviar la cookie renovada, así que caducaría a los 7 días del login pese a lo que dice `security-privacy.md` (sin comprobar en ejecución). Lo más simple: máximo fijo de 7 días.

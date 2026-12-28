@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCurrentUser } from '@/features/auth/use-current-user';
 import { LoadError, LoadingBlock } from '@/features/menu/load-states';
@@ -74,6 +75,9 @@ function TemplatesTab({ onDirtyChange }: { onDirtyChange: (id: string, dirty: bo
 export function ReservationSettingsPage() {
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
+  // `?tab=` solo elige la pestaña de entrada (enlace «Añadir cierre» del inicio).
+  const [params] = useSearchParams();
+  const initialTab = TAB_IDS.find((id) => id === params.get('tab')) ?? 'hours';
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
   const onDirtyChange = useCallback((id: string, value: boolean) => {
     setDirty((prev) =>
@@ -106,7 +110,7 @@ export function ReservationSettingsPage() {
         </h1>
         <p className="text-muted-foreground">{t('admin.reservationSettings.intro')}</p>
       </div>
-      <Tabs defaultValue="hours">
+      <Tabs defaultValue={initialTab}>
         <TabsList aria-label={t('admin.reservationSettings.tabsLabel')}>
           {TAB_IDS.map((id) => (
             <TabsTrigger key={id} value={id}>

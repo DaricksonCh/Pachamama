@@ -23,16 +23,14 @@ const dishQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
   provisional: flag.optional(),
   withoutImage: flag.optional(),
+  withoutAllergens: flag.optional(),
+  withoutEnglish: flag.optional(),
 });
 const categoryQuerySchema = dishQuerySchema.pick({ status: true, q: true });
 
 const id = (req: Request) => parseOrThrow(idParam, req.params.id);
 
 export function createMenuController(service: MenuService) {
-  const summary: RequestHandler = async (_req, res) => {
-    res.json({ data: await service.summary() });
-  };
-
   const listCategories: RequestHandler = async (req, res) => {
     const filters = parseOrThrow(categoryQuerySchema, req.query);
     res.json(await service.listCategories(filters, parseOrThrow(pageQuerySchema, req.query)));
@@ -90,7 +88,6 @@ export function createMenuController(service: MenuService) {
   };
 
   return {
-    summary,
     listCategories,
     getCategory,
     createCategory,

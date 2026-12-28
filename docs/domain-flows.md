@@ -31,6 +31,8 @@ pending ──► confirmed ──► completed
 
 **Panel (`/admin/reservations`):** calendario mensual por defecto (en móvil, la semana del día elegido) con el día al lado, franja a franja, y una lista como segunda vista. La ocupación cuenta pendientes, confirmadas y completadas, aunque haya un filtro puesto. La búsqueda no sale del navegador ni va a la URL.
 
+**Inicio del panel (`/admin`):** primero lo que espera respuesta (se confirma ahí mismo, con el mismo mensaje al cliente) y los avisos: correos fallidos, reservas pasadas sin cerrar y solicitudes pasadas sin responder. Al lado, las llegadas de hoy; debajo, los próximos 7 días y lo que falta en la carta y la tienda.
+
 **Correos y mensaje al cliente:**
 
 1. Al crear la reserva: correo `received` al cliente (en su idioma) y aviso al personal. Un fallo de correo no anula la reserva.

@@ -13,14 +13,6 @@ vi.mock('@/lib/auth-client', () => ({
 }));
 
 const USER = { id: 'u1', name: 'Ana Admin', email: 'ana@pachamama.test', role: 'admin' };
-const SUMMARY = {
-  visibleDishes: 48,
-  hiddenDishes: 3,
-  provisionalDishes: 6,
-  dishesWithoutImage: 37,
-  categories: 9,
-};
-
 type Handler = () => Response | Promise<Response>;
 
 /** Responde por ruta; lo no registrado devuelve 404. */
@@ -32,8 +24,7 @@ function mockApi(handlers: Record<string, Handler>) {
   });
 }
 
-function renderAt(path: string) {
-  const queryClient = createQueryClient();
+function renderAt(path: string, queryClient = createQueryClient()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <QueryClientProvider client={queryClient}>
@@ -54,7 +45,6 @@ describe('AdminLayout', () => {
   it('shows the side navigation with the menu section and a PDF link in the current language', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     renderAt('/admin');
 
@@ -86,7 +76,7 @@ describe('AdminLayout', () => {
   it('redirects to the login when a data request answers 401 (expired session)', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => new Response(null, { status: 401 }),
+      '/api/v1/admin/dashboard': () => new Response(null, { status: 401 }),
     });
     const router = renderAt('/admin');
 
@@ -98,7 +88,6 @@ describe('AdminLayout', () => {
     mockApi({
       '/api/v1/me': () =>
         signedIn ? Response.json({ data: USER }) : new Response(null, { status: 401 }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     const router = renderAt('/admin');
     const nav = await screen.findByRole('navigation', { name: 'Navegación principal' });
@@ -129,7 +118,6 @@ describe('AdminLayout', () => {
     signOut.mockResolvedValue({ data: null, error: { status: 500, message: 'fail' } });
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     const router = renderAt('/admin');
 
@@ -141,80 +129,49 @@ describe('AdminLayout', () => {
   });
 });
 
-describe('DashboardPage', () => {
-  async function renderDashboard(summary: Handler) {
-    mockApi({
-      '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': summary,
-    });
-    renderAt('/admin');
-    await screen.findByRole('navigation', { name: 'Navegación principal' });
-  }
-
-  it('shows a skeleton while the summary loads', async () => {
-    await renderDashboard(() => new Promise<Response>(() => {}));
-
-    const region = await screen.findByRole('region', { name: 'Resumen de la carta' });
-    expect(region).toHaveAttribute('aria-busy', 'true');
-    expect(within(region).getAllByTestId('skeleton').length).toBeGreaterThan(0);
-  });
-
-  it('shows the four summary cards linking to the filtered lists', async () => {
-    await renderDashboard(() => Response.json({ data: SUMMARY }));
-
-    const region = await screen.findByRole('region', { name: 'Resumen de la carta' });
-    await within(region).findByText('48');
-    expect(region).toHaveAttribute('aria-busy', 'false');
-    expect(within(region).getByRole('link', { name: /Platos visibles/ })).toHaveAttribute(
-      'href',
-      '/admin/menu/dishes?status=visible',
-    );
-    expect(within(region).getByRole('link', { name: /Provisionales/ })).toHaveAttribute(
-      'href',
-      '/admin/menu/dishes?provisional=true',
-    );
-    expect(within(region).getByRole('link', { name: /Sin foto/ })).toHaveAttribute(
-      'href',
-      '/admin/menu/dishes?withoutImage=true',
-    );
-    expect(within(region).getByRole('link', { name: /Categorías/ })).toHaveAttribute(
-      'href',
-      '/admin/menu/categories',
-    );
-    expect(within(region).getByText('37')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Nuevo plato' })).toHaveAttribute(
-      'href',
-      '/admin/menu/dishes/new',
-    );
-    expect(screen.getByRole('link', { name: /Ver PDF/ })).toHaveAttribute(
-      'href',
-      '/api/v1/menu/pdf?lang=es',
-    );
-  });
-
-  it('shows a translated error with a retry that reloads the summary', async () => {
-    let fail = true;
-    await renderDashboard(() =>
-      fail ? new Response(null, { status: 500 }) : Response.json({ data: SUMMARY }),
-    );
-
-    // La consulta reintenta una vez (con espera) antes de mostrar el error.
-    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
-      'No se pudo cargar el resumen',
-    );
-    fail = false;
-    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-
-    expect(await screen.findByText('48')).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-});
-
 describe('AdminLayout landmarks and login redirect', () => {
+  it.each(['sign-out', 'expired session', 'session gone on navigation'])(
+    'removes the panel data from memory: %s',
+    async (how) => {
+      signOut.mockResolvedValue({ data: {}, error: null });
+      let signedIn = true;
+      const guarded = (body: unknown) => () =>
+        signedIn ? Response.json(body) : new Response(null, { status: 401 });
+      mockApi({
+        '/api/v1/me': guarded({ data: USER }),
+        '/api/v1/admin/reservations/pending-count': guarded({ data: { count: 3 } }),
+      });
+      const queryClient = createQueryClient();
+      const customer = { data: { name: 'Carlos', email: 'carlos@example.test' } };
+      queryClient.setQueryData(['admin', 'reservations', 'detail', 7], customer);
+      queryClient.setQueryData(['public', 'events'], []);
+      queryClient.getMutationCache().build(queryClient, { mutationKey: ['decide'] });
+      const router = renderAt('/admin', queryClient);
+      const nav = await screen.findByRole('navigation', { name: 'Navegación principal' });
+      const panelData = () => queryClient.getQueryCache().findAll({ queryKey: ['admin'] });
+      await vi.waitFor(() => expect(panelData().length).toBeGreaterThan(1));
+
+      signedIn = false;
+      if (how === 'sign-out') {
+        await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+      } else if (how === 'expired session') {
+        void queryClient.refetchQueries({ queryKey: ['admin', 'reservations', 'pending-count'] });
+      } else {
+        await userEvent.click(within(nav).getByRole('link', { name: 'Platos' }));
+      }
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/admin/login'));
+      await screen.findByRole('heading', { name: i18n.t('admin.login.title') });
+      await vi.waitFor(() => expect(panelData()).toEqual([]));
+      expect(queryClient.getMutationCache().getAll()).toEqual([]);
+      // Lo público no es privado: se conserva.
+      expect(queryClient.getQueryData(['public', 'events'])).toEqual([]);
+    },
+  );
+
   it('has exactly one main landmark and a skip link to it as first focusable element', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     renderAt('/admin');
     await screen.findByRole('navigation', { name: 'Navegación principal' });
@@ -240,7 +197,6 @@ describe('AdminLayout landmarks and login redirect', () => {
   it('ignores an external next', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     const router = renderAt('/admin/login?next=https%3A%2F%2Fevil.com');
 
@@ -250,7 +206,6 @@ describe('AdminLayout landmarks and login redirect', () => {
   it('can be used in English and remembers the choice', async () => {
     mockApi({
       '/api/v1/me': () => Response.json({ data: USER }),
-      '/api/v1/admin/menu/summary': () => Response.json({ data: SUMMARY }),
     });
     renderAt('/admin');
 

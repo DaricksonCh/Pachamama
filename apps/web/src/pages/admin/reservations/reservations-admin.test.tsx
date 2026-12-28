@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,9 +68,11 @@ interface Options {
   detail?: Record<string, unknown>;
   pending?: number;
   settingsFail?: boolean;
+  /** Runs when a decision is sent and makes it answer 409, as if somebody else had decided. */
+  onConflict?: () => void;
 }
 
-function setup({ path, list = [], detail, pending = 0, settingsFail }: Options) {
+function setup({ path, list = [], detail, pending = 0, settingsFail, onConflict }: Options) {
   const requests: string[] = [];
   const writes: { method: string; path: string; body?: unknown }[] = [];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -83,6 +85,10 @@ function setup({ path, list = [], detail, pending = 0, settingsFail }: Options) 
         path: url.pathname,
         body: init.body ? JSON.parse(String(init.body)) : undefined,
       });
+      if (onConflict) {
+        onConflict();
+        return Response.json({ error: { code: 'CONFLICT', message: 'x' } }, { status: 409 });
+      }
       return Response.json({ data: { reservation: {}, emailStatus: 'sent' } });
     }
     if (url.pathname === '/api/v1/admin/reservations/pending-count') {
@@ -228,6 +234,34 @@ describe('ReservationCalendar', () => {
     );
   });
 
+  it('moves the focus to the day when somebody else already decided', async () => {
+    const list = [reservation(1)];
+    setup({
+      path: PATH,
+      list,
+      onConflict: () => (list[0] = reservation(1, { status: 'confirmed' })),
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Confirmar la reserva de Anna Beispiel' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Mensaje al cliente');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar y confirmar' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: /^Confirmar la reserva/ }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /25 de noviembre/ })).toHaveFocus(),
+    );
+  });
+
+  it('shows the comment next to the WhatsApp icon', async () => {
+    setup({ path: PATH, list: [reservation(1, { comment: 'Bitte kein WhatsApp' })] });
+    expect((await slot('18:30')).getByText('Bitte kein WhatsApp')).toBeInTheDocument();
+  });
+
   it('moves by month, week and keyboard, keeping the focus', async () => {
     const { router } = setup({ path: PATH });
     await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
@@ -281,6 +315,7 @@ describe('ReservationsPage', () => {
       'href',
       'https://wa.me/4930123456',
     );
+    expect(within(rowAnna).getByText('Cumpleaños')).toBeInTheDocument();
     expect(within(rowAnna).getByText('18:30')).toBeInTheDocument();
     expect(within(rowAnna).getByText('Pendiente')).toBeInTheDocument();
     expect(
@@ -344,6 +379,26 @@ describe('ReservationsPage', () => {
     expect(screen.getByText('Ninguna reserva coincide con los filtros.')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?view=list');
     expect(requests.join()).not.toMatch(/perez|1234/);
+  });
+
+  it('keeps a year that is still being typed, without asking for it', async () => {
+    const { requests } = setup({ path: '/admin/reservations?view=list' });
+    const to = await screen.findByLabelText('Hasta');
+    fireEvent.change(to, { target: { value: '0002-11-25' } });
+    expect(to).toHaveValue('0002-11-25');
+    fireEvent.change(to, { target: { value: '2099-11-25' } });
+    expect(to).toHaveValue('2099-11-25');
+    expect(requests.join()).not.toContain('0002');
+  });
+
+  it('shows no phone link once a reservation is anonymised', async () => {
+    setup({
+      path: '/admin/reservations?view=list',
+      list: [reservation(1, { phone: '', comment: null })],
+    });
+    const row = await screen.findByRole('row', { name: /Anna Beispiel/ });
+    expect(within(row).getByText('—')).toBeInTheDocument();
+    expect(within(row).getAllByRole('link')).toHaveLength(1);
   });
 
   it('explains an invalid period instead of asking the API', async () => {
