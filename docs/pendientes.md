@@ -163,3 +163,8 @@ Idea aceptada por el usuario; falta convertirla en ADR al empezar M4.
 - `migrations.test.ts` deshace siempre la última migración: con la siguiente dejará de probar la vuelta atrás de la de inglés.
 - Entre 1024 y 1279 px Instagram solo está en el pie, para que la cabecera quepa en una línea.
 - A 320 px de ancho el pie de página se sale unos 4 px (WCAG 1.4.10, en toda la web).
+
+## Panel: sesión (revisión del 2026-12-28)
+
+- **Al cerrar sesión no se vacía la caché de la pestaña:** las reservas siguen unos 5 min en memoria (no se ven sin sesión, pero alguien con ese equipo y las herramientas de desarrollo podría leerlas). Arreglo: quitar las consultas del panel en `admin-layout.tsx` y en el 401 de `query-client.ts`.
+- **Duración de la sesión (falta decidir):** el sondeo cada minuto cuenta como actividad y alarga la sesión en el servidor sin nadie delante; además, `requireAuth` parece no reenviar la cookie renovada, así que caducaría a los 7 días del login pese a lo que dice `security-privacy.md` (sin comprobar en ejecución). Lo más simple: máximo fijo de 7 días.

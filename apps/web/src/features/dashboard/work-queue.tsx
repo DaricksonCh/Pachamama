@@ -143,7 +143,11 @@ export function WorkQueue({ data, today }: { data: Dashboard; today: string }) {
           status="confirmed"
           open={open}
           onOpenChange={setOpen}
-          onConflict={() => void queryClient.invalidateQueries({ queryKey: reservationKeys.all })}
+          onConflict={() => {
+            // Otra persona ya la decidió: la fila va a desaparecer, el foco no puede volver a ella.
+            opener.current = null;
+            void queryClient.invalidateQueries({ queryKey: reservationKeys.all });
+          }}
           onCloseAutoFocus={(event) => {
             // Tras confirmar, la fila desaparece con su botón: el foco va al título de la lista.
             event.preventDefault();

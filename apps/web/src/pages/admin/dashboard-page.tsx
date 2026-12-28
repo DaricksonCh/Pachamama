@@ -15,7 +15,7 @@ import { menuPdfUrl } from '@/features/menu/pdf-url';
 import { useOpeningHours } from '@/features/opening-hours/api';
 import { useNow } from '@/features/opening-hours/use-now';
 import { OpeningStatusText } from '@/features/opening-hours/opening-status-text';
-import { formatDateLabel } from '@/features/reservations/dates';
+import { formatDateLabel, formatLocalTime } from '@/features/reservations/dates';
 
 const ADMIN_LINKS = [
   { to: '/admin/menu/dishes/new', icon: Plus, labelKey: 'admin.dashboard.newDish' },
@@ -33,7 +33,7 @@ export function DashboardPage() {
   const lang = useLang();
   const { data: user } = useCurrentUser();
   const hours = useOpeningHours();
-  const { data, isError, refetch } = useDashboard();
+  const { data, dataUpdatedAt, isError, refetch } = useDashboard();
   const now = useNow();
   const today = toRestaurantLocal(now).date;
 
@@ -41,6 +41,19 @@ export function DashboardPage() {
   if (data) {
     content = (
       <>
+        {isError ? (
+          // Sin este aviso, un "Todo al día" antiguo parecería actual.
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive bg-card px-4 py-3">
+            <p role="alert" className="font-medium text-destructive">
+              {t('admin.dashboard.stale', {
+                time: formatLocalTime(new Date(dataUpdatedAt).toISOString(), lang),
+              })}
+            </p>
+            <Button variant="outline" onClick={() => void refetch()}>
+              {t('admin.retry')}
+            </Button>
+          </div>
+        ) : null}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <WorkQueue data={data} today={today} />
           <TodayArrivals data={data.today} today={today} />

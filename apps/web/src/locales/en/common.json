@@ -481,7 +481,8 @@
         "provisionalProducts": "Provisional products",
         "productsWithoutImage": "Products without a photo",
         "soldOutProducts": "Sold-out products"
-      }
+      },
+      "stale": "Could not update. This data is from {{time}}."
     },
     "retry": "Try again",
     "nav": {

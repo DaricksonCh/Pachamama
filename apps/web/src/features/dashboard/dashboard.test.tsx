@@ -64,12 +64,13 @@ function setup(dashboard: Reply, { role = 'admin', more = {} as Record<string, R
     return handlers[url.pathname]?.() ?? new Response(null, { status: 404 });
   });
   const router = createMemoryRouter(routes, { initialEntries: ['/admin'] });
+  const client = createQueryClient();
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return router;
+  return client;
 }
 const region = (name: string) => screen.findByRole('region', { name });
 
@@ -160,6 +161,58 @@ describe('inicio del panel', () => {
     const heading = await screen.findByRole('heading', { name: 'Todo al día' });
     expect(patch).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('si otra persona ya la decidió (409), el foco va al título y no a la fila que desaparece', async () => {
+    let decided = false;
+    setup(
+      () =>
+        ok(
+          decided ? EMPTY : { ...EMPTY, pending: { total: 1, next: [reservation(7, 'Carlos')] } },
+        )(),
+      {
+        more: {
+          '/api/v1/admin/reservations/7/message-preview': ok({
+            subject: 'Su reserva',
+            body: 'Hola Carlos',
+            lang: 'es',
+          }),
+          '/api/v1/admin/reservations/7/status': () => {
+            decided = true;
+            return Response.json(
+              { error: { code: 'INVALID_TRANSITION', message: 'x' } },
+              { status: 409 },
+            );
+          },
+        },
+      },
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Confirmar la reserva de Carlos' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByDisplayValue('Hola Carlos');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar y confirmar' }));
+    const heading = await screen.findByRole('heading', { name: 'Todo al día' });
+    await vi.waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('si deja de actualizarse, conserva los datos y avisa de su hora', async () => {
+    let fail = false;
+    const client = setup(() => (fail ? new Response(null, { status: 500 }) : ok(EMPTY)()));
+    await region('Todo al día');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fail = true;
+    vi.setSystemTime(new Date(`${TODAY}T16:50:00Z`));
+    // Lo mismo que hace el sondeo cada minuto.
+    void client.refetchQueries({ queryKey: ['admin', 'reservations', 'dashboard'] });
+    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+      'No se pudo actualizar. Estos datos son de las 17:40.',
+    );
+    expect(screen.getByRole('heading', { name: 'Todo al día' })).toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    await vi.waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 
   it('muestra solo los avisos que hay, con enlace a cada ficha y cuántos faltan', async () => {

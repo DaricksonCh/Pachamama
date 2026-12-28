@@ -183,7 +183,8 @@
         "provisionalProducts": "Vorläufige Produkte",
         "productsWithoutImage": "Produkte ohne Foto",
         "soldOutProducts": "Ausverkaufte Produkte"
-      }
+      },
+      "stale": "Aktualisierung fehlgeschlagen. Stand der Daten: {{time}} Uhr."
     },
     "retry": "Erneut versuchen",
     "nav": {
