@@ -9,7 +9,7 @@ import {
 } from '@pachamama/shared';
 import { logoPng, renderWithFreshFonts } from './fonts';
 import { formatPrice, pdfLabels } from './labels';
-import { chunk, columnsFor, type PdfTone, textColorFor, toneFor } from './layout';
+import { chunk, PDF_COLUMNS, type PdfTone, textColorFor, toneFor } from './layout';
 import { Chakana, PhotoPlaceholder, RhombRow, WovenBand } from './ornaments';
 import type { DishPhotos } from './photos';
 import { colors, fonts, page } from './pdf-theme';
@@ -21,12 +21,9 @@ type Props = { menu: PublicMenu; lang: Language; photos?: DishPhotos };
 
 const contentWidth = page.width - page.marginX * 2;
 
-/** Medidas de cada rejilla (ADR 0017): 2 columnas por defecto, 3 en las categorías cortas. */
-const GRID = {
-  2: { gap: 26, photoHeight: 116, nameSize: 12.5, descSize: 8.4 },
-  3: { gap: 16, photoHeight: 78, nameSize: 11, descSize: 8 },
-} as const;
-const cardWidth = (cols: 2 | 3) => (contentWidth - GRID[cols].gap * (cols - 1)) / cols;
+/** Rejilla única de 2 columnas para todas las categorías (ADR 0017). */
+const GRID = { gap: 26, photoHeight: 116, nameSize: 12.5, descSize: 8.4 } as const;
+const cardWidth = (contentWidth - GRID.gap * (PDF_COLUMNS - 1)) / PDF_COLUMNS;
 const POLAROID_PAD = 6;
 
 const s = StyleSheet.create({
@@ -244,30 +241,26 @@ function Polaroid({
 function DishCard({
   dish,
   lang,
-  cols,
   tone,
   index,
   photo,
 }: {
   dish: Dish;
   lang: Language;
-  cols: 2 | 3;
   tone: PdfTone;
   index: number;
   photo: Buffer | undefined;
 }) {
   const t = pdfLabels[lang];
-  const grid = GRID[cols];
-  const width = cardWidth(cols);
   const name = lang === 'de' ? dish.nameDe : dish.nameEs;
   const description = lang === 'de' ? dish.descriptionDe : dish.descriptionEs;
   // Leve giro alterno, como fotos pegadas a mano.
-  const tilt = cols === 2 ? (index % 2 ? 1.2 : -1.2) : (index % 3) - 1;
+  const tilt = index % 2 ? 1.2 : -1.2;
   return (
-    <View style={{ width }}>
-      <Polaroid photo={photo} width={width} height={grid.photoHeight} tone={tone} tilt={tilt} />
+    <View style={{ width: cardWidth }}>
+      <Polaroid photo={photo} width={cardWidth} height={GRID.photoHeight} tone={tone} tilt={tilt} />
       <View style={s.dishTop}>
-        <Text style={[s.dishName, { fontSize: grid.nameSize }]}>{name}</Text>
+        <Text style={[s.dishName, { fontSize: GRID.nameSize }]}>{name}</Text>
         <Text style={[s.price, { color: textColorFor(tone) }]}>{formatPrice(dish.price)}</Text>
       </View>
       {dish.diet || dish.allergens.length > 0 ? (
@@ -279,7 +272,7 @@ function DishCard({
         </View>
       ) : null}
       {description ? (
-        <Text style={[s.description, { fontSize: grid.descSize }]}>{description}</Text>
+        <Text style={[s.description, { fontSize: GRID.descSize }]}>{description}</Text>
       ) : null}
     </View>
   );
@@ -299,20 +292,17 @@ function CategorySection({
   const name = lang === 'de' ? category.nameDe : category.nameEs;
   const note = lang === 'de' ? category.descriptionDe : category.descriptionEs;
   const tone = toneFor(index);
-  const cols = columnsFor(category);
-  const gap = GRID[cols].gap;
-  const rows = chunk(category.dishes, cols);
+  const rows = chunk(category.dishes, PDF_COLUMNS);
   const renderRow = (row: Dish[], r: number) => (
     // Cada fila entera en una página: las fotos nunca se parten ni se montan.
     <View key={r} style={s.row} wrap={false}>
       {row.map((dish, i) => (
-        <View key={dish.id} style={{ marginRight: i < cols - 1 ? gap : 0 }}>
+        <View key={dish.id} style={{ marginRight: i < PDF_COLUMNS - 1 ? GRID.gap : 0 }}>
           <DishCard
             dish={dish}
             lang={lang}
-            cols={cols}
             tone={tone}
-            index={r * cols + i}
+            index={r * PDF_COLUMNS + i}
             photo={photos.get(dish.id)}
           />
         </View>

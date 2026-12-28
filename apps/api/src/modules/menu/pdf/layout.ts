@@ -1,7 +1,4 @@
-import type { PublicMenu } from '@pachamama/shared';
 import { colors } from './pdf-theme';
-
-type Category = PublicMenu['categories'][number];
 
 /**
  * Colores de la manta por categoría, en turno, como las bandas de la web (ADR 0016):
@@ -25,18 +22,8 @@ export const toneFor = (index: number): PdfTone => PDF_TONES[index % PDF_TONES.l
 export const textColorFor = (tone: PdfTone): string =>
   tone.band === colors.maiz ? colors.ajiDeep : tone.band;
 
-/** Descripción más larga que aún cabe en la rejilla de tres columnas. */
-export const COMPACT_DESCRIPTION_MAX = 90;
-
-/** Categorías cortas (guarniciones, salsas): todas las descripciones breves → 3 columnas. */
-export function columnsFor(category: Category): 2 | 3 {
-  const short = category.dishes.every(
-    (d) =>
-      (d.descriptionDe ?? '').length <= COMPACT_DESCRIPTION_MAX &&
-      (d.descriptionEs ?? '').length <= COMPACT_DESCRIPTION_MAX,
-  );
-  return short ? 3 : 2;
-}
+/** Todas las categorías van en la misma rejilla de 2 columnas, en el orden del panel. */
+export const PDF_COLUMNS = 2;
 
 /** Reparte en filas de `size` elementos (la última puede quedar incompleta). */
 export function chunk<T>(items: readonly T[], size: number): T[][] {
