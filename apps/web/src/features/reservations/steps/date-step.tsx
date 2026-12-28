@@ -1,4 +1,4 @@
-import { RESTAURANT_INFO } from '@pachamama/shared';
+import { openingStatus, RESTAURANT_INFO } from '@pachamama/shared';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { de } from 'react-day-picker/locale/de';
@@ -7,6 +7,8 @@ import { textLinkClass } from '@/components/public/styles';
 import { useLang } from '@/components/public/use-lang';
 import { RetryButton } from '../retry-button';
 import { Calendar } from '@/components/ui/calendar';
+import { useOpeningHours } from '@/features/opening-hours/api';
+import { useNow } from '@/features/opening-hours/use-now';
 import type { useMonthAvailability } from '../use-availability';
 import { fromIsoDate, restaurantToday, toIsoDate } from '../dates';
 
@@ -28,11 +30,16 @@ export function DateStep({ query, month, onMonthChange, date, onChange }: DateSt
   const lastMonth = new Date(today.getFullYear(), today.getMonth() + 12, 1);
   const available = useMemo(() => new Set(query.data?.days ?? []), [query.data]);
   const loading = query.isPending || query.isPlaceholderData;
+  const now = useNow();
+  const hours = useOpeningHours().data;
+  const todayStatus = hours && openingStatus(now, hours).state;
   // Same-day booking is on, but no slot is left today: explain why today is disabled.
+  // Not on rest days, closures or after closing time: calling would not help.
   const todayFull =
     query.isSuccess &&
     !query.isPlaceholderData &&
     query.data.sameDayOnline &&
+    (todayStatus === 'open' || todayStatus === 'opensLater') &&
     month.getFullYear() === today.getFullYear() &&
     month.getMonth() === today.getMonth() &&
     !query.data.days.includes(toIsoDate(today));
