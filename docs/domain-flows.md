@@ -65,13 +65,14 @@ pending ──► confirmed ──► ready ──► picked_up
 
 ## Contenido gestionado desde el panel
 
-| Contenido          | Notas                                                                             |
-| ------------------ | --------------------------------------------------------------------------------- |
-| Horarios y cierres | Horario semanal + excepciones (festivos, vacaciones)                              |
-| Menú               | Categorías, platos, precios, alérgenos, imagen, disponible sí/no, textos de/es/en |
-| Noticias y avisos  | Publicación con fecha; avisos destacados (p. ej. "cerrado el lunes")              |
-| Multimedia         | Fotos y vídeos de la galería                                                      |
-| Historia y legales | Textos de/es/en                                                                   |
+| Contenido          | Notas                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Horarios y cierres | Horario semanal + excepciones (festivos, vacaciones)                                                     |
+| Menú               | Categorías, platos, precios, alérgenos, imagen, disponible sí/no, textos de/es/en                        |
+| Eventos            | Imagen, inicio y fin obligatorios; título y descripción opcionales de/es/en. Visibles hasta que terminan |
+| Noticias y avisos  | Publicación con fecha; avisos destacados (p. ej. "cerrado el lunes")                                     |
+| Multimedia         | Fotos y vídeos de la galería                                                                             |
+| Historia y legales | Textos de/es/en                                                                                          |
 
 ## Roles
 

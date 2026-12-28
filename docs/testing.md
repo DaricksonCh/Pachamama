@@ -32,6 +32,7 @@ Cada flujo de negocio tiene un test e2e del **camino feliz** y de los **errores 
 
 - Navegación e idioma (de/es/en, redirecciones) ✅ ya existe.
 - Reservas ✅ (`reservations.spec.ts`): asistente de 4 pasos en de, es y en con axe en cada paso y en la vista de éxito, flujo solo con teclado, regresión de errores al pasar de la hora a los datos, confirmación en el panel con mensaje editado (axe en lista, ficha y diálogo), permisos del personal y botón «Reservar» de la cabecera. Fecha elegida dinámicamente; `useOwnIp` evita el límite de 5 por 10 min.
+- Eventos ✅ (`events.spec.ts`): modal al llegar, bloque de Inicio, axe y alta, edición y borrado en el panel.
 - Fase 3+: login admin ✅, panel de la carta ✅ (`admin-shell`, `admin-categories`, `admin-dishes`: navegación, crear/editar/ordenar/archivar/restaurar, foto, permisos del staff, axe), pedido para recoger, compra en tienda.
 - Sin errores en la consola del navegador durante el flujo.
 

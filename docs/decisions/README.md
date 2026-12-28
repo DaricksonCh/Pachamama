@@ -28,3 +28,4 @@ Cada decisión técnica importante se registra aquí: qué se decidió, por qué
 | 0018 | [Carga progresiva: rutas en trozos y bloques bajo demanda](0018-progressive-loading.md) | Aceptada                      |
 | 0019 | [Inicio y Carta desde el diseño de Figma](0019-figma-home-and-menu.md)                  | Aceptada                      |
 | 0020 | [Inglés como tercer idioma](0020-english-language.md)                                   | Aceptada                      |
+| 0021 | [Eventos: modal al llegar y bloque en Inicio](0021-events.md)                           | Aceptada                      |

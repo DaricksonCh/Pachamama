@@ -43,6 +43,7 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | --- | --------------------- | ----------------------------------------------------------------------------- | ---------------------- |
 | 4   | Horarios y cierres    | Horario semanal y cierres editables desde el panel                            | ✅ Hecha con la fase 7 |
 | 6   | Noticias y avisos     | Publicaciones y avisos destacados desde el panel                              | Pendiente              |
+| 6b  | Eventos               | Cartel con fecha desde el panel, modal al entrar y bloque en Inicio           | ✅ Hecha (ADR 0021)    |
 | 7   | Reservas              | Formulario con email y luego en BD, con gestión y confirmación desde el panel | ✅ Hecha (ADR 0012)    |
 | 8   | Pedidos gastronómicos | Pedido para recoger, franjas horarias, estados, emails                        | Pendiente              |
 | 9   | Tienda                | Productos, stock, compra para recoger                                         | Pendiente              |
@@ -130,3 +131,4 @@ La fecha límite era el **01.12.2026** (el restaurante se quedaba sin web) y **h
 | 2026-12-10 | Inicio y Carta rediseñadas desde Figma, Events y Shop «próximamente» (ADR 0019) y carga progresiva (ADR 0018).                                                                                                             |
 | 2026-12-28 | Limpieza: `AGENTS.md` reducido, `docs/design.md`, documentos obsoletos y código sin uso fuera.                                                                                                                             |
 | 2026-12-28 | Inglés como tercer idioma en web, reservas, correos, PDF, BD y panel (ADR 0020).                                                                                                                                           |
+| 2026-12-28 | Eventos desde el panel: modal al entrar y bloque en Inicio; fuera la página Events (ADR 0021).                                                                                                                             |
